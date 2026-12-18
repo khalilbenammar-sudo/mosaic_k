@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Si vous utilisez MOSAIC-K, merci de le citer comme suit."
+title: "MOSAIC-K : modèle stock-flux cohérent de l'économie tunisienne (tradition Keen-Minsky)"
+type: software
+authors:
+  - family-names: "Ben Ammar"
+    given-names: "Khalil"
+version: "1.0.0"
+date-released: "2026-12-17"
+license: MIT
+# Code sous licence MIT ; textes, données compilées et figures sous CC BY 4.0 (voir LICENSE-CC-BY-4.0.md)
+keywords: [stock-flow consistent, Minsky, Keen, Tunisie, macroéconomie, simulation]

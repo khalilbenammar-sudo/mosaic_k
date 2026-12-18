@@ -1,0 +1,181 @@
+﻿scenario;libelle;indicateur;2024;2025;2026;2027;2028;2029;2030;2031;2032;2033;2034;2035;2036
+reference;Référence;croissance;;0,596;1,520;1,167;1,034;1,053;1,134;1,208;1,290;1,351;1,393;1,451;1,490
+reference;Référence;chomage;16,463;17,116;16,671;16,785;16,916;17,007;17,025;16,995;16,899;16,791;16,650;16,488;16,318
+reference;Référence;inflation;4,674;4,243;4,860;5,220;5,467;5,710;5,953;6,187;6,408;6,615;6,799;6,966;7,112
+reference;Référence;credit_pib;0,953;0,043;1,681;1,757;1,731;1,755;1,842;1,955;2,099;2,256;2,417;2,613;2,806
+reference;Référence;fiat_pib;4,303;4,155;6,204;5,246;4,979;4,717;4,457;4,202;3,951;3,707;3,472;3,247;3,031
+reference;Référence;deficit_pib;6,965;7,626;6,847;6,566;6,389;6,215;6,102;6,031;5,971;5,937;5,919;5,902;5,893
+reference;Référence;dette_pub;89,552;94,284;96,390;98,423;100,142;101,440;102,344;102,930;103,184;103,229;103,101;102,807;102,398
+reference;Référence;reserves_mois;3,859;3,606;3,443;3,473;3,620;3,790;3,939;4,057;4,162;4,205;4,246;4,265;4,266
+reference;Référence;change;1,025;1,036;1,048;1,061;1,077;1,095;1,115;1,137;1,162;1,188;1,217;1,248;1,282
+reference;Référence;energie_servie;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+reference;Référence;prix_immo;100,000;104,274;109,083;114,714;120,994;127,927;135,596;144,075;153,436;163,754;175,104;187,561;201,214
+reference;Référence;credit_conso;15,911;16,289;16,649;17,224;17,793;18,427;19,193;20,131;21,253;22,574;24,095;25,837;27,816
+reference;Référence;transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+reference;Référence;impulsion_credit;;-0,910;1,638;0,076;-0,026;0,024;0,087;0,113;0,144;0,157;0,161;0,196;0,193
+reference;Référence;infl_moy;;3,244;3,774;4,091;4,304;4,495;4,688;4,876;5,053;5,219;5,369;5,504;5,624
+reference;Référence;k_salaires;;4,615;4,370;4,615;4,655;4,708;4,757;4,811;4,855;4,904;4,950;4,987;5,029
+reference;Référence;k_productivite;;-0,938;-0,710;-0,847;-0,835;-0,847;-0,850;-0,856;-0,851;-0,852;-0,851;-0,844;-0,844
+reference;Référence;k_marges;;-1,681;-1,008;-0,699;-0,697;-0,719;-0,607;-0,511;-0,431;-0,354;-0,291;-0,227;-0,167
+reference;Référence;k_importes;;0,780;0,811;0,855;0,939;0,994;1,043;1,087;1,128;1,166;1,200;1,230;1,256
+reference;Référence;k_autres;;0,468;0,311;0,168;0,243;0,359;0,346;0,345;0,352;0,354;0,362;0,358;0,350
+minsky;Boom du crédit (Minsky);croissance;;3,519;1,964;1,394;1,303;1,305;1,087;-4,352;2,374;2,003;1,650;1,420;1,372
+minsky;Boom du crédit (Minsky);chomage;16,463;14,434;14,063;14,265;14,480;14,744;15,102;19,308;18,113;17,514;17,205;17,021;16,865
+minsky;Boom du crédit (Minsky);inflation;4,674;5,095;6,598;6,850;6,977;7,007;6,945;6,105;5,977;6,499;6,867;7,119;7,318
+minsky;Boom du crédit (Minsky);credit_pib;0,953;6,063;6,867;7,113;7,439;7,698;7,591;-10,690;-2,738;-0,389;0,358;0,647;1,395
+minsky;Boom du crédit (Minsky);fiat_pib;4,303;4,020;5,922;4,948;4,639;4,348;4,085;4,098;3,837;3,584;3,349;3,131;2,925
+minsky;Boom du crédit (Minsky);deficit_pib;6,965;6,800;6,338;5,999;5,753;6,300;6,967;8,130;5,519;5,434;5,473;5,542;5,602
+minsky;Boom du crédit (Minsky);dette_pub;89,552;90,564;92,318;93,601;94,560;96,055;98,269;108,091;106,723;105,827;105,229;104,757;104,259
+minsky;Boom du crédit (Minsky);reserves_mois;3,859;3,108;2,806;2,808;2,871;2,929;2,974;3,830;4,056;4,189;4,315;4,437;4,565
+minsky;Boom du crédit (Minsky);change;1,025;1,051;1,088;1,122;1,157;1,192;1,225;1,255;1,278;1,305;1,336;1,371;1,410
+minsky;Boom du crédit (Minsky);energie_servie;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+minsky;Boom du crédit (Minsky);prix_immo;100,000;108,797;116,711;126,805;138,825;152,988;169,309;171,678;177,261;185,566;195,889;208,002;221,855
+minsky;Boom du crédit (Minsky);credit_conso;15,911;20,221;23,762;25,795;27,323;28,854;30,244;17,732;12,571;12,372;13,554;15,067;16,626
+minsky;Boom du crédit (Minsky);transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+minsky;Boom du crédit (Minsky);impulsion_credit;;5,109;0,804;0,246;0,325;0,259;-0,106;-18,282;7,953;2,349;0,747;0,289;0,748
+minsky;Boom du crédit (Minsky);infl_moy;;3,650;5,091;5,417;5,526;5,566;5,536;5,077;4,648;5,077;5,395;5,612;5,777
+minsky;Boom du crédit (Minsky);k_salaires;;4,563;4,578;4,924;5,070;5,150;5,149;4,719;5,193;5,050;5,048;5,054;5,074
+minsky;Boom du crédit (Minsky);k_productivite;;-0,698;-0,546;-0,680;-0,771;-0,819;-0,826;-0,759;-1,281;-1,048;-0,956;-0,901;-0,875
+minsky;Boom du crédit (Minsky);k_marges;;-1,732;-0,767;-0,643;-0,568;-0,521;-0,491;-0,287;-0,997;-0,509;-0,351;-0,225;-0,124
+minsky;Boom du crédit (Minsky);k_importes;;0,939;1,257;1,015;1,124;1,280;1,354;1,368;1,178;1,156;1,224;1,272;1,307
+minsky;Boom du crédit (Minsky);k_autres;;0,579;0,569;0,801;0,672;0,476;0,349;0,036;0,555;0,427;0,430;0,412;0,395
+sans_financement_bct;Fin du financement direct par la BCT (2027);croissance;;0,596;1,520;1,169;1,049;1,070;1,144;1,210;1,286;1,341;1,380;1,435;1,472
+sans_financement_bct;Fin du financement direct par la BCT (2027);chomage;16,463;17,116;16,671;16,781;16,901;16,983;16,999;16,975;16,886;16,787;16,657;16,505;16,345
+sans_financement_bct;Fin du financement direct par la BCT (2027);inflation;4,674;4,243;4,860;5,220;5,470;5,717;5,962;6,195;6,414;6,617;6,799;6,962;7,106
+sans_financement_bct;Fin du financement direct par la BCT (2027);credit_pib;0,953;0,043;1,681;1,759;1,745;1,775;1,861;1,967;2,103;2,251;2,404;2,592;2,778
+sans_financement_bct;Fin du financement direct par la BCT (2027);fiat_pib;4,303;4,155;6,204;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+sans_financement_bct;Fin du financement direct par la BCT (2027);deficit_pib;6,965;7,626;6,847;6,583;6,446;6,307;6,222;6,175;6,131;6,109;6,098;6,085;6,076
+sans_financement_bct;Fin du financement direct par la BCT (2027);dette_pub;89,552;94,284;96,390;98,433;100,186;101,550;102,552;103,265;103,662;103,860;103,886;103,743;103,477
+sans_financement_bct;Fin du financement direct par la BCT (2027);reserves_mois;3,859;3,606;3,443;3,472;3,616;3,781;3,926;4,039;4,139;4,179;4,220;4,240;4,244
+sans_financement_bct;Fin du financement direct par la BCT (2027);change;1,025;1,036;1,048;1,061;1,077;1,095;1,115;1,138;1,162;1,189;1,218;1,249;1,282
+sans_financement_bct;Fin du financement direct par la BCT (2027);energie_servie;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+sans_financement_bct;Fin du financement direct par la BCT (2027);prix_immo;100,000;104,274;109,083;114,714;120,998;127,939;135,620;144,112;153,484;163,809;175,162;187,615;201,258
+sans_financement_bct;Fin du financement direct par la BCT (2027);credit_conso;15,911;16,289;16,649;17,225;17,805;18,455;19,236;20,182;21,303;22,615;24,115;25,830;27,772
+sans_financement_bct;Fin du financement direct par la BCT (2027);transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+sans_financement_bct;Fin du financement direct par la BCT (2027);impulsion_credit;;-0,910;1,638;0,078;-0,014;0,030;0,086;0,106;0,136;0,148;0,153;0,188;0,186
+sans_financement_bct;Fin du financement direct par la BCT (2027);infl_moy;;3,244;3,774;4,091;4,306;4,499;4,695;4,882;5,058;5,222;5,370;5,502;5,620
+sans_financement_bct;Fin du financement direct par la BCT (2027);k_salaires;;4,615;4,370;4,615;4,657;4,712;4,761;4,814;4,858;4,906;4,949;4,986;5,027
+sans_financement_bct;Fin du financement direct par la BCT (2027);k_productivite;;-0,938;-0,710;-0,847;-0,837;-0,849;-0,851;-0,856;-0,851;-0,851;-0,851;-0,844;-0,844
+sans_financement_bct;Fin du financement direct par la BCT (2027);k_marges;;-1,681;-1,008;-0,699;-0,697;-0,718;-0,605;-0,509;-0,430;-0,353;-0,291;-0,227;-0,168
+sans_financement_bct;Fin du financement direct par la BCT (2027);k_importes;;0,780;0,811;0,855;0,939;0,995;1,044;1,089;1,130;1,167;1,201;1,230;1,255
+sans_financement_bct;Fin du financement direct par la BCT (2027);k_autres;;0,468;0,311;0,168;0,244;0,360;0,346;0,345;0,352;0,354;0,362;0,357;0,349
+austerite;Austérité budgétaire (2027);croissance;;0,596;1,520;-0,671;-0,297;0,981;1,382;1,419;1,473;1,449;1,395;1,357;1,304
+austerite;Austérité budgétaire (2027);chomage;16,463;17,116;16,671;18,893;19,181;18,911;18,537;18,212;17,876;17,607;17,399;17,220;17,095
+austerite;Austérité budgétaire (2027);inflation;4,674;4,243;4,860;5,030;4,901;5,183;5,604;5,984;6,299;6,546;6,627;6,567;6,444
+austerite;Austérité budgétaire (2027);credit_pib;0,953;0,043;1,681;0,346;0,141;0,876;1,393;1,655;1,870;2,052;2,186;2,318;2,414
+austerite;Austérité budgétaire (2027);fiat_pib;4,303;4,155;6,204;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+austerite;Austérité budgétaire (2027);deficit_pib;6,965;7,626;6,847;3,899;3,831;4,050;4,344;4,564;4,808;4,974;5,104;5,207;5,282
+austerite;Austérité budgétaire (2027);dette_pub;89,552;94,284;96,390;98,709;98,913;98,122;97,209;96,394;95,664;95,042;94,484;94,005;93,673
+austerite;Austérité budgétaire (2027);reserves_mois;3,859;3,606;3,443;3,844;4,355;4,864;5,307;5,663;5,935;6,108;6,255;6,348;6,404
+austerite;Austérité budgétaire (2027);change;1,025;1,036;1,048;1,061;1,074;1,088;1,104;1,124;1,147;1,172;1,197;1,219;1,239
+austerite;Austérité budgétaire (2027);energie_servie;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+austerite;Austérité budgétaire (2027);prix_immo;100,000;104,274;109,083;114,408;120,039;126,251;133,345;141,405;150,449;160,506;171,522;183,300;195,682
+austerite;Austérité budgétaire (2027);credit_conso;15,911;16,289;16,649;16,421;15,510;15,534;16,304;17,477;18,867;20,423;22,095;23,868;25,724
+austerite;Austérité budgétaire (2027);transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+austerite;Austérité budgétaire (2027);impulsion_credit;;-0,910;1,638;-1,335;-0,205;0,735;0,518;0,261;0,215;0,183;0,134;0,132;0,096
+austerite;Austérité budgétaire (2027);infl_moy;;3,244;3,774;4,015;3,905;4,053;4,376;4,690;4,950;5,163;5,263;5,238;5,150
+austerite;Austérité budgétaire (2027);k_salaires;;4,615;4,370;4,701;4,326;4,515;4,615;4,678;4,741;4,787;4,820;4,816;4,794
+austerite;Austérité budgétaire (2027);k_productivite;;-0,938;-0,710;-1,043;-0,720;-0,875;-0,903;-0,887;-0,880;-0,869;-0,864;-0,851;-0,843
+austerite;Austérité budgétaire (2027);k_marges;;-1,681;-1,008;-0,674;-0,816;-0,833;-0,657;-0,501;-0,386;-0,274;-0,166;-0,094;-0,068
+austerite;Austérité budgétaire (2027);k_importes;;0,780;0,811;0,854;0,894;0,897;0,958;1,033;1,097;1,147;1,148;1,112;1,075
+austerite;Austérité budgétaire (2027);k_autres;;0,468;0,311;0,176;0,220;0,350;0,363;0,366;0,378;0,372;0,325;0,254;0,192
+contracyclique;État contracyclique financé par la BCT (2027);croissance;;0,596;1,520;1,990;1,959;1,362;1,352;1,371;1,385;1,383;1,407;1,424;1,455
+contracyclique;État contracyclique financé par la BCT (2027);chomage;16,463;17,116;16,671;15,821;15,744;15,803;15,839;15,848;15,847;15,821;15,776;15,708;15,624
+contracyclique;État contracyclique financé par la BCT (2027);inflation;4,674;4,243;4,860;5,317;5,822;6,089;6,306;6,504;6,684;6,843;6,985;7,144;7,338
+contracyclique;État contracyclique financé par la BCT (2027);credit_pib;0,953;0,043;1,681;2,502;2,761;2,613;2,613;2,675;2,764;2,847;2,967;3,082;3,204
+contracyclique;État contracyclique financé par la BCT (2027);fiat_pib;4,303;4,155;6,204;5,196;4,868;4,582;4,307;4,042;3,789;3,548;3,318;3,100;2,893
+contracyclique;État contracyclique financé par la BCT (2027);deficit_pib;6,965;7,626;6,847;8,266;8,087;8,221;8,379;8,525;8,652;8,772;8,872;8,955;9,020
+contracyclique;État contracyclique financé par la BCT (2027);dette_pub;89,552;94,284;96,390;98,501;101,124;103,854;106,480;109,005;111,439;113,785;116,019;118,168;120,209
+contracyclique;État contracyclique financé par la BCT (2027);reserves_mois;3,859;3,606;3,443;3,289;3,238;3,224;3,201;3,156;3,118;3,044;2,991;2,960;2,943
+contracyclique;État contracyclique financé par la BCT (2027);change;1,025;1,036;1,048;1,061;1,079;1,100;1,123;1,148;1,175;1,204;1,234;1,268;1,306
+contracyclique;État contracyclique financé par la BCT (2027);energie_servie;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+contracyclique;État contracyclique financé par la BCT (2027);prix_immo;100,000;104,274;109,083;114,893;121,562;129,064;137,334;146,422;156,393;167,311;179,246;192,291;206,635
+contracyclique;État contracyclique financé par la BCT (2027);credit_conso;15,911;16,289;16,649;17,735;19,426;20,863;22,252;23,719;25,313;27,043;28,939;31,012;33,288
+contracyclique;État contracyclique financé par la BCT (2027);transferts_cc_pib;0,000;0,000;0,000;-0,069;-0,176;-0,175;-0,167;-0,162;-0,162;-0,163;-0,169;-0,177;-0,189
+contracyclique;État contracyclique financé par la BCT (2027);impulsion_credit;;-0,910;1,638;0,821;0,259;-0,147;-0,001;0,062;0,089;0,082;0,120;0,115;0,122
+contracyclique;État contracyclique financé par la BCT (2027);infl_moy;;3,244;3,774;4,125;4,546;4,796;4,973;5,133;5,279;5,408;5,523;5,642;5,792
+contracyclique;État contracyclique financé par la BCT (2027);k_salaires;;4,615;4,370;4,732;4,828;4,853;4,912;4,962;5,004;5,042;5,071;5,105;5,149
+contracyclique;État contracyclique financé par la BCT (2027);k_productivite;;-0,938;-0,710;-0,924;-0,895;-0,849;-0,856;-0,859;-0,856;-0,854;-0,844;-0,842;-0,843
+contracyclique;État contracyclique financé par la BCT (2027);k_marges;;-1,681;-1,008;-0,713;-0,640;-0,628;-0,537;-0,459;-0,394;-0,340;-0,284;-0,258;-0,215
+contracyclique;État contracyclique financé par la BCT (2027);k_importes;;0,780;0,811;0,853;0,961;1,054;1,105;1,144;1,179;1,210;1,236;1,245;1,253
+contracyclique;État contracyclique financé par la BCT (2027);k_autres;;0,468;0,311;0,177;0,293;0,367;0,348;0,344;0,346;0,350;0,345;0,391;0,448
+monetaire_severe;Choc monétaire sévère (arrêt brutal);croissance;;0,596;1,374;0,443;0,230;1,943;4,645;2,895;0,980;1,193;1,369;1,422;1,435
+monetaire_severe;Choc monétaire sévère (arrêt brutal);chomage;16,463;17,116;17,400;17,577;17,954;16,872;14,669;14,498;14,837;14,956;14,997;15,014;15,023
+monetaire_severe;Choc monétaire sévère (arrêt brutal);inflation;4,674;4,243;4,860;8,222;12,003;14,295;13,836;12,442;11,338;10,456;9,807;9,312;8,932
+monetaire_severe;Choc monétaire sévère (arrêt brutal);credit_pib;0,953;0,043;1,893;2,345;2,879;4,191;5,883;5,991;4,586;4,301;4,275;4,253;4,205
+monetaire_severe;Choc monétaire sévère (arrêt brutal);fiat_pib;4,303;4,155;6,213;5,288;4,940;4,430;3,853;3,427;3,123;2,857;2,621;2,412;2,227
+monetaire_severe;Choc monétaire sévère (arrêt brutal);deficit_pib;6,965;7,626;6,820;6,486;6,030;5,720;5,547;5,534;5,687;5,706;5,688;5,644;5,596
+monetaire_severe;Choc monétaire sévère (arrêt brutal);dette_pub;89,552;94,284;96,854;101,556;102,855;99,355;94,557;92,820;92,301;91,852;91,523;91,310;91,185
+monetaire_severe;Choc monétaire sévère (arrêt brutal);reserves_mois;3,859;3,606;3,077;2,112;1,763;2,183;2,882;3,183;3,441;3,574;3,668;3,715;3,737
+monetaire_severe;Choc monétaire sévère (arrêt brutal);change;1,025;1,036;1,048;1,148;1,272;1,416;1,551;1,659;1,758;1,851;1,940;2,025;2,107
+monetaire_severe;Choc monétaire sévère (arrêt brutal);energie_servie;100,000;100,000;100,000;98,923;88,959;87,076;97,863;100,000;100,000;100,000;100,000;100,000;100,000
+monetaire_severe;Choc monétaire sévère (arrêt brutal);prix_immo;100,000;104,274;109,083;115,729;127,416;145,125;167,667;191,712;216,113;240,995;266,633;293,271;321,120
+monetaire_severe;Choc monétaire sévère (arrêt brutal);credit_conso;15,911;16,289;16,649;16,800;16,827;17,557;20,418;24,738;25,621;25,012;23,975;22,734;21,390
+monetaire_severe;Choc monétaire sévère (arrêt brutal);transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+monetaire_severe;Choc monétaire sévère (arrêt brutal);impulsion_credit;;-0,910;1,849;0,453;0,533;1,313;1,691;0,109;-1,406;-0,285;-0,026;-0,022;-0,048
+monetaire_severe;Choc monétaire sévère (arrêt brutal);infl_moy;;3,244;3,774;5,816;8,821;10,994;11,161;10,072;9,175;8,433;7,885;7,470;7,151
+monetaire_severe;Choc monétaire sévère (arrêt brutal);k_salaires;;4,615;4,436;4,819;5,263;6,017;6,644;6,552;6,015;5,800;5,650;5,540;5,460
+monetaire_severe;Choc monétaire sévère (arrêt brutal);k_productivite;;-0,938;-0,780;-0,989;-0,596;-0,906;-1,236;-0,902;-0,710;-0,762;-0,793;-0,808;-0,817
+monetaire_severe;Choc monétaire sévère (arrêt brutal);k_marges;;-1,681;-1,001;-1,380;-1,246;1,265;2,488;2,070;1,344;0,931;0,656;0,439;0,269
+monetaire_severe;Choc monétaire sévère (arrêt brutal);k_importes;;0,780;0,811;1,667;1,367;1,534;2,683;3,349;2,967;2,496;2,176;1,962;1,816
+monetaire_severe;Choc monétaire sévère (arrêt brutal);k_autres;;0,468;0,308;1,699;4,032;3,084;0,582;-0,997;-0,442;-0,031;0,196;0,337;0,423
+double;Double choc monétaire et énergétique;croissance;;0,596;1,410;-0,117;0,754;1,360;1,398;1,311;1,197;1,021;1,148;1,258;1,306
+double;Double choc monétaire et énergétique;chomage;16,463;17,116;17,216;18,198;18,001;17,700;17,350;17,252;17,219;17,266;17,206;17,112;17,017
+double;Double choc monétaire et énergétique;inflation;4,674;4,243;4,860;8,112;9,785;9,758;9,343;9,049;8,769;8,493;8,269;8,127;8,034
+double;Double choc monétaire et énergétique;credit_pib;0,953;0,043;2,489;4,177;2,833;2,947;3,265;3,477;3,525;3,198;3,172;3,241;3,296
+double;Double choc monétaire et énergétique;fiat_pib;4,303;4,155;6,277;5,505;5,059;4,658;4,289;3,959;3,667;3,411;3,175;2,955;2,752
+double;Double choc monétaire et énergétique;deficit_pib;6,965;7,626;6,927;5,882;6,417;6,421;6,466;6,485;6,461;6,469;6,440;6,395;6,354
+double;Double choc monétaire et énergétique;dette_pub;89,552;94,284;100,993;102,821;103,205;103,054;102,795;102,871;103,205;103,799;104,229;104,557;104,818
+double;Double choc monétaire et énergétique;reserves_mois;3,859;3,606;2,915;2,508;2,683;3,047;3,277;3,423;3,529;3,595;3,661;3,702;3,728
+double;Double choc monétaire et énergétique;change;1,025;1,036;1,048;1,124;1,191;1,252;1,307;1,361;1,415;1,468;1,520;1,572;1,625
+double;Double choc monétaire et énergétique;energie_servie;100,000;100,000;100,000;99,842;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+double;Double choc monétaire et énergétique;prix_immo;100,000;104,274;109,083;115,608;126,411;139,488;153,649;168,540;184,282;200,885;218,388;236,973;256,827
+double;Double choc monétaire et énergétique;credit_conso;15,911;16,289;16,649;16,573;16,362;17,149;18,559;20,196;21,799;22,422;22,466;22,375;22,237
+double;Double choc monétaire et énergétique;transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double;Double choc monétaire et énergétique;impulsion_credit;;-0,910;2,446;1,688;-1,344;0,114;0,319;0,212;0,048;-0,327;-0,026;0,069;0,055
+double;Double choc monétaire et énergétique;infl_moy;;3,244;3,774;5,755;7,605;7,760;7,484;7,231;7,009;6,791;6,599;6,474;6,393
+double;Double choc monétaire et énergétique;k_salaires;;4,615;4,419;4,737;5,079;5,532;5,466;5,372;5,292;5,192;5,162;5,143;5,132
+double;Double choc monétaire et énergétique;k_productivite;;-0,938;-0,762;-0,968;-0,756;-0,895;-0,823;-0,816;-0,812;-0,782;-0,807;-0,824;-0,835
+double;Double choc monétaire et énergétique;k_marges;;-1,681;-2,627;-5,233;2,796;1,103;1,020;0,636;0,447;0,301;0,171;0,094;0,041
+double;Double choc monétaire et énergétique;k_importes;;0,780;0,811;1,388;1,303;1,705;2,044;1,909;1,771;1,665;1,579;1,518;1,478
+double;Double choc monétaire et énergétique;k_autres;;0,468;1,933;5,832;-0,817;0,315;-0,223;0,131;0,311;0,415;0,494;0,544;0,576
+double_austerite;Double choc + austérité;croissance;;0,596;1,410;-2,458;-1,251;1,336;1,723;1,488;1,293;1,241;1,260;1,293;1,324
+double_austerite;Double choc + austérité;chomage;16,463;17,116;17,216;20,963;20,975;20,181;19,382;19,026;18,753;18,520;18,294;18,072;17,854
+double_austerite;Double choc + austérité;inflation;4,674;4,243;4,860;7,270;7,250;7,298;7,550;7,699;7,732;7,730;7,723;7,719;7,714
+double_austerite;Double choc + austérité;credit_pib;0,953;0,043;2,489;2,059;0,380;1,440;2,148;2,378;2,429;2,532;2,700;2,907;3,126
+double_austerite;Double choc + austérité;fiat_pib;4,303;4,155;6,277;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double_austerite;Double choc + austérité;deficit_pib;6,965;7,626;6,927;1,948;3,480;4,326;4,945;5,224;5,375;5,429;5,458;5,472;5,483
+double_austerite;Double choc + austérité;dette_pub;89,552;94,284;100,993;102,521;101,296;99,441;98,014;97,284;96,856;96,507;96,151;95,779;95,397
+double_austerite;Double choc + austérité;reserves_mois;3,859;3,606;2,915;3,031;3,524;4,020;4,391;4,700;4,969;5,157;5,308;5,405;5,460
+double_austerite;Double choc + austérité;change;1,025;1,036;1,048;1,105;1,138;1,169;1,203;1,240;1,279;1,319;1,360;1,403;1,446
+double_austerite;Double choc + austérité;energie_servie;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000;100,000
+double_austerite;Double choc + austérité;prix_immo;100,000;104,274;109,083;115,057;123,657;133,152;143,669;155,256;167,817;181,356;195,939;211,661;228,616
+double_austerite;Double choc + austérité;credit_conso;15,911;16,289;16,649;15,530;13,599;13,711;14,889;16,446;17,968;19,457;20,989;22,629;24,413
+double_austerite;Double choc + austérité;transferts_cc_pib;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double_austerite;Double choc + austérité;impulsion_credit;;-0,910;2,446;-0,430;-1,679;1,060;0,708;0,230;0,052;0,103;0,168;0,207;0,220
+double_austerite;Double choc + austérité;infl_moy;;3,244;3,774;5,433;5,839;5,753;5,949;6,094;6,136;6,139;6,134;6,130;6,126
+double_austerite;Double choc + austérité;k_salaires;;4,615;4,419;4,755;4,545;4,933;4,924;4,961;4,964;4,936;4,922;4,921;4,921
+double_austerite;Double choc + austérité;k_productivite;;-0,938;-0,762;-1,129;-0,637;-0,911;-0,858;-0,859;-0,858;-0,834;-0,827;-0,830;-0,833
+double_austerite;Double choc + austérité;k_marges;;-1,681;-2,627;-4,903;3,060;0,189;0,214;0,202;0,133;0,118;0,118;0,120;0,119
+double_austerite;Double choc + austérité;k_importes;;0,780;0,811;1,347;1,318;1,333;1,365;1,407;1,419;1,413;1,403;1,395;1,389
+double_austerite;Double choc + austérité;k_autres;;0,468;1,933;5,363;-2,448;0,208;0,304;0,383;0,477;0,507;0,517;0,524;0,530
+double_contracyclique;Double choc + État contracyclique;croissance;;0,596;1,410;1,212;1,221;1,780;3,012;2,002;1,214;1,161;1,204;1,261;1,318
+double_contracyclique;Double choc + État contracyclique;chomage;16,463;17,116;17,216;16,554;16,808;16,245;15,353;15,281;15,430;15,569;15,654;15,686;15,677
+double_contracyclique;Double choc + État contracyclique;inflation;4,674;4,243;4,860;8,587;13,087;14,712;14,654;13,827;13,004;12,138;11,378;10,787;10,365
+double_contracyclique;Double choc + État contracyclique;credit_pib;0,953;0,043;2,489;5,645;4,606;4,883;5,802;5,343;4,958;4,824;4,770;4,766;4,786
+double_contracyclique;Double choc + État contracyclique;fiat_pib;4,303;4,155;6,277;5,507;4,901;4,392;3,872;3,462;3,129;2,840;2,587;2,364;2,166
+double_contracyclique;Double choc + État contracyclique;deficit_pib;6,965;7,626;6,927;9,052;9,149;9,033;8,282;7,893;7,776;7,721;7,713;7,715;7,731
+double_contracyclique;Double choc + État contracyclique;dette_pub;89,552;94,284;100,993;103,679;107,130;107,671;107,322;108,115;108,989;109,765;110,570;111,486;112,523
+double_contracyclique;Double choc + État contracyclique;reserves_mois;3,859;3,606;2,915;2,148;1,890;2,153;2,468;2,717;2,904;2,964;2,978;2,964;2,944
+double_contracyclique;Double choc + État contracyclique;change;1,025;1,036;1,048;1,134;1,258;1,400;1,548;1,690;1,822;1,944;2,061;2,174;2,288
+double_contracyclique;Double choc + État contracyclique;energie_servie;100,000;100,000;100,000;98,814;90,170;89,202;95,517;99,838;100,000;100,000;100,000;100,000;100,000
+double_contracyclique;Double choc + État contracyclique;prix_immo;100,000;104,274;109,083;116,005;128,832;147,874;171,322;197,602;225,925;256,164;287,982;321,499;357,048
+double_contracyclique;Double choc + État contracyclique;credit_conso;15,911;16,289;16,649;17,410;18,754;20,226;22,690;23,938;23,889;23,265;22,298;21,168;19,992
+double_contracyclique;Double choc + État contracyclique;transferts_cc_pib;0,000;0,000;0,000;0,085;-0,025;-0,015;-0,159;-0,246;-0,240;-0,217;-0,199;-0,189;-0,187
+double_contracyclique;Double choc + État contracyclique;impulsion_credit;;-0,910;2,446;3,156;-1,039;0,278;0,919;-0,459;-0,386;-0,134;-0,054;-0,004;0,020
+double_contracyclique;Double choc + État contracyclique;infl_moy;;3,244;3,774;5,915;9,636;11,413;11,643;11,083;10,425;9,761;9,138;8,643;8,281
+double_contracyclique;Double choc + État contracyclique;k_salaires;;4,615;4,419;4,932;5,438;6,269;6,637;6,593;6,433;6,230;6,015;5,847;5,730
+double_contracyclique;Double choc + État contracyclique;k_productivite;;-0,938;-0,762;-1,063;-0,619;-0,927;-1,035;-0,885;-0,818;-0,836;-0,831;-0,833;-0,837
+double_contracyclique;Double choc + État contracyclique;k_marges;;-1,681;-2,627;-5,455;2,251;1,573;2,208;1,993;1,780;1,588;1,188;0,908;0,690
+double_contracyclique;Double choc + État contracyclique;k_importes;;0,780;0,811;1,407;1,417;1,712;2,556;3,028;3,088;2,947;2,657;2,371;2,147
+double_contracyclique;Double choc + État contracyclique;k_autres;;0,468;1,933;6,094;1,148;2,786;1,278;0,353;-0,059;-0,168;0,111;0,350;0,551

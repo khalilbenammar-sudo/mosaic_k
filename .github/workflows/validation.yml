@@ -1,0 +1,33 @@
+name: Validation du modèle
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:        # bouton « Run workflow » pour lancer la validation à la main
+  schedule:
+    - cron: "0 6 1 * *"     # le 1er de chaque mois à 6 h UTC
+
+jobs:
+  rapide:
+    name: Données, identités comptables, parité Python/JS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r requirements.txt
+      - run: pytest -v tests/test_donnees.py tests/test_identites.py tests/test_parite.py
+
+  retro:
+    name: Rétrosimulation 2015-2024 (4 critères, perte ≤ 44,7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: pytest -v tests/test_retro.py

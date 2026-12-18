@@ -1,0 +1,32 @@
+niveau,programme,cle,croissance_moy_pts,pib_2036_md,chomage_2036_pts,dette_2036_pts,solde_courant_moy_pts,inflation_moy_pts
+bloc,"Phosphate, GCT et STIR",phosphate,0.0615,1.5181,-0.0,-1.6247,0.0606,-0.0127
+bloc,Énergie et eau (STEG),energie,0.2939,7.1446,-0.0,-1.4869,-0.3533,-0.1142
+bloc,Nucléaire et data centers,nucleaire,0.3525,8.5374,0.0,-4.9011,-0.4049,-0.0347
+bloc,Tourisme : Open Sky et plages,tourisme,0.3339,8.1072,-0.0,-3.6049,0.0794,0.015
+bloc,Céréales et terres,cereales,0.0247,0.6113,-0.0,-0.2677,0.0472,-0.0067
+bloc,Infrastructures et logistique,infrastructures,0.8233,19.5837,-1.6237,-9.1162,-0.0747,0.0071
+bloc,Zarzis et marché libyen,libye,0.1086,2.6676,0.0,-1.7603,0.0991,-0.0068
+bloc,Relance de l'ETAP,etap,0.0946,2.3186,-0.0,-2.199,0.0645,-0.1147
+bloc,Effectifs et budget,effectifs,-0.0317,-0.7824,-0.0,-1.8458,0.1361,-0.1073
+bloc,"Ports secs, clusters, foncière industrielle, constructeur national, El Fouladh",industrie,0.184,4.4941,-0.0,-2.3634,-0.0356,0.0042
+bloc,"Eau, Chaâl, plan Sud légumes, race bovine, dattes, pêche",agriculture,0.0957,2.3426,-0.0,1.3117,-0.2102,-0.0308
+bloc,"Change, banques publiques, holding hôtelière, fonds souverain",finance,0.0382,0.9366,-0.0,-0.9518,-0.2343,-0.0887
+bloc,"Réforme foncière : régularisation et titrage des logements, cadastre numérique",fonciere,0.0079,0.2007,-0.0,-1.2683,-0.0658,-0.0326
+bloc,"Pôle agroalimentaire céréalier du Nord-Ouest (pâtes, aliments du bétail, lait)",pole_agro_no,0.0366,0.9004,-0.0,-0.049,-0.093,-0.0218
+bloc,"Transformation structurelle (recherche, compétences, énergie, logistique)",transformation,0.9224,21.8826,-2.5516,-14.6231,1.1186,0.2633
+bloc,"Six régions, déconcentration et localisation des projets",regions,0.0013,0.0314,-0.0,0.0104,-0.0021,-0.0042
+bloc,"Caisses sociales (CNRPS, CNSS, CNAM)",social,-0.0244,-0.6058,-0.0,-1.1946,0.0619,-0.034
+bloc,"Six régions, administration numérique, moins 35 % d'agents de pure administration",etat,-0.0618,-1.5378,-0.0,-1.2008,0.0842,-0.1485
+bloc,"Enseignement (primaire, secondaire, supérieur) et fonds de la recherche",capital_humain,0.4278,10.3462,-0.0,-2.7942,0.1069,0.0815
+bloc,Économies de l'État et des entreprises publiques recyclées en investissement public,investissement_public,0.3288,7.9872,-0.0,6.0419,-0.8878,0.5638
+bloc,"Fiscalité : TVA 15 %, IR 30 %, IS 25 %, cotisations à 15 % pour les emplois nouveaux",fiscalite,0.3067,7.4542,-0.0,11.836,-1.3052,0.2701
+theme,1. Énergie et mines,phosphate+energie+nucleaire+etap,0.9308,22.0526,-0.6614,-12.0336,-0.8408,-0.1268
+theme,"2. Logistique, transports et industrie",infrastructures+libye+industrie,1.1261,26.4538,-2.7155,-14.3186,-0.059,0.1136
+theme,"3. Agriculture, eau et pêche",cereales+agriculture+pole_agro_no,0.1583,3.8716,-0.0,0.954,-0.2526,-0.0495
+theme,"4. Finance, investissement et tourisme",tourisme+finance,0.3811,9.2323,-0.0,-4.8478,-0.13,-0.0007
+theme,5. Protection sociale et fiscalité,social+fiscalite,0.2746,6.6822,-0.0,10.7244,-1.2662,0.2035
+theme,"6. État, administration et justice",effectifs+etat+investissement_public+regions+pereq+fonds_reg,0.2423,5.8904,-0.0,4.8937,-0.9686,0.2688
+theme,7. Capital humain et recherche,capital_humain,0.4278,10.3462,-0.0,-2.7942,0.1069,0.0815
+theme,8. Transformation structurelle,transformation,0.9224,21.8826,-2.5516,-14.6231,1.1186,0.2633
+theme,9. Banques et financement de l'État,banques_div+banques_recap+banques_bct,0.2262,5.5183,-0.0,-1.5029,-0.5152,0.3767
+theme,10. Réforme foncière,fonciere,0.0079,0.2007,-0.0,-1.2683,-0.0658,-0.0326

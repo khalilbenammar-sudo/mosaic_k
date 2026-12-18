@@ -1,0 +1,9 @@
+donnée,valeur retenue,source,seconde source,source 2,écart
+"dette publique 2014, % PIB",50.73,FMI WEO,51.6,"FMI, communiqué 18/232",-0.87
+"solde courant 2014, % PIB",-9.33,FMI (FRED),-9.1,"FMI, communiqué 18/232",-0.23
+"solde courant 2018, % PIB",-10.8,FMI (FRED),-11.1,"FMI, rapport 21/44",0.3
+"dette 2020, % PIB",77.71,FMI WEO,87.6,"FMI 21/44 (administration centrale, ancien PIB)",-9.89
+"croissance 2016, %",1.12,Banque mondiale,1.0,"FMI, communiqué 18/232",0.12
+"croissance 2020, %",-8.98,Banque mondiale,-8.2,FMI 21/44 (estimation de février 2021),-0.78
+TND/$ 2015,1.9616,Banque mondiale / PWT,1.962,CNUCED,-0.0
+TND/$ 2024,3.112,CNUCED,3.107,dette_exterieure.py (moyenne 2024-2026),0.0

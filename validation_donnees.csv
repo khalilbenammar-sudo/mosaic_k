@@ -1,0 +1,98 @@
+donnee;valeur_retenue;unite;source_nationale;valeur_source_internationale;source_internationale;ecart (% ou points);note
+PIB nominal 2024;159.8;Md TND;INS, comptes trimestriels (somme des trimestres, série en vigueur);159.8;Banque mondiale, WDI NY.GDP.MKTP.CN;0;"Une estimation antérieure (166,2 Md) circulait début 2025 ; le ratio de dette de 81,2 % du ministère des Finances est calculé sur ce PIB prévisionnel."
+Croissance du PIB réel 2024;0.016;%;INS (≈1,4 % en première estimation, révisé);0.0161;"Banque mondiale, WDI NY.GDP.MKTP.KD.ZG ; FMI PEM oct. 2024 : 1,6 %";-0.01;
+Inflation moyenne 2024 (IPC);0.07;%;INS (7,0 %);0.072;"Banque mondiale, WDI FP.CPI.TOTL.ZG ; FMI PEM : 7,1 %";-0.2;
+Consommation finale des ménages;0.795;% PIB;INS via Banque mondiale;0.795;Banque mondiale, WDI NE.CON.PRVT.ZS;0;Le modèle retient 72,1 % : la variation de stocks négative de 2024 (−7,4 % du PIB) n'est pas modélisée et est imputée à la consommation (voir variation_stocks).
+Consommation finale des administrations;0.1894;% PIB;INS via Banque mondiale;0.1894;Banque mondiale, WDI NE.CON.GOVT.ZS;0;
+Formation brute de capital fixe;0.1521;% PIB;INS via Banque mondiale;0.1521;Banque mondiale, WDI NE.GDI.FTOT.ZS;0;
+Variation de stocks (FBC − FBCF);-0.0735;% PIB;INS via Banque mondiale;-0.0735;Banque mondiale, WDI NE.GDI.TOTL.ZS − NE.GDI.FTOT.ZS;0;"Exceptionnellement négative en 2023-2024 ; non modélisée (imputée à la consommation)."
+Exportations de biens et services;0.5;% PIB;INS via Banque mondiale;0.5;Banque mondiale, WDI NE.EXP.GNFS.ZS;0;
+Importations de biens et services;0.563;% PIB;INS via Banque mondiale;0.563;Banque mondiale, WDI NE.IMP.GNFS.ZS;0;Cible de calage : les propensions à importer du modèle sont ajustées pour la reproduire.
+VA agriculture, forêt, pêche;0.0974;% PIB;INS via Banque mondiale;0.0974;Banque mondiale, WDI NV.AGR.TOTL.ZS;0;
+VA industries manufacturières;0.1479;% PIB;INS via Banque mondiale;0.1479;Banque mondiale, WDI NV.IND.MANF.ZS;0;
+VA industrie y compris BTP, mines, énergie;0.2256;% PIB;INS via Banque mondiale;0.2256;Banque mondiale, WDI NV.IND.TOTL.ZS;0;
+Population (recensement du 6 nov. 2024);11.97;millions;INS, RGPH 2024;12.28;Banque mondiale, WDI SP.POP.TOTL (estimation ONU);-2.484;L'écart de 2,5 % vient des projections de l'ONU, antérieures au recensement.
+Population active (T1 2024);4.145;millions;INS, Note emploi T1 2024;4.242;OIT (modèle) via Banque mondiale SL.TLF.TOTL.IN;-2.287;
+Population occupée (T1 2024);3.476;millions;INS, Note emploi T1 2024;;;;
+"Taux de chômage (T1 2024 ; 16,4 % au T4)";0.162;%;INS;0.1534;OIT (modèle) via Banque mondiale SL.UEM.TOTL.ZS;0.86;"L'OIT harmonise les définitions ; l'écart est habituel."
+Emploi agriculture et pêche;0.533;millions;INS, Note emploi T1 2024;;;;
+Emploi industries manufacturières;0.656;millions;INS, Note emploi T1 2024;;;;
+Emploi industries non manufacturières (BTP, mines, énergie);0.454;millions;INS, Note emploi T1 2024;;;;
+Emploi services (y c. administration);1.828;millions;INS, Note emploi T1 2024;;;;
+Agents de la fonction publique;0.657;millions;Loi de finances 2024 (656 961);;;;
+Masse salariale publique 2024;23.71;Md TND;Loi de finances 2024;;;;
+Emploi informel;0.439;% emploi;INS (estimations nationales ≈ 44 %);0.439;Banque mondiale, « Informalité et croissance inclusive au Moyen-Orient et en Afrique du Nord » (2023);0;
+Tunisiens résidant à l'étranger;1.8;millions;"Ministère des Affaires étrangères / OTE (inscrits, 1,8 M franchi en 2026 ; 2,54 M estimés)";;;;Sert uniquement à calculer le transfert moyen par émigré.
+Recettes de l'État 2024;47;Md TND;Ministère des Finances, exécution provisoire du budget 2024;;;;
+Dépenses de l'État 2024;56.4;Md TND;Ministère des Finances, exécution provisoire du budget 2024;;;;
+Déficit budgétaire 2024 (6,3 % du PIB);10;Md TND;Ministère des Finances (≈10 Md TND);9.426;FMI, PEM oct. 2024 : −5,9 % du PIB (rapporté par la DG Trésor française);6.091;"Fitch cite 6,8 % ; les écarts tiennent au périmètre et au PIB de référence."
+Intérêts de la dette publique 2024;6.3;Md TND;Ministère des Finances;;;;
+Dette publique fin 2024 (84,5 % du PIB révisé);135;Md TND;Ministère des Finances, résultats provisoires d'exécution du budget;133.7;FMI, Perspectives régionales (via FRED, TUNGGDGDPGDPPT) : 83,7 %;1.006;
+Part de la dette intérieure;0.538;% dette;Ministère des Finances;;;;
+Dette extérieure à long terme de l'administration;62.54;Md TND;BCT, Rapport statistique de la dette extérieure 2024;62.37;Cohérent avec le ministère des Finances : 46,2 % de 135 Md;0.2678;
+Dette extérieure multilatérale (tous emprunteurs);49.28;Md TND;BCT, Rapport statistique de la dette extérieure 2024;;;;
+Dette extérieure à long terme des entreprises publiques;11.48;Md TND;BCT, Rapport statistique de la dette extérieure 2024;;;;
+Dette extérieure à long terme des entreprises privées;1.907;Md TND;BCT, Rapport statistique de la dette extérieure 2024;;;;
+Dette extérieure à long terme (47,5 % du PIB);75.97;Md TND;BCT, Rapport statistique de la dette extérieure 2024;;Banque mondiale, IDS : 77,7 % du RNB (dette totale, y c. court terme et dépôts);;"Périmètres différents : la BCT ne compte ici que le long terme ; non comparable directement."
+Compensation hydrocarbures et électricité (budget 2024);7.086;Md TND;Projet de loi de finances 2024 : STEG 4,019 Md, STIR 3,067 Md;;;;Le modèle ne représente que la part électricité et gaz (STEG, 4,0 Md).
+Financement direct du Trésor par la BCT en 2024;7;Md TND;Loi de février 2024 (sans intérêt, 10 ans dont 3 de grâce);;;;
+Investissement des administrations publiques 2024 (3,4 % du PIB);5.5;Md TND;Ministère des Finances (dépenses de développement);5.751;Banque mondiale, Bulletin de conjoncture Tunisie automne 2025 : 3,6 % du PIB;-4.371;
+Part des administrations dans la FBCF (2025);0.22;% FBCF;INS, comptes des secteurs institutionnels (rapporté par Managers, sept. 2026);;;;
+Emploi des entreprises publiques (hors administration);0.1;millions;Ministère des Finances (rapport sur les entreprises publiques);0.1;FMI, Article IV 2021 (rapport pays 21/44) : ≈100 000 salariés;0;
+Épargne nationale brute 2024 (% du RNB);0.0549;% PIB;INS via Banque mondiale;0.0549;Banque mondiale, WDI NY.GNS.ICTR.ZS;0;Inclut la variation de stocks négative (−7,4 % du PIB), que le modèle impute à la consommation : l'épargne du modèle est donc supérieure d'autant.
+Épargne des administrations 2024 (recettes − dépenses courantes);-0.033;% PIB;Ministère des Finances;-0.033;Banque mondiale, Bulletin de conjoncture automne 2025 (recettes 29,0 %, dépenses 35,9 %, investissement 3,6 %);0;
+Taux directeur BCT 2024;0.08;%;BCT;0.08;DG Trésor française, Brèves économiques février 2025;0;
+Encours des crédits bancaires fin 2024;118.6;Md TND;BCT, Rapport annuel 2024;96.83;Banque mondiale, WDI FS.AST.PRVT.GD.ZS : crédit au secteur privé 60,6 % du PIB;22.48;"La BCT inclut les entreprises publiques et l'administration ; la Banque mondiale ne retient que le secteur privé."
+Endettement bancaire des ménages fin 2024;29.41;Md TND;BCT, Rapport annuel 2024;;;;
+Crédits à la consommation des particuliers fin 2024 (amélioration de l'habitat comprise);15.84;Md TND;"BCT, Rapport annuel 2024 (rapporté par Tunisie Numérique) ; dans le modèle : endettement des ménages moins crédit à l'habitat";15.88;BCT (B. Ennaifer, Business News, février 2026) : crédits à l'habitat 13,523 Md fin 2024;-0.2959;"Dont amélioration de l'habitat 10,95 Md et consommation 5,03 Md fin 2024 ; l'amélioration de l'habitat finance souvent des dépenses courantes (BCT, La Presse, novembre 2025)."
+Crédits à l'acquisition de logements fin 2024;13.52;Md TND;BCT, statistiques des crédits aux particuliers (B. Ennaifer, Business News et La Presse, février 2026);;;;"Fin 2025 : 13,325 Md (−1,5 %), premier recul depuis 2011 ; fin septembre 2026 : 13,2 Md (BCT, La Presse, décembre 2026). Encours 2025 repris dans mort_g0."
+Parc de logements au recensement de 2024;4.266;millions;INS, RGPH 2024, Flash Logements (septembre 2025);;;;"RGPH 2014 : 3,29 millions, soit 97 600 logements de plus par an entre 2014 et 2024. Occupés 3,44 millions (80,7 %) ; secondaires ou à la disposition de ménages à l'étranger 0,383 million ; vacants 0,425 million. 75 % des ménages sont propriétaires, 620 000 locataires (17,9 %)."
+Prix médian au m² des appartements anciens en vente (Grand Tunis, Cap Bon, Sahel, Sfax), 2024;2800;TND/m²;"Tecnocasa Tunisie, revue n° 53 (juillet 2024) : 206 appartements ; quartiers populaires et intermédiaires 1 840 TND/m², appartements de 60 à 110 m² : prix médian 230 000 TND";2270;Logement social neuf : SNIT (Sidi Hassine, Ezzahrouni, 2025-2026) et SPROLS (Mourouj 3, 2026), 1 940 à 2 740 TND/m², prix médian 176 000 TND;23.35;Valeur du parc (4,27 millions de logements, 100 m² en moyenne, urbain 1 840 TND/m², rural 800 TND/m², hypothèses) : environ 666 Md, soit 3,9 fois le PIB 2024, dont bâti 65 % (2,55 fois le PIB, kh0) et terrain 35 %.
+Hausse des prix de l'immobilier bâti, T4 2025 sur un an;0.056;part;INS, Indice des prix de l'immobilier, T4 2025 (appartements +5,7 %, maisons +5,6 %, terrains +3,9 %);0.07;Mubawab, bilan 2025 : prix +7 %, loyers +7,5 %;-20;Transactions en recul au T4 2025 (appartements −4,9 %, maisons −2,4 %, terrains −2,9 %).
+Financement direct du Trésor par la BCT 2024-2027;"7 ; 7 ; 11 ; 9.8";Md TND;"Lois de finances 2024, 2025, 2026 ; projet de loi de finances 2027";;;;
+Créances classées des entreprises privées fin 2024;0.199;part;BCT, rapport annuel sur la supervision bancaire 2024 (La Presse, L'Économiste maghrébin, novembre 2025) : 19,9 % pour les entreprises privées, 14,5 % pour l'ensemble des engagements, 8 % pour les particuliers;;;;
+TUNINDEX en fin de trimestre, 2024T1-2026T4 (fin 2023 : 8 751);"9042 ; 9342 ; 9653 ; 9954 ; 1.097e+04 ; 1.158e+04 ; 1.248e+04 ; 1.345e+04 ; 1.537e+04 ; 1.986e+04 ; 1.833e+04 ; 1.975e+04";points;"BVMT : +13,75 % en 2024, +35,12 % en 2025 (13 449,95 fin 2025) ; 2025 T1 +10,25 %, S1 +16,31 % ; 2026 T1 +14,25 %, S1 +47,69 %, 18 330,85 le 29 sept. 2026, 19 750,98 le 2 déc. 2026 (Webmanagercenter, La Presse, L'Économiste maghrébin, Trading Economics)";;;;"Trimestres 2024 et 2025 T3 interpolés géométriquement ; la valeur du 2 décembre 2026 tient lieu de fin 2026."
+Capitalisation boursière de la BVMT fin 2024;26.46;Md TND;"BVMT (26,46 Md fin 2024 ; 34,66 Md fin 2025 ; 39,5 Md fin février 2026, 24,7 % du PIB)";;;;
+Bénéfices 2024 des sociétés cotées : secteur financier, autres secteurs;"1.986 ; 1.115";Md TND;"BVMT, 64 sociétés : 3 101 MD (+13,3 %), dont financier 1 986 MD (banques 1 683) ; dividendes distribués en 2025 : 1 568 MD (Webmanagercenter, 15 juillet 2025)";;;;
+Bénéfices des sociétés cotées 2024, 2025, 2026 (estimé);"3.101 ; 3.324 ; 3.58";Md TND;"BVMT : 3 101 MD en 2024 ; +7,2 % en 2025 (3 179 MD pour 65 sociétés, La Presse 8 juillet 2026) ; 2026 estimé avec la hausse du premier semestre (+7,7 %, 1 702 MD, La Presse 28 octobre 2026)";;;;
+Dividendes distribués en 2025 par les sociétés cotées (exercice 2024);1.568;Md TND;"BVMT (Webmanagercenter, 15 juillet 2025) ; 1 727 MD en 2026 pour l'exercice 2025";;;;
+Capitaux levés en actions sur la BVMT (moyenne 2008-2025);0.08;Md TND/an;"BVMT : 1 451 MD levés par 41 introductions de 2008 à 2025 (La Presse, 19 août 2026) ; aucune introduction en 2023 et 2024 ; 83,7 M$ d'émissions primaires en 2023-2025 (Sika Finance)";;;;
+Dépôts bancaires fin 2024;114.6;Md TND;BCT, Rapport de supervision 2024;;;;
+Billets et pièces en circulation fin 2024;22.59;Md TND;"BCT (22 594,7 MD au 31 déc. 2024 ; 26 876,8 MD fin 2025, +19 % ; 30 040 MD le 21 août 2026)";;;;La loi sur le chèque (entrée en vigueur en février 2025) a fait chuter les paiements par chèque (−61 % en valeur entre le S1 2024 et le S1 2026) et reporté une partie des transactions sur le liquide. Trajectoire retenue : 26,9 Md fin 2025, ≈ 29 Md en moyenne 2026.
+Billets et pièces en circulation fin 2025;26.88;Md TND;BCT (rapporté par La Presse / AllAfrica, mai 2026);;;;
+Crédit à la consommation par chèque post-daté, encours fin 2024 (estimation);1.5;Md TND;"Estimation MOSAIC-K (hypothèse centrale ; hypothèse haute : 3 Md)";;;;"Aucune statistique officielle. L'association ALERT estime que 70 % des chèques servaient de crédit ; les flux de chèques avec délai représentaient 16 % à 59 % des 123 Md compensés en 2024 (Ilboursa, sept. 2026). Avec un délai moyen de deux mois, l'encours total serait de 3 à 12 Md."
+Crédit fournisseur par chèque détruit par la réforme (estimation centrale);3.1;Md TND;Ilboursa (sept. 2026) : flux résiduel non remplacé ≈ 18,5 Md/an × délai moyen de 2 mois;;;;Fourchette : 2,6 à 3,5 Md (P10-P90 de la simulation d'Ilboursa). Les découverts bancaires ont augmenté de 0,8 Md et la microfinance de 0,4 Md entre 2024 et 2025, d'où un taux de remplacement de l'ordre de 25 % retenu dans le modèle.
+Engagements bancaires du groupe exportateur d'huile d'olive (avril 2025);0.5207;Md TND;"Rapport des commissaires aux comptes de BH Bank sur 2024 (450,7 MD, ≈ 33 % de ses fonds propres) ; Banque Zitouna (70 MD, largement sans garanties), rapportés par Ilboursa";;;;Créance classée saine au 31/12/2024, à reclasser en créance douteuse. Bénéfice 2024 de BH Bank ramené de 108 à 70,4 MD. Passif total du groupe estimé à plus de 180 M€ (bancaire + chèques impayés) par Italia Oggi. Personne n'a été jugé à ce stade.
+Pertes présumées des clients de l'intermédiaire en Bourse TSI;0.3;Md TND;"Presse (Entreprises Magazine, WMC, Business News : 250 à 400 MD) ; enquête judiciaire en cours";;;;Qualification de chaîne de Ponzi avancée par l'association ALERT (billets de trésorerie, rendements promis de plus de 10 % par mois), non établie par un tribunal.
+Refinancement BCT (moyenne 2024);13.69;Md TND;BCT, Rapport annuel 2024;;;;
+Ratio de solvabilité des banques 2024 (Tier 1 : 11,7 %);0.144;%;BCT, Rapport de supervision 2024;;Non disponible : la base WDI du FMI/BM (FB.BNK.CAPA.ZS) n'a pas pu être lue;;
+Taux de créances classées fin 2024;0.145;%;BCT, Rapport de supervision 2024;;Banque mondiale FB.AST.NPER.ZS : pas de valeur publiée pour la Tunisie;;
+Taux de change moyen 2024;3.107;TND/USD;BCT;3.107;FMI, IFS via Banque mondiale PA.NUS.FCRF;0;
+Solde courant 2024;-0.015;% PIB;BCT, Rapport annuel 2024 (−1,5 %);-0.016;Banque mondiale, WDI BN.CAB.XOKA.GD.ZS;0.1;
+Avoirs nets en devises fin 2024 (121 jours d'importation);27;Md TND;BCT, 31 déc. 2024 (27,3 Md dans le rapport annuel);29.03;FMI IFS via Banque mondiale FI.RES.TOTL.CD : 9,34 Md USD (4,5 mois);-7.008;Avoirs nets (BCT) contre réserves brutes or compris (FMI).
+Revenus du travail des Tunisiens à l'étranger 2024;8.13;Md TND;BCT, 7 janv. 2025;10.12;Banque mondiale, WDI BX.TRF.PWKR.DT.GD.ZS : 6,3 % du PIB;-19.67;La Banque mondiale compte aussi la rémunération des salariés et d'autres transferts personnels. Le modèle retient cette mesure large (transferts_bdp), cohérente avec le solde courant.
+Transferts personnels reçus 2024 (définition balance des paiements);10.12;Md TND;BCT, balance des paiements (rémunération des salariés + transferts personnels);10.12;Banque mondiale, WDI BX.TRF.PWKR.DT.GD.ZS : 6,3 % du PIB;0;
+Balance commerciale des biens 2024 (FOB/CAF, statistiques douanières);-18.9;Md TND;"INS, commerce extérieur 2024 (exportations 62,0 ; importations 81,0 ; couverture 76,6 %)";-18.9;BCT, rapport annuel 2024 (cité par Business News, déc. 2025);0;La balance des paiements (MBP6) enregistre −30,4 Md pour les biens et +22,7 Md pour les services : le travail à façon des entreprises exportatrices y est classé en services. Le modèle suit la présentation douanière, plus lisible.
+Déficit de la balance énergétique 2024;-10.8;Md TND;INS, commerce extérieur 2024;-10.87;BCT, rapport annuel 2024 (cité par Business News, déc. 2025);0.644;
+Revenus primaires et secondaires, solde 2024;5.12;Md TND;BCT, rapport annuel 2024;;;;Inclut les revenus du travail des Tunisiens à l'étranger, les intérêts et les dividendes.
+Recettes touristiques 2024;7.49;Md TND;BCT, 7 janv. 2025;;;;
+IDE entrants nets 2024 (balance des paiements);2.35;Md TND;FIPA : 2,91 Md TND (définition plus large);2.35;Banque mondiale, WDI BX.KLT.DINV.WD.GD.ZS : 1,47 % du PIB;0;Le modèle retient la mesure de balance des paiements (cohérente avec le solde courant).
+Capacité thermique au gaz 2024;5.65;GW;STEG (parc thermique);5.65;BloombergNEF, Climatescope 2025;0;
+Capacité renouvelable installée fin 2024 (dont hydro 66 MW);1.084;GW;STEG / ANME;1.084;IRENA, Renewable Capacity Statistics 2025;0;
+Production nationale d'électricité 2024;19.6;TWh;ONEM, conjoncture énergétique (17,97 TWh à fin novembre, annualisé);20.07;"BloombergNEF Climatescope : 19,27 TWh au gaz ; renouvelable ≈4 %";-2.342;Les importations (Algérie, Libye) couvrent 14 % des besoins : demande ≈ 22,6 TWh.
+Besoins du marché local (production + importations);22.6;TWh;ONEM (importations = 14 % des besoins);;;;
+Pointe de consommation (14 août 2024);4.888;GW;ONEM / STEG;;;;
+Ressources en eau mobilisables (taux de mobilisation > 90 %);4800;Mm3/an;Ministère de l'Agriculture (repris par la presse, 2024);4615;FAO AQUASTAT : ressources renouvelables totales 4 615 Mm3/an;4.009;
+Part de l'agriculture dans les prélèvements;0.77;%;Ministère de l'Agriculture : ≈80 % (ménages 13 %, industrie 5 %, tourisme 2 %);0.774;FAO (WEPS-NENA, AQUASTAT) : 77,4 %;-0.4;
+Superficie irriguée;0.435;M ha;Ministère de l'Agriculture (2018);0.435;FAO WEPS-NENA (d'après MINAGRI 2018);0;
+Capacité de dessalement (mer et eaux saumâtres);110;Mm3/an;ESTIMATION à partir des capacités annoncées par la SONEDE (Djerba, Zarat, Sfax, saumâtre);;;;"Valeur la moins sûre du jeu de données ; à remplacer par le chiffre officiel de la SONEDE."
+Indice de Gini de la dépense par personne, 2021;0.353;%;INS, EBCNV 2021;0.337;Banque mondiale, Poverty and Inequality Platform;1.6;"Agrégats de bien-être différents. Sens de l'évolution 2015-2021 opposé : INS 36,5 → 35,3 ; Banque mondiale 32,8 → 33,7."
+Indice de Gini de la dépense par personne, 2015;0.365;%;INS, EBCNV 2015;0.328;Banque mondiale, WDI SI.POV.GINI;3.7;
+Taux de pauvreté monétaire 2021 (seuil national, 2 536 DT par an);0.166;%;INS, EBCNV 2021;0.007;Banque mondiale, seuil international de 3 $ par jour (PPA 2021);15.9;Seuils sans commune mesure : l'écart ne traduit pas une contradiction.
+Taux de pauvreté 2023 (effet de l'inflation 2021-2023);0.184;%;UNICEF (2024), microsimulation sur l'EBCNV 2021 (l'INS n'a pas publié d'estimation);;;;Sert à caler la dépense par personne au départ du modèle (début 2024).
+Taux de pauvreté extrême 2021;0.029;%;INS, EBCNV 2021;;;;
+Part de l'alimentation dans le budget du 1er quintile, 2021;0.35;%;INS, EBCNV 2021;0.3501;UNICEF, profil de pauvreté (microdonnées de l'INS);-0.01;
+Part de l'alimentation dans la dépense des ménages, 2021;0.301;%;INS, EBCNV 2021 (structure agrégée);0.3103;UNICEF : moyenne des parts budgétaires des ménages;-0.93;Agrégat « ploutocratique » contre moyenne « démocratique » des ménages.
+Pondération de l'alimentation dans l'IPC (base 2015);0.262;%;INS, IPC base 2015;0.289;INS, EBCNV 2015 (part dans la dépense);-2.7;Le panier de l'IPC ne retient que la dépense marchande (autoconsommation exclue).
+Inflation moyenne 2025;0.053;%;INS, IPC;;"FMI (octobre 2026) : reprend l'IPC de l'INS ; prévoit 5,5 % en 2026 et 6,3 % en 2027";;
+Produits alimentaires subventionnés dans la consommation du 1er quintile;0.083;%;Banque mondiale, revue des dépenses publiques (enquête 2015);;;;4,4 % pour l'ensemble des ménages.

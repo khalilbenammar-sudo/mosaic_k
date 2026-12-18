@@ -1,0 +1,2108 @@
+<title>Simulateur MOSAIC-K</title>
+<meta name="claude:search" content="Simulateur macroéconomique de la Tunisie fondé sur un modèle stock-flux cohérent inspiré de Keen et Minsky. On règle des hypothèses avec des curseurs et on compare des scénarios dans un tableau croisé, un tableau de bord par thème, les équations et un schéma des boucles de rétroaction. Un onglet suit les crises : carte des vulnérabilités, diagrammes de phase, simulations aléatoires et règles de prévention. Un onglet mesure l'inflation propre à chaque catégorie de ménages, l'indice de Gini et la pauvreté par région, et confronte les sources tunisiennes et internationales.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Plan : poste de travail d'économiste — panneau d'hypothèses à gauche, cube de résultats à droite,
+   rendu de tableur sobre ; une seule couleur forte (vert olive) réservée à « votre scénario ». */
+:root {
+  --bg: #f3f5f2; --panel: #ffffff; --ink: #14202a; --ink2: #4b5862; --ink3: #7c878e;
+  --rule: #d9dfdb; --rule2: #e9ede9; --accent: #5d7a12; --accent-soft: #e6eed3; --ref: #2f68b0; --base: #8a949b;
+  --good: #2f7d4f; --bad: #b3412e; --good-soft: rgba(47,125,79,.16); --bad-soft: rgba(179,65,46,.16);
+  --seq: rgba(47,104,176,.13); --focus: #2f68b0; --warn: #b07a0c; --warn-soft: rgba(214,160,40,.30);
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11171b; --panel: #182127; --ink: #e5ebee; --ink2: #a9b5bc; --ink3: #7d8a92; --rule: #2b373e; --rule2: #222d33;
+  --accent: #a3c24a; --accent-soft: #2a351a; --ref: #6fa3e6; --base: #8b979e; --good: #5fbf86; --bad: #e57a65;
+  --good-soft: rgba(95,191,134,.18); --bad-soft: rgba(229,122,101,.18); --seq: rgba(111,163,230,.16); --focus: #6fa3e6; --warn: #e2b450; --warn-soft: rgba(226,180,80,.26); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11171b; --panel: #182127; --ink: #e5ebee; --ink2: #a9b5bc; --ink3: #7d8a92; --rule: #2b373e; --rule2: #222d33;
+  --accent: #a3c24a; --accent-soft: #2a351a; --ref: #6fa3e6; --base: #8b979e; --good: #5fbf86; --bad: #e57a65;
+  --good-soft: rgba(95,191,134,.18); --bad-soft: rgba(229,122,101,.18); --seq: rgba(111,163,230,.16); --focus: #6fa3e6; --warn: #e2b450; --warn-soft: rgba(226,180,80,.26); color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--f-ui); margin: 0; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 40px; max-width: 1500px; margin: 0 auto; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+header.top h1 { font: 600 20px/1.2 var(--f-cond); letter-spacing: .01em; margin: 0; }
+header.top .sub { color: var(--ink2); font-size: 13px; }
+header.top .etat { margin-left: auto; font: 12px var(--f-num); color: var(--ink3); }
+header.top .etat b { color: var(--good); font-weight: 500; }
+.grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+aside, main { min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+aside .card { padding: 14px 14px 10px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 900px) { aside .card { position: static; max-height: none; } }
+h2 { font: 600 13px/1.2 var(--f-cond); text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); margin: 0 0 8px; }
+.field { display: grid; gap: 4px; margin-bottom: 10px; }
+.field label, .lbl { font-size: 12.5px; color: var(--ink2); }
+select, button, input[type=number] { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--ink3); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]) button.primary { color: var(--bg); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) button.primary { color: #fff; } }
+:root[data-theme="light"] button.primary { color: #fff; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+details.grp { border-top: 1px solid var(--rule2); padding: 8px 0 2px; }
+details.grp > summary { cursor: pointer; font: 600 12.5px var(--f-cond); letter-spacing: .03em; color: var(--ink); list-style: none; display: flex; justify-content: space-between; }
+details.grp > summary::after { content: "+"; color: var(--ink3); }
+details.grp[open] > summary::after { content: "–"; }
+details.grp > summary::-webkit-details-marker { display: none; }
+.sl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 9px 0 4px; align-items: baseline; }
+.sl label { font-size: 12.5px; color: var(--ink2); }
+.sl output { font: 12px var(--f-num); color: var(--ink); text-align: right; white-space: nowrap; }
+.sl output.mod { color: var(--accent); font-weight: 500; }
+.sl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.note { font-size: 12px; color: var(--ink3); margin: 8px 0 0; }
+nav.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--rule); margin-bottom: 12px; overflow-x: auto; }
+nav.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 12px; color: var(--ink2); font: 500 13.5px var(--f-ui); white-space: nowrap; }
+nav.tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.kpi { padding: 10px 12px; }
+.kpi .k { font-size: 12px; color: var(--ink2); }
+.kpi .v { font: 500 20px/1.2 var(--f-num); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.kpi .d { font: 12px var(--f-num); margin-top: 2px; color: var(--ink3); }
+.kpi .d.good { color: var(--good); } .kpi .d.bad { color: var(--bad); }
+/* ---------- tableau croisé */
+.pivot-ctrl { padding: 12px; display: grid; gap: 10px; }
+.zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .zones { grid-template-columns: minmax(0, 1fr); } }
+.zone { border: 1px dashed var(--rule); border-radius: 6px; padding: 8px; min-height: 64px; display: grid; gap: 6px; align-content: start; background: var(--bg); }
+.zone.over { border-color: var(--accent); background: var(--accent-soft); }
+.zone .zt { font: 600 11px var(--f-cond); text-transform: uppercase; letter-spacing: .07em; color: var(--ink3); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--ink3); border-radius: 14px; background: var(--panel); font: 500 13px var(--f-ui); cursor: grab; user-select: none; width: max-content; }
+.chip .grip { color: var(--ink3); font-size: 11px; letter-spacing: -1px; }
+.chip:active { cursor: grabbing; }
+.zone .opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.zone .opts select { max-width: 100%; }
+.rowline { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 5px 10px; background: var(--panel); color: var(--ink2); }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--panel); }
+.members { display: flex; flex-wrap: wrap; gap: 4px 6px; max-height: 120px; overflow: auto; }
+.members label { font-size: 12.5px; display: inline-flex; gap: 4px; align-items: center; padding: 2px 6px; border: 1px solid var(--rule2); border-radius: 3px; color: var(--ink2); }
+.members label.on { border-color: var(--ink3); color: var(--ink); }
+.members input { margin: 0; accent-color: var(--ink); }
+.tablewrap { overflow: auto; max-height: 68vh; border-top: 1px solid var(--rule); }
+table.pv { border-collapse: separate; border-spacing: 0; font-size: 12.5px; width: max-content; min-width: 100%; }
+table.pv th, table.pv td { padding: 5px 9px; border-bottom: 1px solid var(--rule2); white-space: nowrap; }
+table.pv thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; font: 600 12px var(--f-cond); color: var(--ink2); text-align: right; border-bottom: 1px solid var(--rule); }
+table.pv thead th.corner { left: 0; z-index: 3; text-align: left; }
+table.pv tbody th { position: sticky; left: 0; background: var(--panel); z-index: 1; text-align: left; font-weight: 500; color: var(--ink); max-width: 330px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--rule); }
+table.pv tbody th .u { color: var(--ink3); font-weight: 400; font-size: 11.5px; margin-left: 6px; }
+table.pv tbody tr.grp th { background: var(--bg); font: 600 11.5px var(--f-cond); text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); }
+table.pv tbody tr.grp td { background: var(--bg); }
+table.pv td { text-align: right; font: 12.5px var(--f-num); font-variant-numeric: tabular-nums; }
+table.pv td.na { color: var(--ink3); }
+table.pv.rc tr.idx th, table.pv.rc tr.idx td { font-weight: 600; border-top: 1px solid var(--rule); }
+table.pv.rc td.neg { color: var(--ink2); }
+table.pv.rc td.obs { border-left: 1px solid var(--rule); }
+table.pv tbody tr:hover th, table.pv tbody tr:hover td { box-shadow: inset 0 -1px 0 var(--ink3); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink2); align-items: center; }
+.sw { display: inline-block; width: 18px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+/* ---------- graphiques */
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+details.tb-theme { margin-bottom: 12px; scroll-margin-top: 12px; }
+details.tb-theme > summary { cursor: pointer; list-style: none; padding: 12px 14px 6px; display: flex; gap: 10px; align-items: baseline; }
+details.tb-theme > summary::-webkit-details-marker { display: none; }
+details.tb-theme > summary h2 { font: 600 16px var(--f-cond); margin: 0; color: var(--ink); }
+details.tb-theme > summary .cnt { margin-left: auto; font-size: 12px; color: var(--ink3); }
+details.tb-theme > summary::after { content: "+"; color: var(--ink3); margin-left: 8px; }
+details.tb-theme[open] > summary::after { content: "–"; }
+.tb-theme .chapeau { margin: 0 14px 10px; font-size: 13px; color: var(--ink2); max-width: 95ch; border-left: 3px solid var(--accent); padding-left: 10px; }
+.tb-theme .corps { padding: 0 10px 10px; }
+.tb-theme .chart { border: 1px solid var(--rule2); box-shadow: none; }
+.chart { padding: 10px 10px 6px; position: relative; }
+.chart h3 { font: 600 13px var(--f-cond); margin: 0 0 2px; color: var(--ink); }
+.chart .unit { font-size: 11.5px; color: var(--ink3); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--ink3); border-radius: 4px; padding: 6px 8px; font: 12px var(--f-num); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; z-index: 5; }
+.tip b { font-family: var(--f-ui); font-weight: 600; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pick button { font-size: 12px; padding: 3px 9px; border-radius: 12px; color: var(--ink2); }
+.pick button[aria-pressed=true] { border-color: var(--ink); color: var(--ink); background: var(--accent-soft); }
+.lead { font-size: 13.5px; color: var(--ink2); margin: 0 0 10px; max-width: 80ch; }
+.lead strong { color: var(--ink); }
+.toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--panel); padding: 8px 12px; border-radius: 4px; font-size: 13px; }
+/* ---------- équations (police Latin Modern Math réduite aux glyphes utilisés, embarquée à l'assemblage) */
+@font-face { font-family: "MOSAIC Math"; src: url(data:font/woff;base64,/*__POLICE_MATH__*/) format("woff"); }
+.eq-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.eq-bar input { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 9px; }
+.cr-card { padding: 12px 14px; margin-bottom: 12px; }
+.cr-card h2 { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.cr-note { font: 400 12px var(--f-ui); text-transform: none; letter-spacing: 0; color: var(--ink3); }
+.cr-tete { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cr-tete h2 { margin: 0; }
+.cr-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cr-regles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 14px; }
+.cr-regle { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: start; padding: 8px 10px; border: 1px solid var(--rule2); border-radius: 5px; cursor: pointer; }
+.cr-regle:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.cr-regle input { margin-top: 3px; accent-color: var(--accent); }
+.cr-regle b { font-weight: 600; font-size: 13px; }
+.cr-regle span { grid-column: 2; font-size: 12px; color: var(--ink2); }
+.cr-heat { overflow-x: auto; }
+table.heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; width: 100%; min-width: 560px; }
+table.heat th { font: 600 11.5px var(--f-cond); color: var(--ink2); text-align: left; padding: 4px 6px; white-space: nowrap; }
+table.heat thead th { text-align: center; }
+table.heat td { text-align: center; font: 11.5px var(--f-num); padding: 6px 4px; border-radius: 3px; color: var(--ink); }
+table.heat tr.ind th { font: 400 11.5px var(--f-ui); color: var(--ink3); padding-left: 16px; }
+table.heat tr.ind td { padding: 3px 4px; font-size: 11px; }
+table.heat td.v0 { background: var(--good-soft); }
+table.heat td.obs { background: var(--bg2, rgba(127,127,127,.08)); }
+table.heat td.neg { color: var(--good); } table.heat td.pos { color: var(--bad); }
+table.heat thead th.sim { color: var(--accent); }
+table.src { border-collapse: collapse; font-size: 12px; width: 100%; min-width: 860px; table-layout: fixed; }
+table.src col.c1 { width: 13%; } table.src col.c2 { width: 8%; } table.src col.c3 { width: 15%; } table.src col.c4 { width: 10%; } table.src col.c5 { width: 18%; }
+table.src th, table.src td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(127,127,127,.25)); }
+table.src th { font: 600 11.5px var(--f-cond); color: var(--ink2); }
+table.src td.n { font-family: var(--f-num); }
+table.heat td.v1 { background: var(--warn-soft); }
+table.heat td.v2 { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+table.heat tr.idx td { background: none; font-weight: 600; }
+table.heat button.plier { border: 0; background: none; padding: 0 4px 0 0; color: var(--ink3); font: inherit; }
+.cr-phases { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.cr-phases figure, .cr-minsky figure { margin: 0; }
+.cr-phases figcaption, .cr-minsky figcaption { font: 600 12.5px var(--f-cond); color: var(--ink); margin-bottom: 2px; }
+.cr-phases figcaption span { display: block; font: 400 11.5px var(--f-ui); color: var(--ink3); }
+.cr-minsky { overflow-x: auto; }
+.cr-minsky svg { max-width: 640px; min-width: 520px; }
+.cr-prog { min-height: 1.2em; }
+.cr-sous { font: 600 13px var(--f-cond); margin: 12px 0 2px; color: var(--ink); }
+table.mc { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 6px 0 10px; }
+table.mc th, table.mc td { padding: 5px 8px; border-bottom: 1px solid var(--rule2); text-align: right; white-space: nowrap; }
+table.mc th:first-child, table.mc td:first-child { text-align: left; white-space: normal; }
+table.mc thead th { font: 600 11.5px var(--f-cond); color: var(--ink2); border-bottom: 1px solid var(--rule); }
+table.mc td { font: 12.5px var(--f-num); }
+table.mc td:first-child { font: 12.5px var(--f-ui); }
+table.mc td.fort { color: var(--bad); font-weight: 600; }
+table.mc tr.sel td { background: var(--accent-soft); }
+.mc-wrap { overflow-x: auto; }
+.cr-fans { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.cr-defs { margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+.cr-defs summary { cursor: pointer; color: var(--ink); }
+.cr-defs ul { margin: 6px 0; padding-left: 18px; }
+.para-fig { margin: 0; padding: 12px; position: relative; }
+.para-zoom { position: absolute; top: 8px; right: 8px; z-index: 2; font-size: 12px; }
+.para-fig.plein { position: fixed; inset: 0; z-index: 50; overflow: auto; border-radius: 0; padding: 16px; }
+.para-fig.plein .para-zoom { position: fixed; top: 12px; right: 16px; }
+.para-fig.plein svg.paradigme { min-width: 1500px; }
+.para-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+svg.paradigme { display: block; width: 100%; min-width: 860px; height: auto; color: var(--ink); }
+.para-fig figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: var(--ink2); max-width: 78ch; }
+.para-fig figcaption p { margin: 8px 0 0; }
+.para-fig figcaption strong { color: var(--ink); }
+.para-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; }
+.para-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.para-leg i { display: inline-block; width: 22px; height: 3px; border-radius: 2px; }
+.eq-toc { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 12px; }
+.eq-toc a { font-size: 12px; color: var(--ink2); text-decoration: none; padding: 3px 9px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+.eq-toc a:hover { border-color: var(--ink3); color: var(--ink); }
+details.eqb { margin-bottom: 10px; scroll-margin-top: 12px; }
+details.eqb > summary { cursor: pointer; list-style: none; padding: 11px 14px; display: flex; gap: 10px; align-items: baseline; }
+details.eqb > summary::-webkit-details-marker { display: none; }
+details.eqb > summary h3 { font: 600 15px var(--f-cond); margin: 0; color: var(--ink); }
+details.eqb > summary .n { font: 12px var(--f-num); color: var(--ink3); min-width: 1.6em; }
+details.eqb > summary .cnt { margin-left: auto; font-size: 12px; color: var(--ink3); white-space: nowrap; }
+details.eqb > summary::after { content: "+"; color: var(--ink3); margin-left: 8px; }
+details.eqb[open] > summary::after { content: "–"; }
+.eqb .corps { padding: 0 14px 12px; border-top: 1px solid var(--rule2); }
+.eqb .intro { font-size: 13px; color: var(--ink2); margin: 10px 0 4px; max-width: 90ch; }
+.eq { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule2); }
+.eq .num { font: 11.5px var(--f-num); color: var(--ink3); }
+.eq .mx { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.eq .c { grid-column: 2 / 4; font-size: 12.5px; color: var(--ink2); margin: 0; }
+.eq .c math { font-size: 1.05em; color: var(--ink2); }
+.eq .tex { font: 11px var(--f-num); padding: 2px 7px; color: var(--ink3); }
+math { font-family: "MOSAIC Math", "Cambria Math", "STIX Two Math", math; font-size: 1.12em; color: var(--ink); }
+.eq .mx math { font-size: 1.2em; }
+table.pt { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 10px; }
+table.pt th { font: 600 11.5px var(--f-cond); text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+table.pt td { padding: 5px 8px; border-bottom: 1px solid var(--rule2); vertical-align: top; }
+table.pt td.sym { white-space: nowrap; }
+table.pt td.code { font: 12px var(--f-num); color: var(--ink3); white-space: nowrap; }
+table.pt td.val { font: 12px var(--f-num); font-variant-numeric: tabular-nums; color: var(--ink); }
+table.pt td.val.mod { color: var(--accent); font-weight: 500; }
+table.pt td.val .vec { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; }
+table.pt td.val .vec i { font-style: normal; color: var(--ink3); margin-right: 3px; }
+table.pt td.u { color: var(--ink3); white-space: nowrap; }
+table.mat { border-collapse: collapse; font: 11.5px var(--f-num); }
+table.mat td, table.mat th { padding: 1px 6px; text-align: right; border: 0; }
+table.mat th { color: var(--ink3); font-weight: 400; }
+.ptwrap { overflow-x: auto; }
+@media (max-width: 640px) { table.pt td.code, table.pt th.code { display: none; } }
+.eq-vide { color: var(--ink3); font-size: 13px; padding: 10px 2px; }
+@media (prefers-reduced-motion: no-preference) { .flash { animation: fl .5s ease-out; } @keyframes fl { from { background: var(--accent-soft); } to { background: transparent; } } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Simulateur MOSAIC-K</h1>
+    <span class="sub" id="sous-titre">Tunisie, 2024-2036 · modèle stock-flux cohérent Keen-Minsky · montants en milliards de dinars courants</span>
+    <span class="etat" id="etat">calcul…</span>
+  </header>
+
+  <div class="grid">
+    <aside>
+      <div class="card" id="panneau">
+        <h2>Votre scénario</h2>
+        <div class="field">
+          <label for="base">Scénario de départ</label>
+          <select id="base"></select>
+        </div>
+        <div class="field">
+          <label for="debut">Les réglages ci-dessous s'appliquent à partir de</label>
+          <select id="debut"></select>
+        </div>
+        <div id="curseurs"></div>
+        <div class="btns">
+          <button class="primary" id="ajouter" type="button">Ajouter au tableau</button>
+          <button id="reinit" type="button">Réinitialiser</button>
+        </div>
+        <p class="note" id="note-ajout">« Ajouter au tableau » fige ce scénario pour le comparer aux autres dans le tableau croisé et les graphiques.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="kpis" id="kpis"></div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" id="t-pivot" aria-selected="true" type="button">Tableau croisé</button>
+        <button role="tab" id="t-graph" aria-selected="false" type="button">Tableau de bord</button>
+        <button role="tab" id="t-dette" aria-selected="false" type="button">Dette extérieure</button>
+        <button role="tab" id="t-equa" aria-selected="false" type="button">Équations et paramètres</button>
+        <button role="tab" id="t-para" aria-selected="false" type="button">Paradigme</button>
+        <button role="tab" id="t-crises" aria-selected="false" type="button">Crises</button>
+        <button role="tab" id="t-ineg" aria-selected="false" type="button">Inégalités</button>
+        <button role="tab" id="t-valid" aria-selected="false" type="button">Validation</button>
+        <button role="tab" id="t-recon" aria-selected="false" type="button">Réconciliation</button>
+        <button role="tab" id="t-gouv" aria-selected="false" type="button">Gouvernement</button>
+      </nav>
+
+      <section id="v-pivot">
+        <div class="card pivot-ctrl">
+          <div class="zones">
+            <div class="zone" data-zone="lignes"><span class="zt">Lignes</span></div>
+            <div class="zone" data-zone="colonnes"><span class="zt">Colonnes</span></div>
+            <div class="zone" data-zone="filtre"><span class="zt">Filtre (une valeur, ou réduction)</span></div>
+          </div>
+          <div class="rowline">
+            <span class="lbl">Afficher</span>
+            <span class="seg" id="mode">
+              <button type="button" data-m="niveau" aria-pressed="true">Niveaux</button>
+              <button type="button" data-m="ecart" aria-pressed="false">Écart</button>
+              <button type="button" data-m="pct" aria-pressed="false">Écart en %</button>
+            </span>
+            <span class="lbl" id="cmp-wrap">par rapport à <select id="cmp"></select></span>
+            <button type="button" id="echanger">Échanger lignes et colonnes</button>
+            <button type="button" id="copier">Copier pour Excel</button>
+          </div>
+          <div id="filtres"></div>
+        </div>
+        <div class="card" style="margin-top:10px">
+          <div class="tablewrap" id="tablewrap"></div>
+          <div class="legend" style="padding:8px 12px" id="legende"></div>
+        </div>
+      </section>
+
+      <section id="v-graph" hidden>
+        <p class="lead"><strong>Le tableau de bord, par thème.</strong> Chaque thème regroupe les graphiques d'un mécanisme du modèle, sous un chapeau qui en résume la logique. Votre scénario en trait plein vert, le scénario de départ en tirets gris, la référence en bleu ; survolez un graphique pour lire les valeurs.</p>
+        <nav class="eq-toc" id="tb-toc" aria-label="Thèmes du tableau de bord"></nav>
+        <div id="tb-themes"></div>
+        <details class="card tb-theme" id="tb-perso">
+          <summary><h2>Votre sélection</h2><span class="cnt">choisissez les indicateurs</span></summary>
+          <div class="corps"><div class="pick" id="pick"></div><div class="charts" id="charts"></div></div>
+        </details>
+      </section>
+
+      <section id="v-dette" hidden>
+        <p class="lead" id="dette-lead"></p>
+        <div class="card chart" id="dette-chart"></div>
+        <p class="note"><span class="fin-horizon">2025-2036</span>. Barres : remboursements contractuels de la dette extérieure existante de l'État, par prêteur, et intérêts. Ligne : nouveaux emprunts extérieurs (refinancements et besoins nouveaux), endogènes dans le modèle. Taux de change du scénario.</p>
+      </section>
+
+      <section id="v-equa" hidden>
+        <p class="lead"><strong>Le système dynamique de MOSAIC-K</strong>, bloc par bloc, tel qu'il est calculé par le simulateur. Les valeurs des paramètres sont celles du calage ; celles que vous modifiez avec les curseurs apparaissent en vert. Indices : <i>j</i> ∈ {A agriculture, I industrie, E électricité et gaz, C BTP-immobilier, S services, O pétrole brut, M mines} ; <i>h</i> ∈ {H1 ménages formels, H2 informels} ; <i>X</i><sub>−1</sub> désigne la valeur du trimestre précédent.</p>
+        <div class="eq-bar">
+          <input type="search" id="eq-cherche" placeholder="Chercher un paramètre ou une variable (ex. phi1, Phillips, réserves)" aria-label="Chercher dans les équations et les paramètres">
+          <button type="button" id="eq-plier">Tout replier</button>
+        </div>
+        <nav class="eq-toc" id="eq-toc" aria-label="Blocs du modèle"></nav>
+        <div id="eq-blocs"></div>
+      </section>
+
+      <section id="v-ineg" hidden>
+        <p class="lead"><strong>Inflation par catégorie de ménages, inégalités et pauvreté par région.</strong> L'indice des prix de l'INS mesure le panier moyen, où les ménages aisés pèsent davantage car ils dépensent plus. Chaque catégorie de ménages (quintile de dépense, milieu, région) a pourtant son propre panier : plus d'alimentation et de produits subventionnés en bas de l'échelle, plus de transport et de loisirs en haut. On applique ces paniers aux indices de prix des 12 groupes de l'IPC (passé) et aux prix du modèle (avenir), puis on en tire le pouvoir d'achat, l'indice de Gini et la pauvreté par région. <strong>Pénuries :</strong> depuis 2022, les produits subventionnés (sucre, farine, semoule, riz, huile, lait, café) manquent souvent ; les ménages achètent alors des substituts non subventionnés, importés ou revendus via le marché parallèle, bien plus chers. L'IPC relève le prix officiel et ne voit pas ce surcoût : on distingue donc l'inflation <em>officielle</em> et l'inflation <em>vécue</em>, au prix effectivement payé. Ce bloc est un satellite : il ne rétroagit pas sur le reste du modèle.</p>
+        <div class="card cr-card">
+          <div class="cr-tete">
+            <h2>Inflation par catégorie de ménages <span class="cr-note">observée (indices de l'INS) puis simulée pour votre scénario ; glissement de décembre à décembre</span></h2>
+            <span class="seg" id="ig-mode">
+              <button type="button" data-m="vecue" aria-pressed="true">Vécue (pénuries)</button>
+              <button type="button" data-m="officielle" aria-pressed="false">Officielle (INS)</button>
+            </span>
+          </div>
+          <div class="tablewrap" id="ig-infl"></div>
+          <p class="note" id="ig-infl-note"></p>
+        </div>
+        <div class="card cr-card">
+          <h2>Les paniers <span class="cr-note">part de chaque groupe dans la dépense (%) ; pondérations de l'IPC pour l'ensemble</span></h2>
+          <div class="tablewrap" id="ig-paniers"></div>
+          <p class="note">Les parts de l'alimentation viennent de l'enquête de 2021 (INS ; UNICEF sur les microdonnées), ramenées à la pondération de l'IPC (26,2 %). Les produits encadrés (pain, semoule, pâtes, huile, sucre, lait) pèsent 8,3 % de la consommation du premier quintile contre 4,4 % en moyenne (Banque mondiale). Les autres groupes suivent des courbes d'Engel, recalées pour que la moyenne des quintiles redonne les pondérations de l'IPC.</p>
+        </div>
+        <div class="card cr-card">
+          <h2>Gini, pouvoir d'achat et pauvreté <span class="cr-note">votre scénario en vert, la référence en bleu</span></h2>
+          <div class="charts" id="ig-charts"></div>
+          <p class="note">Prudence sur les tendances longues : la dépense des quintiles est une combinaison fixe de la consommation par tête des ménages formels (H1) et modestes (H2) du modèle. Comme les revenus des ménages modestes (transferts des émigrés convertis à un dinar qui se déprécie, revenus informels) y croissent plus vite que ceux des ménages formels, le Gini baisse et le pouvoir d'achat du haut de l'échelle stagne. C'est une conséquence de la structure du modèle, pas une prévision établie ; l'INS et la Banque mondiale ne s'accordent d'ailleurs pas sur le sens de l'évolution passée du Gini.</p>
+        </div>
+        <div class="card cr-card">
+          <h2>Écarts entre régions</h2>
+          <div class="tablewrap" id="ig-regions"></div>
+          <p class="note" id="ig-regions-note"></p>
+        </div>
+        <div class="card cr-card">
+          <h2>Confrontation des sources <span class="cr-note">données tunisiennes face aux sources internationales</span></h2>
+          <div class="tablewrap" id="ig-sources"></div>
+        </div>
+      </section>
+
+      <section id="v-gouv" hidden>
+        <p class="lead"><strong>Comptes de l'État.</strong> Les recettes moins les dépenses donnent le solde budgétaire ; son financement (BCT, ménages, banques, emprunts extérieurs, prêts concessionnels, financement exceptionnel) couvre exactement le déficit, et la dette varie du montant financé plus l'effet du change sur la dette en devises. Les histogrammes empilent les postes comme la décomposition de l'inflation de Kalecki : chaque bloc est un poste, le point noir le total. Scénario affiché : celui que vous avez composé.</p>
+        <div class="charts" id="gv-charts"></div>
+        <div class="card cr-card">
+          <h2>Réconciliation des comptes de l'État <span class="cr-note">Md TND courants, flux de l'année et dette de fin d'année</span></h2>
+          <div class="tablewrap" id="gv-table"></div>
+          <p class="note">Les lignes « écart » doivent être nulles : somme des postes = total, solde + financement = 0. L'effet de change est la part de la variation de la dette qui ne vient pas d'un financement : la réévaluation de la dette en devises quand le dinar varie.</p>
+        </div>
+      </section>
+      <section id="v-recon" hidden>
+        <p class="lead"><strong>Réconciliation comptable.</strong> Le modèle est cohérent en stocks et en flux : chaque actif financier d'un secteur est le passif d'un autre, de sorte que, pour chaque instrument, actifs − passifs = 0. Chaque colonne donne le patrimoine net d'un secteur ; seuls le capital productif et les terrains, qui ne sont la dette de personne, forment la richesse nette du pays avec la position extérieure. Les capacités de financement des secteurs s'annulent, et le PIB mesuré par les dépenses égale le PIB mesuré par les revenus. Scénario affiché : celui que vous avez composé.</p>
+        <div class="card cr-card">
+          <h2>Matrice des bilans <span class="cr-note">fin d'année, Md TND courants ; actif +, passif −</span></h2>
+          <p><label>Année <select id="rc-an"></select></label></p>
+          <div class="tablewrap" id="rc-bilan"></div>
+          <p class="note" id="rc-bilan-note"></p>
+        </div>
+        <div class="card cr-card">
+          <h2>Production et revenu <span class="cr-note">deux lectures du même PIB, moyenne de l'année, Md TND courants</span></h2>
+          <div class="charts" id="rc-py"></div>
+          <div class="tablewrap" id="rc-py-table"></div>
+          <p class="note">La production (P) additionne la valeur ajoutée de chaque branche, au prix de marché (marges commerciales comprises), et les impôts nets sur les produits. L'agriculture est comptée au prix des producteurs : la prime de pénurie sur les produits alimentaires et les marges sur les importations agricoles vont au commerce (intermédiaires, circuits parallèles, importateurs). Le revenu (Y) répartit la même valeur entre ceux qui la reçoivent : salariés, travailleurs et commerçants informels, entreprises (excédent brut avant intérêts, impôts et amortissement) et État (impôts nets des subventions). L'écart P − Y est nul à chaque trimestre.</p>
+        </div>
+        <div class="card cr-card">
+          <h2>Capacités (+) et besoins (−) de financement <span class="cr-note">moyenne de l'année, Md TND par an</span></h2>
+          <div class="tablewrap" id="rc-nl"></div>
+          <p class="note">La capacité de financement d'un secteur est ce qu'il gagne moins ce qu'il dépense et investit ; elle fait varier son patrimoine financier net. Le reste du monde a pour capacité l'opposé du solde courant de la Tunisie.</p>
+        </div>
+        <div class="card cr-card">
+          <h2>Contrôles d'identité <span class="cr-note">écart maximal sur les quatre trimestres, Md TND</span></h2>
+          <div class="tablewrap" id="rc-verif"></div>
+          <p class="note">Un écart de l'ordre de 10<sup>−9</sup> correspond aux arrondis du calcul : les identités sont respectées.</p>
+        </div>
+      </section>
+      <section id="v-valid" hidden>
+        <p class="lead"><strong>Test sur le passé (2015-2024).</strong> Le modèle part des données de 2014, placées à la mi-2014 (ce sont des moyennes annuelles), et simule jusqu'à fin 2024 avec les chocs observés : prix mondiaux, tourisme (attentats de 2015, Covid), récoltes, décisions de taux de la BCT, financement du Trésor par la BCT, confinement de 2020 (consommation, investissement et arrêt des exportations industrielles), et le taux de change officiel observé. Il est jugé sur quatre critères fixés avant le calcul : taux de change (dans un passage où le modèle le calcule lui-même), retournements bien datés, inflation, endettement public. Huit paramètres ont été recalés sur 2015-2019 seulement, le PIB nominal faisant partie de la fonction d'erreur ; 2020-2024 est hors échantillon, ce qui en fait un vrai test.</p>
+        <div class="card cr-card">
+          <h2>Verdict <span class="cr-note">modèle brut (paramètres de 2024) et modèle recalé</span></h2>
+          <div class="tablewrap" id="va-verdict"></div>
+        </div>
+        <div class="card cr-card">
+          <h2>Modèle et données observées <span class="cr-note">fond grisé : années hors échantillon</span></h2>
+          <div class="charts" id="va-charts"></div>
+        </div>
+        <div class="card cr-card">
+          <h2>Écarts <span class="cr-note">écart moyen (biais), écart quadratique moyen, corrélation des variations annuelles</span></h2>
+          <div class="tablewrap" id="va-scores"></div>
+          <p class="note" id="va-note"></p>
+        </div>
+      </section>
+
+      <section id="v-crises" hidden>
+        <p class="lead"><strong>Voir, caractériser et prévenir les crises.</strong> Dans l'esprit de Minsky et de Keen, on ne prédit pas la date d'une crise : on repère l'accumulation des fragilités qui la rendent probable. Les diagrammes de phase montrent où mènent les dynamiques, la carte de chaleur signale les vulnérabilités, les simulations aléatoires estiment la probabilité d'une crise, et les règles de prévention se testent sur votre scénario.</p>
+        <div class="card cr-card">
+          <h2>Règles de prévention <span class="cr-note">appliquées à votre scénario dans tout le simulateur, à partir de 2027</span></h2>
+          <div class="cr-regles" id="cr-regles"></div>
+        </div>
+        <div class="card cr-card">
+          <div class="cr-tete">
+            <h2>Carte des vulnérabilités</h2>
+            <label class="lbl">Scénario <select id="cr-sc"></select></label>
+          </div>
+          <div class="cr-heat" id="cr-heat"></div>
+          <p class="note" id="cr-heat-note"></p>
+        </div>
+        <div class="card cr-card">
+          <h2>Diagrammes de phase <span class="cr-note">votre scénario en vert, la référence en bleu ; un point par trimestre, la flèche marque la fin</span></h2>
+          <div class="cr-phases" id="cr-phases"></div>
+        </div>
+        <div class="card cr-card">
+          <h2>Profils de Minsky de la dette des entreprises</h2>
+          <div class="cr-minsky" id="cr-minsky"></div>
+          <p class="note">Ponzi : la trésorerie ne couvre pas les intérêts ; spéculatif : elle couvre les intérêts mais pas le capital (remboursé sur 5 ans) ; couvert : elle couvre les deux. Calé sur les créances classées des entreprises privées fin 2024 (19,9 %).</p>
+        </div>
+        <div class="card cr-card">
+          <div class="cr-tete">
+            <h2>Probabilités de crise (simulations aléatoires)</h2>
+            <span class="cr-ctrl">
+              <label class="lbl">Tirages <select id="cr-n"><option>100</option><option selected>200</option><option>500</option></select></label>
+              <button type="button" class="primary" id="cr-lancer">Lancer</button>
+              <button type="button" id="cr-comparer">Comparer les règles</button>
+            </span>
+          </div>
+          <p class="note cr-prog" id="cr-prog" aria-live="polite"></p>
+          <div id="cr-mc"></div>
+          <div id="cr-cmp"></div>
+          <details class="cr-defs"><summary>Définitions des crises et des chocs aléatoires</summary><div id="cr-defs"></div></details>
+        </div>
+      </section>
+
+      <section id="v-para" hidden>
+        <p class="lead"><strong>Le paradigme sous-jacent.</strong> Les quelque 132 équations de MOSAIC-K se ramènent à quelques boucles de rétroaction : un cycle réel de Goodwin-Keen, une dynamique de dette à la Minsky alimentée par une monnaie endogène (Moore), des prix fixés par marge sur les coûts (Kalecki), et une contrainte extérieure dont le marché parallèle des devises est la soupape. Le signe porté par chaque flèche indique si la variable d'arrivée monte (+) ou baisse (−) quand celle de départ augmente.</p>
+        <figure class="card para-fig" id="para-fig">
+          <button type="button" class="para-zoom" id="para-zoom" aria-pressed="false">Agrandir</button>
+          <div class="para-scroll"><!--__PARADIGME__--></div>
+          <figcaption>
+            <div class="para-leg">
+              <span><i style="background:var(--accent)"></i>Cycle de Goodwin-Keen</span>
+              <span><i style="background:var(--ref)"></i>Boucle de dette de Minsky</span>
+              <span><i style="background:var(--bad)"></i>Contrainte extérieure et marché parallèle</span>
+              <span><i style="background:var(--ink2);height:1px"></i>Autres liens</span>
+            </div>
+            <p><strong>Le cycle réel (vert).</strong> La demande fixe la production, donc l'emploi ; quand l'emploi monte, les salaires accélèrent (courbe de Phillips) et rognent la part des profits ; l'investissement, fonction exponentielle des profits, ralentit et la demande avec lui. Le chômage qui en résulte modère les salaires, les profits se rétablissent, et le cycle repart.</p>
+            <p><strong>La dette (bleu).</strong> L'investissement non couvert par les profits est financé à crédit ; le crédit crée les dépôts, donc la monnaie, sans que celle-ci cause l'inflation (test de Moore). La dette accumulée alourdit sa charge, qui ronge à son tour les profits : la boucle de Minsky amplifie le cycle réel et peut le transformer en spirale de désendettement.</p>
+            <p><strong>La contrainte extérieure (rouge).</strong> Plus de demande, c'est plus d'importations et moins de réserves. Quand les réserves baissent, la banque centrale rationne les devises : la prime du marché parallèle monte, détourne les transferts des émigrés hors des banques, ce qui réduit encore les réserves. Les entreprises rationnées achètent leurs devises au marché parallèle, et ce surcoût remonte dans les prix.</p>
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>/*__MOTEUR__*/</script>
+<script>
+"use strict";
+const ET = /*__ETAT__*/null;
+const EQ = /*__EQUATIONS__*/null;
+const { Modele, makeScenarios } = MOSAIC;
+const { scenario } = makeScenarios(ET);
+const TND_USD = ET.donnees.TND_USD_2024;
+const FIN = ET.P.an1 - 1;                       // dernière année simulée (2036, ou 2031 pour la variante « loi stricte »)
+const LOI = !!ET.loi_cheque;
+const PFX = LOI ? "mk31_" : "mk_";              // réglages mémorisés séparément pour chaque version
+const ANNEES = []; for (let y = 2024; y <= FIN; y++) ANNEES.push(y);
+const CATS = ET.categories_dette;
+document.getElementById("sous-titre").textContent = `Tunisie, 2024-${FIN} · ${LOI ? "variante loi stricte sur le chèque · " : ""}modèle stock-flux cohérent Keen-Minsky · montants en milliards de dinars courants`;
+document.querySelectorAll(".fin-horizon").forEach(n => { n.textContent = `2025-${FIN}`; });
+if (LOI) { document.title = "Simulateur MOSAIC-K 2031"; document.querySelector("h1").textContent = "Simulateur MOSAIC-K 2031"; }
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, a = {}, ...k) => { const n = document.createElement(t); for (const [x, v] of Object.entries(a)) { if (x === "class") n.className = v; else if (x === "html") n.innerHTML = v; else if (x.startsWith("on")) n.addEventListener(x.slice(2), v); else if (v !== undefined && v !== null && v !== false) n.setAttribute(x, v === true ? "" : v); } for (const c of k.flat()) n.append(c instanceof Node ? c : document.createTextNode(c)); return n; };
+const fr = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? "–" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// ------------------------------------------------------------------ indicateurs (agrégation annuelle)
+const mean = (q, f) => q.reduce((s, h) => s + f(h), 0) / q.length;
+const fin = (q, f) => f(q[q.length - 1]);
+// sens : +1 si une hausse est favorable, −1 si elle est défavorable, 0 neutre (couleur des écarts)
+// ------------------------------------------------------------------ crises : seuils d'alerte (orange, rouge)
+// [libellé, unité, valeur au trimestre h, seuil orange, seuil rouge, sens (+1 : alerte à la hausse), décimales]
+const FAM_CR = [
+  ["Dette privée (Minsky)", [
+    ["Écart du crédit privé à sa tendance", "points de PIB", h => 100 * h.cr_gap, 2, 10, 1, 1],
+    ["Dette des entreprises en profil Ponzi", "%", h => 100 * h.mk_ponzi, 20, 30, 1, 1],
+    ["Fonds propres des banques", "% des crédits", h => 100 * h.CAR_now, 10, 8, -1, 1]]],
+  ["Rentabilité des banques (baisse des taux)", [
+    ["Marge entre taux des crédits et taux des dépôts", "points", h => 100 * h.bk_marge, 2, 1, -1, 1],
+    ["Rentabilité des fonds propres des banques", "%", h => 100 * h.bk_roe, 5, 0, -1, 1]]],
+  ["Change et réserves", [
+    ["Réserves de change", "mois d'importations", h => h.cover, 4, 3, -1, 1],
+    ["Prime du marché parallèle", "%", h => 100 * h.prem, 15, 25, 1, 0]]],
+  ["Dette souveraine", [["Dette publique", "% du PIB", h => 100 * h.debt_pub_now, 90, 100, 1, 0]]],
+  ["Bulles d'actifs", [
+    ["Surcote boursière", "%", h => 100 * (Math.exp(h.bv_euphorie) - 1), 15, 30, 1, 0],
+    ["Hausse réelle des prix de l'immobilier", "%", h => 100 * h.cr_gland, 3, 6, 1, 1]]],
+  ["Prix et salaires", [["Inflation sur un an", "%", h => 100 * h.infl, 8, 12, 1, 1]]],
+  ["Ressources physiques", [
+    ["Énergie importée servie", "%", h => 100 * h.s_en, 99, 95, -1, 0],
+    ["Déficit en eau", "%", h => 100 * h.water_gap, 10, 20, 1, 0]]],
+];
+const scoreCr = (v, o, r, se) => { const x = se * v, oo = se * o, rr = se * r; return x < oo ? 0 : Math.min(1, 0.5 + 0.5 * (x - oo) / (rr - oo)); };
+const niveauCr = (sc) => (sc >= 1 - 1e-9 ? 2 : sc >= 0.5 ? 1 : 0);
+function vulnerabilite(h) {
+  const f = FAM_CR.map(([, l]) => Math.max(...l.map(([, , g, o, r, se]) => scoreCr(g(h), o, r, se))));
+  return { familles: f, indice: 100 * f.reduce((a, b) => a + b, 0) / f.length };
+}
+
+const IND = [
+  ["Activité et emploi", [
+    ["croissance", "Croissance du PIB réel", "%", 1, 1, (q, c) => c.prevGDPr ? (mean(q, h => h.GDPr) / c.prevGDPr - 1) * 100 : NaN],
+    ["pib_reel", "PIB réel", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.GDPr) / c.b.GDPr * 100],
+    ["pib_nominal", "PIB nominal", "Md TND", 1, 0, (q) => mean(q, h => h.GDP)],
+    ["rib_reel", "Revenu intérieur brut réel", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.GDIr) / c.b.GDIr * 100],
+    ["chomage", "Taux de chômage", "%", 1, -1, (q) => mean(q, h => h.unemp) * 100],
+    ["chomage_jeunes", "Chômage des jeunes (15-24 ans)", "%", 1, -1, (q) => mean(q, h => chomJeunes(h.unemp)) * 100],
+    ["informel", "Emploi informel", "% de l'emploi", 1, -1, (q) => mean(q, h => h.NI / (h.NI + h.NF)) * 100],
+    ["inflation", "Inflation (glissement annuel)", "%", 1, -1, (q) => fin(q, h => h.infl) * 100],
+  ]],
+  ["Filières encadrées et contrebande", [
+    ["fe_cap", "Capacité de production des filières encadrées", "2024 = 100", 1, 1, (q) => fin(q, h => h.fe_K) * 100],
+    ["fe_pen", "Pénurie de produits encadrés (achats hors circuit officiel)", "% des achats", 1, -1, (q) => mean(q, h => h.fe_s) * 100],
+    ["fe_hors", "Production encadrée vendue hors circuit (marché parallèle, frontières)", "%", 1, -1, (q) => mean(q, h => h.fe_d) * 100],
+    ["fe_marge", "Marge des producteurs au prix administré", "% du coût", 1, 1, (q) => mean(q, h => h.fe_marge) * 100],
+    ["fe_prime", "Surprix de l'alimentation libre dû aux pénuries", "%", 1, -1, (q) => mean(q, h => h.fe_prime) * 100],
+    ["carb_part", "Contrebande de carburant (ménages)", "% des carburants", 1, 0, (q) => mean(q, h => h.carb_part) * 100],
+    ["carb_val", "Carburant passé en fraude acheté par les ménages", "Md TND", 2, 0, (q) => mean(q, h => h.carb_val)],
+    ["carb_rente", "dont marge des réseaux de contrebande", "Md TND", 2, -1, (q) => mean(q, h => h.carb_rente)],
+  ]],
+  ["Logement", [
+    ["loy_marche", "Loyers de marché (relocation)", "%/an", 1, -1, (q, c) => c.prevQ ? (mean(q, h => h.loyer) / mean(c.prevQ, h => h.loyer) - 1) * 100 : NaN],
+    ["loy_ins", "Loyers des baux en cours (relevés par l'INS)", "%/an", 1, -1, (q, c) => c.prevQ ? (mean(q, h => h.loyer_ins) / mean(c.prevQ, h => h.loyer_ins) - 1) * 100 : NaN],
+    ["titre_part", "Logements titrés (part du parc)", "%", 0, 1, (q) => fin(q, h => h.titre_part) * 100],
+    ["credit_log", "Crédit logement rapporté au PIB", "2024 = 100", 1, 1, (q) => fin(q, h => h.credit_logement_pib) * 100],
+    ["prix_revenu", "Prix d'un logement en années de salaire", "2024 = 100", 1, -1, (q) => fin(q, h => h.prix_revenu) * 100],
+    ["mensualite", "Mensualité d'un crédit sur 15 ans rapportée au salaire", "2024 = 100", 1, -1, (q) => fin(q, h => h.mensualite_salaire) * 100],
+  ]],
+  ["Emploi des femmes et des hommes", [
+    ["sx_chom_f", "Chômage des femmes", "%", 1, -1, (q, c) => mean(q, h => sexe(h, c.sx).chom_f) * 100],
+    ["sx_chom_h", "Chômage des hommes", "%", 1, -1, (q, c) => mean(q, h => sexe(h, c.sx).chom_h) * 100],
+    ["sx_emp_f", "Taux d'emploi des femmes (mesure de l'enquête)", "% des 15 ans et +", 1, 1, (q, c) => mean(q, h => sexe(h, c.sx).emp_f) * 100],
+    ["sx_emp_f_el", "Taux d'emploi des femmes, travail non déclaré compris", "% des 15 ans et +", 1, 1, (q, c) => mean(q, h => sexe(h, c.sx).emp_f_el) * 100],
+    ["sx_act_f_el", "Taux d'activité des femmes, travail non déclaré compris", "% des 15 ans et +", 1, 1, (q, c) => mean(q, h => sexe(h, c.sx).act_f_el) * 100],
+    ["sx_chom_f_el", "Chômage des femmes, travail non déclaré compris", "%", 1, -1, (q, c) => mean(q, h => sexe(h, c.sx).chom_f_el) * 100],
+    ["sx_nd_agri", "Travailleuses agricoles non déclarées", "milliers", 0, 0, (q, c) => mean(q, h => sexe(h, c.sx).HA) * 1000],
+    ["sx_nd_serv", "Travailleuses domestiques non déclarées", "milliers", 0, 0, (q, c) => mean(q, h => sexe(h, c.sx).HS) * 1000],
+  ]],
+  ["Comptes extérieurs", [
+    ["solde_courant", "Solde courant", "% PIB", 1, 1, (q) => mean(q, h => h.CA) / mean(q, h => h.GDP) * 100],
+    ["bdp_biens", "Balance des biens", "% PIB", 1, 1, (q) => mean(q, h => h.BDP.biens) / mean(q, h => h.GDP) * 100],
+    ["bdp_energie", "dont énergie", "% PIB", 1, 1, (q) => mean(q, h => h.BDP.biens_energie) / mean(q, h => h.GDP) * 100],
+    ["bdp_services", "Services (tourisme, transport…)", "% PIB", 1, 1, (q) => mean(q, h => h.BDP.services) / mean(q, h => h.GDP) * 100],
+    ["bdp_biens_hors_energie", "Solde des biens hors énergie", "% PIB", 1, 1, (q) => (mean(q, h => h.BDP.biens) - mean(q, h => h.BDP.biens_energie)) / mean(q, h => h.GDP) * 100],
+    ["bdp_tourisme", "Recettes touristiques", "Md TND", 1, 1, (q) => mean(q, h => h.BDP.tourisme)],
+    ["bdp_tourisme_dev", "Recettes touristiques en devises (dinars de 2024)", "Md TND", 1, 1, (q, c) => mean(q, h => h.BDP.tourisme / h.e) * c.e0],
+    ["bdp_interets", "Intérêts de la dette extérieure", "% PIB", 1, 1, (q) => mean(q, h => h.BDP.interets) / mean(q, h => h.GDP) * 100],
+    ["transferts", "Transferts des Tunisiens à l'étranger", "% PIB", 1, 1, (q) => mean(q, h => h.Rem) / mean(q, h => h.GDP) * 100],
+    ["reserves", "Réserves de change", "mois d'import.", 1, 1, (q) => fin(q, h => h.cover)],
+    ["reserves_jours", "Réserves de change (affichage BCT)", "jours d'import.", 0, 1, (q) => fin(q, h => h.cover) * 365 / 12],
+    ["reserves_sans_pen", "Réserves si les importations rationnées depuis 2022 avaient été faites (sans pénuries)", "jours d'import.", 0, 1, (q) => fin(q, h => h.cover_sr) * 365 / 12],
+    ["reserves_nettes", "Réserves nettes du service de la dette extérieure publique à un an", "jours d'import.", 0, 1, (q) => fin(q, h => h.cover_net) * 365 / 12],
+    ["imp_rationnees", "Importations rationnées (produits encadrés, énergie)", "% des import.", 1, -1, (q) => mean(q, h => h.M_rat) / mean(q, h => h.M_total) * 100],
+    ["change", "Taux de change", "TND / USD", 2, -1, (q) => fin(q, h => h.e) * TND_USD],
+    ["prime", "Prime du marché parallèle", "%", 1, -1, (q) => fin(q, h => h.prem) * 100],
+    ["tde", "Termes de l'échange", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.ToT) / c.b.ToT * 100],
+  ]],
+  ["Finances publiques", [
+    ["deficit", "Déficit public", "% PIB", 1, -1, (q) => mean(q, h => h.DEF) / mean(q, h => h.GDP) * 100],
+    ["dette_pub", "Dette publique", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now) * 100],
+    ["interets_pub", "Intérêts de la dette publique", "% PIB", 1, -1, (q) => mean(q, h => h.INT_G) / mean(q, h => h.GDP) * 100],
+    ["subvention", "Subvention énergétique", "% PIB", 1, 0, (q) => mean(q, h => h.subsidy) / mean(q, h => h.GDP) * 100],
+    ["inv_public", "Investissement public (APU + entreprises publiques)", "% PIB", 1, 1, (q) => mean(q, h => h.PP.I_pub) / mean(q, h => h.GDP) * 100],
+    ["inv_prive", "Investissement privé", "% PIB", 1, 1, (q) => mean(q, h => h.PP.I_priv) / mean(q, h => h.GDP) * 100],
+    ["inv_prive_ent", "dont entreprises privées de l'industrie, du BTP et des services (hors IDE)", "% PIB", 1, 1, (q) => mean(q, h => h.INV_priv) / mean(q, h => h.GDP) * 100],
+  ]],
+  ["Dette extérieure de l'État", [
+    ["dx_amort", "Remboursements de la dette existante", "Md TND", 2, 0, (q) => mean(q, h => h.DEXT.amort_existante)],
+    ...Object.entries(CATS).map(([k, lib]) => ["dx_am_" + k, "dont " + lib, "Md TND", 2, 0, (q) => mean(q, h => h.DEXT.amort_cat[k])]),
+    ["dx_int", "Intérêts de la dette existante", "Md TND", 2, 0, (q) => mean(q, h => h.DEXT.interets_existante)],
+    ["dx_new", "Nouveaux emprunts extérieurs", "Md TND", 2, 0, (q) => mean(q, h => h.DEXT.nouveaux_emprunts)],
+    ["dx_int_new", "Intérêts des nouveaux emprunts", "Md TND", 2, 0, (q) => mean(q, h => h.DEXT.interets_nouvelle)],
+    ["dx_enc", "Encours de la dette existante (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.encours_existante)],
+    ["dx_enc_new", "Encours des nouveaux emprunts (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.encours_nouvelle)],
+    ["dx_taux", "Taux des nouveaux emprunts", "%", 2, -1, (q) => mean(q, h => h.DEXT.taux_nouveaux) * 100],
+    ["dx_urgence", "Financement d'urgence de type FMI (encours)", "Md TND", 1, -1, (q) => fin(q, h => h.FXI)],
+  ]],
+  ["Monnaie et banques", [
+    ["taux_dir", "Taux directeur", "%", 2, 0, (q) => fin(q, h => h.i_cb) * 100],
+    ["fonds_propres", "Fonds propres des banques / crédits", "%", 1, 1, (q) => fin(q, h => h.CAR_now) * 100],
+    ["bk_marge", "Marge entre taux des crédits et taux des dépôts", "points", 2, 1, (q) => mean(q, h => h.bk_marge) * 100],
+    ["bk_net", "Bénéfice net des banques", "Md TND", 2, 1, (q) => mean(q, h => h.bk_net)],
+    ["bk_roe", "Rentabilité des fonds propres des banques", "%", 1, 1, (q) => mean(q, h => h.bk_roe) * 100],
+    ["bk_recap", "Recapitalisation publique d'urgence des banques", "Md TND", 2, -1, (q) => mean(q, h => h.cr_recap)],
+    ["bk_recap_prog", "Recapitalisation programmée des banques publiques", "Md TND", 2, 0, (q) => mean(q, h => h.recap_prog || 0)],
+    ["credit", "Crédit aux entreprises et aux ménages", "Md TND", 1, 0, (q) => fin(q, h => h.L + h.Mort + (h.CS || 0) + (h.CC1 || 0))],
+    ["billets", "Billets et pièces en circulation", "Md TND", 1, 0, (q) => fin(q, h => h.Cash)],
+    ["refi", "Refinancement des banques par la BCT", "Md TND", 1, 0, (q) => fin(q, h => h.Adv)],
+  ]],
+  ["Crédit, monnaie et budget (Keen)", [
+    ["credit_pib", "Crédit bancaire nouveau", "% PIB", 1, 0, (q) => mean(q, h => h.credit_flux) / mean(q, h => h.GDP) * 100],
+    ["impulsion_credit", "Impulsion du crédit (variation du crédit nouveau)", "pts de PIB", 2, 1,
+      (q, c) => c.prevQ ? (mean(q, h => h.credit_flux) / mean(q, h => h.GDP) - mean(c.prevQ, h => h.credit_flux) / mean(c.prevQ, h => h.GDP)) * 100 : NaN],
+    ["fiat_pib", "Monnaie créée par le déficit (financement BCT)", "% PIB", 1, 0, (q) => mean(q, h => h.fiat) / mean(q, h => h.GDP) * 100],
+    ["m2_pib", "Masse monétaire M2 (fin d'année)", "% PIB", 1, 0, (q) => fin(q, h => h.M2) / mean(q, h => h.GDP) * 100],
+    ["mon_part_credit", "Création monétaire de l'année : part du crédit privé", "%", 0, 0, (q, c) => partMonnaie(q, c, "mon_credit")],
+    ["mon_part_etat", "Création monétaire de l'année : part des créances sur l'État", "%", 0, 0, (q, c) => partMonnaie(q, c, "mon_etat")],
+    ["mon_part_ext", "Création monétaire de l'année : part des avoirs extérieurs", "%", 0, 0, (q, c) => partMonnaie(q, c, "mon_ext")],
+    ["credit_conso", "Crédit à la consommation des salariés (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.CC1)],
+    ["prix_immo", "Prix de l'immobilier", "2024 = 100", 1, 0, (q, c) => fin(q, h => h.p_land) / c.pland0 * 100],
+    ["energie_servie", "Énergie importée servie", "% des besoins", 1, 1, (q) => mean(q, h => h.s_en) * 100],
+    ["transferts_cc", "Transferts contracycliques", "% PIB", 2, 0, (q) => mean(q, h => h.SB_cc) / mean(q, h => h.GDP) * 100],
+  ]],
+  ["Marché parallèle des devises", [
+    ["par_prime", "Prime du marché parallèle (fin d'année)", "%", 1, -1, (q) => fin(q, h => h.prem) * 100],
+    ["par_part", "Part des transferts des émigrés détournée vers le marché parallèle", "%", 1, -1, (q) => mean(q, h => h.s_inf) * 100],
+    ["par_transferts", "Transferts détournés", "Md TND", 1, -1, (q) => mean(q, h => h.par_transferts)],
+    ["par_fuite", "Devises captées hors du système bancaire (net des reventes)", "Md TND", 1, -1, (q) => mean(q, h => h.par_fuite)],
+    ["par_devises", "Devises détenues hors banques (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.par_devises)],
+    ["par_valise", "Commerce à la valise (achats)", "Md TND", 1, 0, (q) => mean(q, h => h.par_valise)],
+    ["par_non_servi", "Demande de devises parallèles non servie", "%", 1, -1, (q) => mean(q, h => h.par_non_servi) * 100],
+    ["par_rat_F", "Part des intrants importés sans devises officielles", "%", 1, -1, (q) => mean(q, h => h.par_rat_F) * 100],
+    ["par_achats_F", "Devises achetées au marché parallèle par les entreprises", "Md TND", 2, 0, (q) => mean(q, h => h.par_achats_F)],
+    ["par_surcout_F", "Surcoût payé par les entreprises (prime)", "Md TND", 2, -1, (q) => mean(q, h => h.par_surcout_F)],
+  ]],
+  ["Inégalités et pauvreté", [
+    ["ig_gini", "Indice de Gini de la dépense", "", 1, -1, (q) => fin(q, h => h.dist_gini) * 100],
+    ["ig_gini_reel", "Indice de Gini de la dépense réelle (prix de chaque quintile)", "", 1, -1, (q) => fin(q, h => h.dist_gini_reel) * 100],
+    ["ig_s8020", "Rapport S80/S20 (dépense réelle des 20 % les plus aisés / 20 % les plus modestes)", "", 2, -1, (q) => fin(q, h => h.dist_s8020)],
+    ["ig_pauv", "Taux de pauvreté (seuil indexé sur l'IPC)", "%", 1, -1, (q) => fin(q, h => h.dist_pov) * 100],
+    ["ig_pauv_q1", "Taux de pauvreté (seuil indexé sur le panier des plus modestes)", "%", 1, -1, (q) => fin(q, h => h.dist_pov_q1) * 100],
+    ["ig_infl_q1", "Inflation des 20 % les plus modestes", "%", 1, -1, (q) => fin(q, h => h.dist_infl[0]) * 100],
+    ["ig_infl_q5", "Inflation des 20 % les plus aisés", "%", 1, -1, (q) => fin(q, h => h.dist_infl[4]) * 100],
+    ["ig_ecart", "Écart d'inflation : 20 % les plus modestes − 20 % les plus aisés", "centièmes de point", 0, -1, (q) => fin(q, h => h.dist_infl[0] - h.dist_infl[4]) * 10000],
+    ["ig_reel_q1", "Pouvoir d'achat par personne, 20 % les plus modestes", "2024 = 100", 1, 1, (q) => fin(q, h => h.dist_reel[0]) * 100],
+    ["ig_reel_q5", "Pouvoir d'achat par personne, 20 % les plus aisés", "2024 = 100", 1, 1, (q) => fin(q, h => h.dist_reel[4]) * 100],
+    ["ig_pauv_co", "Taux de pauvreté, Centre-Ouest", "%", 1, -1, (q) => fin(q, h => h.dist_pov_r[4]) * 100],
+    ["ig_pauv_gt", "Taux de pauvreté, Grand Tunis", "%", 1, -1, (q) => fin(q, h => h.dist_pov_r[0]) * 100],
+    ["ig_pauv_se", "Taux de pauvreté, Sud-Est", "%", 1, -1, (q) => fin(q, h => h.dist_pov_r[5]) * 100],
+    ["ig_pauv_no", "Taux de pauvreté, Nord-Ouest", "%", 1, -1, (q) => fin(q, h => h.dist_pov_r[2]) * 100],
+    ["ig_dep_co", "Dépense par personne du Centre-Ouest, en % de celle du Grand Tunis", "%", 0, 1, (q) => fin(q, h => h.dist_reg_dep[4]) * 100],
+    ["ig_pereq_co", "Péréquation reçue par le Centre-Ouest (net)", "Md TND", 2, 1, (q) => mean(q, h => h.dist_reg_transfert[4])],
+    ["ig_dep_no", "Dépense par personne du Nord-Ouest, en % de celle du Grand Tunis", "%", 0, 1, (q) => fin(q, h => h.dist_reg_dep[2]) * 100],
+    ["ig_pauv_so", "Taux de pauvreté, Sud-Ouest (bassin minier)", "%", 1, -1, (q) => fin(q, h => h.dist_pov_r[6]) * 100],
+    ["ig_fonds_so", "Investissement net des fonds régionaux, Sud-Ouest (au-delà de la part nationale)", "Md TND", 2, 1, (q) => mean(q, h => h.dist_reg_fonds[6])],
+    ["ig_fonds_se", "Investissement net des fonds régionaux, Sud-Est", "Md TND", 2, 1, (q) => mean(q, h => h.dist_reg_fonds[5])],
+    ["ig_pop_gt", "Part de la population vivant dans le Grand Tunis (migrations internes)", "%", 2, 0, (q) => fin(q, h => h.dist_reg_pop[0]) * 100],
+    ["ig_pop_co", "Part de la population vivant dans le Centre-Ouest", "%", 2, 0, (q) => fin(q, h => h.dist_reg_pop[4]) * 100],
+    ["ig_cong", "Pression urbaine (concentration dans les régions encombrées, 0 en 2024)", "%", 2, -1, (q) => fin(q, h => h.dist_reg_cong) * 100],
+    ["ig_penurie", "Pénuries : part des achats de produits subventionnés faite hors circuit officiel", "%", 0, -1, (q) => mean(q, h => h.dist_penurie) * 100],
+    ["ig_m_subst", "Prix des substituts (marché parallèle, importations) / prix officiel", "×", 2, -1, (q) => mean(q, h => h.dist_m_subst)],
+    ["ig_infl_q1_v", "Inflation vécue des 20 % les plus modestes (pénuries comprises)", "%", 1, -1, (q) => fin(q, h => h.dist_infl_v[0]) * 100],
+    ["ig_infl_q5_v", "Inflation vécue des 20 % les plus aisés (pénuries comprises)", "%", 1, -1, (q) => fin(q, h => h.dist_infl_v[4]) * 100],
+    ["ig_infl_vuln_v", "Inflation vécue des ménages très alimentaires (45 % du budget)", "%", 1, -1, (q) => fin(q, h => h.dist_infl_v[h.dist_infl_v.length - 2]) * 100],
+    ["ig_ecart_v", "Écart d'inflation vécue : 20 % les plus modestes − 20 % les plus aisés", "centièmes de point", 0, -1, (q) => fin(q, h => h.dist_infl_v[0] - h.dist_infl_v[4]) * 10000],
+    ["ig_pauv_v", "Taux de pauvreté vécue (seuil au prix effectif du panier des plus modestes)", "%", 1, -1, (q) => fin(q, h => h.dist_pov_v) * 100],
+  ]],
+  ["Bourse de Tunis (BVMT)", [
+    ["bv_tunindex", "TUNINDEX (fin d'année)", "points", 0, 1, (q) => fin(q, h => h.tunindex)],
+    ["bv_tunindex_reel", "TUNINDEX réel (aux prix de 2024)", "points", 0, 1, (q) => fin(q, h => h.tunindex_reel)],
+    ["bv_cap_pib", "Capitalisation boursière (fin d'année)", "% PIB", 1, 0, (q) => fin(q, h => h.bv_cap_pib) * 100],
+    ["bv_cap", "Capitalisation boursière (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.cap_bvmt)],
+    ["bv_per", "PER du marché (cours / bénéfices)", "", 1, 0, (q) => fin(q, h => h.bv_per)],
+    ["bv_per_fond", "PER fondamental (taux, risques, liquidité)", "", 1, 0, (q) => fin(q, h => h.bv_per_fond)],
+    ["bv_euphorie", "Écart des cours à leur valeur fondamentale", "%", 1, 0, (q) => (Math.exp(fin(q, h => h.bv_euphorie)) - 1) * 100],
+    ["bv_benefices", "Bénéfices des sociétés cotées", "Md TND", 2, 1, (q) => mean(q, h => h.bv_benefices)],
+    ["bv_dividendes", "Dividendes distribués par les sociétés cotées", "Md TND", 2, 1, (q) => mean(q, h => h.bv_dividendes)],
+    ["bv_rendement", "Rendement en dividendes", "%", 1, 0, (q) => fin(q, h => h.bv_rendement) * 100],
+    ["bv_levees", "Capitaux levés en Bourse (introductions, augmentations de capital)", "M TND", 0, 1, (q) => mean(q, h => h.bv_levees) * 1000],
+    ["bv_part_invest", "Part de l'investissement privé financée en Bourse", "%", 2, 1, (q) => mean(q, h => h.bv_part_invest) * 100],
+    ["bv_pf_menages", "Portefeuille boursier des Tunisiens (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.bv_pf_menages)],
+    ["bv_pf_etrangers", "Actions détenues par les étrangers (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.bv_pf_etrangers)],
+    ["bv_plus_values", "Plus-values des épargnants tunisiens", "Md TND", 1, 0, (q) => mean(q, h => h.bv_plus_values)],
+    ["bv_effet_richesse", "Effet richesse sur la consommation (écart à fin 2023)", "Md TND", 2, 0, (q) => mean(q, h => h.bv_effet_richesse)],
+  ]],
+  ["Crises et vulnérabilités", [
+    ["cr_indice", "Indice de vulnérabilité (0 à 100)", "", 0, -1, (q) => fin(q, h => vulnerabilite(h).indice)],
+    ["cr_ponzi", "Dette des entreprises en profil Ponzi (Minsky)", "%", 1, -1, (q) => fin(q, h => h.mk_ponzi) * 100],
+    ["cr_spec", "Dette des entreprises en profil spéculatif", "%", 1, -1, (q) => fin(q, h => h.mk_spec) * 100],
+    ["cr_gap", "Écart du crédit privé à sa tendance", "pts PIB", 1, -1, (q) => fin(q, h => h.cr_gap) * 100],
+    ["cr_dette_privee", "Crédit au secteur privé", "% PIB", 1, 0, (q) => fin(q, h => h.cr_dette) * 100],
+    ["cr_car", "Fonds propres des banques", "% des crédits", 1, 1, (q) => fin(q, h => h.CAR_now) * 100],
+    ["cr_recap", "Recapitalisation publique des banques", "Md TND", 2, -1, (q) => mean(q, h => h.cr_recap)],
+    ["cr_omega", "Part des salaires dans la valeur ajoutée formelle (Goodwin)", "%", 1, 0, (q) => mean(q, h => h.cr_omega) * 100],
+    ["cr_lam", "Taux d'emploi (Goodwin)", "%", 1, 1, (q) => mean(q, h => h.cr_lam) * 100],
+    ["cr_dsrE", "Intérêts de l'entreprise publique d'énergie", "% de son excédent", 0, -1, (q) => fin(q, h => h.cr_dsrE) * 100],
+  ]],
+  ["Inflation décomposée (Kalecki)", [
+    ["infl_moy", "Inflation en moyenne annuelle", "%", 1, -1, (q, c) => c.prevQ ? (mean(q, h => h.cpi) / mean(c.prevQ, h => h.cpi) - 1) * 100 : NaN],
+    ["k_salaires", "dont salaires nominaux", "pts", 2, -1, (q, c) => kalecki(q, c, "salaires")],
+    ["k_productivite", "dont productivité (signe −)", "pts", 2, 1, (q, c) => kalecki(q, c, "productivite")],
+    ["k_marges", "dont marges des entreprises", "pts", 2, -1, (q, c) => kalecki(q, c, "marges")],
+    ["k_import", "dont prix importés (énergie, change)", "pts", 2, -1, (q, c) => kalecki(q, c, "import")],
+    ["k_loyers", "dont loyers", "pts", 2, -1, (q, c) => kalecki(q, c, "loyers")],
+    ["k_autres", "dont tarifs administrés, informel et autres", "pts", 2, -1, (q, c) => kalecki(q, c, "autres")],
+  ]],
+  ...(LOI ? [["Crédit et chèque post-daté", [
+    ["conso_modestes", "Consommation des ménages modestes", "Md TND", 1, 1, (q) => mean(q, h => h.C2)],
+    ["chq_cheque", "Crédit par chèque post-daté (fin d'année)", "Md TND", 2, 0, (q) => fin(q, h => h.TC_H)],
+    ["chq_formel", "Crédit formel de substitution (fin d'année)", "Md TND", 2, 1, (q) => fin(q, h => h.CS)],
+    ["chq_non_couvert", "Besoin de crédit non couvert (fin d'année)", "Md TND", 2, -1, (q) => fin(q, h => h.chq_non_couvert)],
+    ["taux_cs", "Taux du crédit de substitution", "%", 1, -1, (q) => mean(q, h => h.i_CS) * 100],
+    ["garantie_cs", "Garantie publique versée", "Md TND", 3, 0, (q) => mean(q, h => h.CS_garantie)],
+    ["inv_entreprises", "Investissement des entreprises", "Md TND", 1, 1, (q) => mean(q, h => h.INV_firmes)],
+  ]]] : []),
+  ["Production par secteur", [
+    ["va_agri", "Agriculture et pêche", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[0]) / mean(q, h => h.GDP) * 100],
+    ["va_ind", "Industries manufacturières", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[1]) / mean(q, h => h.GDP) * 100],
+    ["va_ener", "Électricité et gaz", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[2]) / mean(q, h => h.GDP) * 100],
+    ["va_petrole", "Pétrole brut", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[5]) / mean(q, h => h.GDP) * 100],
+    ["va_mines", "Mines (phosphate)", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[6]) / mean(q, h => h.GDP) * 100],
+    ["va_btp", "BTP", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[3]) / mean(q, h => h.GDP) * 100],
+    ["va_serv", "Services marchands", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[4] + h.SECT.va_fin + h.SECT.va_commerce_inf) / mean(q, h => h.GDP) * 100],
+    ["va_adm", "Administration publique", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va_adm) / mean(q, h => h.GDP) * 100],
+  ]],
+  ["Contraintes physiques", [
+    ["cap_agri", "Capacité agricole", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.capA) / c.capA0 * 100],
+    ["marge_elec", "Marge de capacité électrique", "% de la demande", 1, 1, (q) => (mean(q, h => h.capE_TWh) / mean(q, h => h.DE_TWh) - 1) * 100],
+    ["elec_servie", "Électricité servie", "% de la demande", 1, 1, (q) => mean(q, h => h.sE) * 100],
+  ]],
+];
+const INDS = []; for (const [g, l] of IND) for (const [id, lib, u, d, sens, f] of l) INDS.push({ id, lib, u, d, sens, f, g });
+const INDMAP = Object.fromEntries(INDS.map(i => [i.id, i]));
+
+// décomposition de l'inflation à la Kalecki : prix intérieurs = salaire / productivité × marge ; plus prix importés
+function kalecki(q, c, part) {
+  if (!c.prevQ) return NaN;
+  const m = (qq, f) => mean(qq, f), p = c.prevQ;
+  const cpi1 = m(p, h => h.cpi), cpi2 = m(q, h => h.cpi);
+  const dom = m(p, h => h.cpi_dom) / cpi1;
+  const w = (qq) => m(qq, h => h.WB_F) / m(qq, h => h.NF_F);
+  const pr = (qq) => m(qq, h => h.VAF_reel) / m(qq, h => h.NF_F);
+  const mk = (qq) => m(qq, h => h.VAF_nom) / m(qq, h => h.WB_F);
+  const v = {
+    salaires: dom * Math.log(w(q) / w(p)), productivite: -dom * Math.log(pr(q) / pr(p)),
+    marges: dom * Math.log(mk(q) / mk(p)), import: (m(q, h => h.cpi_imp) - m(p, h => h.cpi_imp)) / cpi1,
+    loyers: (m(q, h => h.cpi_loy || 0) - m(p, h => h.cpi_loy || 0)) / cpi1,
+  };
+  v.autres = (cpi2 / cpi1 - 1) - v.salaires - v.productivite - v.marges - v.import - v.loyers;
+  return v[part] * 100;
+}
+// contreparties de la création monétaire (Moore, Keen) : part de la variation annuelle de M2
+function partMonnaie(q, c, k) {
+  if (!c.prevQ) return NaN;
+  const a = c.prevQ[c.prevQ.length - 1], b = q[q.length - 1];
+  return (b[k] - a[k]) / (b.M2 - a.M2) * 100;
+}
+// emploi par sexe (comme restitution.py) : parts des femmes par segment, calées sur le chômage des femmes de 2024 ;
+// travail féminin non déclaré (agriculture, services) ajouté à l'emploi mesuré, sans toucher au chômage officiel
+// chômage des 15-24 ans : rapport des cotes u_j/(1-u_j) ÷ u/(1-u) constant, calé sur 9 trimestres INS 2022-2025
+// (indicateur satellite, sans rétroaction sur le modèle ; voir donnees_tunisie.chomage_jeunes)
+const chomJeunes = (u) => { const k = ET.jeunes.rapport_cotes * u / (1 - u); return k / (1 + k); };
+const SX = ET.sexe;
+const SX_PF = ["A", "I", "E", "C", "S", "O", "M"].map(k => SX.part_femmes[k] || 0);   // 7 branches : O pétrole-gaz, M mines
+function sexeCalage(h0, pr) {
+  const sc = h0.SECT, NFNI = sc.NF.map((v, j) => v + sc.NI[j]);
+  const brut = NFNI.reduce((a, v, j) => a + SX_PF[j] * v, 0) + SX.part_femmes.G * sc.NG;
+  const cible = SX.part_femmes_actifs * sc.LF * (1 - SX.chomage_femmes_2024);
+  return { k_f: cible / brut, NS0: NFNI[4], pr };
+}
+function sexe(h, k) {
+  const sc = h.SECT, NFNI = sc.NF.map((v, j) => v + sc.NI[j]);
+  const N = sc.LF - sc.U;
+  const Nf = k.k_f * (NFNI.reduce((a, v, j) => a + SX_PF[j] * v, 0) + SX.part_femmes.G * sc.NG), Nm = N - Nf;
+  const LFf = SX.part_femmes_actifs * sc.LF, LFm = sc.LF - LFf;
+  const pop15 = sc.LF / SX.taux_activite_2024, popf = (1 - SX.part_hommes_15plus) * pop15;
+  const NA = NFNI[0], WdA = k.k_f * SX.part_femmes.A * NA;
+  const HA = Math.max(0, (k.pr * NA - WdA) / (1 - k.pr));
+  const HS = SX.travailleuses_services_non_declarees * NFNI[4] / Math.max(k.NS0, 1e-9);
+  const Hh = HA + HS;
+  return { chom_f: 1 - Nf / LFf, chom_h: 1 - Nm / LFm, emp_f: Nf / popf, emp_f_el: (Nf + Hh) / popf,
+    act_f: LFf / popf, act_f_el: (LFf + Hh) / popf, chom_f_el: (LFf - Nf) / (LFf + Hh), HA, HS };
+}
+function annualiser(H, pmod) {
+  const parAn = {};
+  for (const h of H) { const an = Math.floor(h.an - 1e-6); (parAn[an] = parAn[an] || []).push(h); }
+  const q0 = H.slice(0, 4);
+  const c = { b: { GDPr: mean(q0, h => h.GDPr), GDIr: mean(q0, h => h.GDIr), ToT: mean(q0, h => h.ToT) }, capA0: H[0].capA, prevGDPr: null,
+    pland0: H[3].p_land, prevQ: null, e0: H[0].e,
+    sx: sexeCalage(H[0], pmod && pmod.fem_agri !== undefined ? pmod.fem_agri : SX.part_femmes_agri_reelle) };
+  const out = {};
+  for (const an of Object.keys(parAn).map(Number).sort((a, b) => a - b)) {
+    const q = parAn[an]; if (q.length < 4) continue;
+    const r = {};
+    for (const i of INDS) r[i.id] = i.f(q, c);
+    out[an] = r;
+    c.prevGDPr = mean(q, h => h.GDPr);
+    c.prevQ = q;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ curseurs du scénario
+const CURS = [
+  ["Fiscalité (programme d'ensemble)", [
+    ["dtva", "TVA : taux normal, écart au scénario de départ (19 % en référence, 15 % dans le programme)", -8, 6, 0.5, 0, "pts", "e"],
+    ["dir", "Impôt sur le revenu : taux maximal, écart (36 % en moyenne des tranches hautes, 30 % dans le programme)", -10, 10, 1, 0, "pts", "e"],
+    ["dis", "Impôt sur les sociétés : taux maximal, écart (37 % en moyenne, 25 % dans le programme)", -15, 10, 1, 0, "pts", "e"],
+    ["dcnss", "Cotisations sociales : taux global, écart (25 % du salaire)", -10, 5, 0.5, 0, "pts", "e"],
+    ["dcnssn", "Taux réduit des emplois nouveaux, écart (15 % dans le programme)", -10, 10, 1, 0, "pts", "e"],
+  ]],
+  ["Régions", [
+    ["dtit", "Réforme foncière : part des logements titrés, écart (11 % en 2024 et en référence ; 53 % en 2036 dans le programme)", -40, 60, 5, 0, "pts", "e"],
+    ["dpereq", "Fonds de péréquation entre régions, écart (0 en référence, 1 % du PIB dans le programme ; dès 2027)", -1, 4, 0.25, 0, "pts de PIB", "e"],
+    ["dfonds", "Capital public des pôles productifs (CPG, GCT, STIR, El Fouladh, ETAP) transféré aux fonds régionaux, écart (0 en référence, 100 % dans le programme ; dès 2027)", -100, 100, 10, 0, "pts", "e"],
+  ]],
+  ["Monde et marchés", [
+    ["dr_w", "Taux d'intérêt mondiaux", -2, 6, 0.25, 0, "pts", "e"],
+    ["drisk", "Prime de risque Tunisie", 0, 15, 0.5, 0, "pts", "e"],
+    ["dg_w", "Croissance mondiale", -3, 2, 0.1, 0, "pt", "e"],
+    ["gas", "Prix du gaz importé", 0.5, 2.5, 0.05, 1, "×", "e"],
+    ["oil", "Choc sur les produits pétroliers (1re année)", -30, 100, 5, 0, "%", "e"],
+    ["tour", "Demande touristique", -50, 30, 5, 0, "%", "e"],
+    ["fdi", "Investissements directs étrangers", -80, 50, 5, 0, "%", "e"],
+  ]],
+  ["Climat et ressources", [
+    ["rain", "Pluviométrie : tendance supplémentaire", -2, 1, 0.1, 0, "%/an", "e"],
+    ["ren", "Renouvelable supplémentaire", 0, 1.5, 0.05, 0, "GW/an", "e"],
+    ["des", "Dessalement supplémentaire", 0, 150, 5, 0, "Mm³/an", "e"],
+  ]],
+  ["Politiques publiques", [
+    ["conc", "Financements concessionnels", 0, 3, 0.1, 0, "% PIB/an", "e"],
+    ["tarif", "Hausse annuelle des tarifs de l'énergie", 0, 10, 0.5, 0, "pts", "e"],
+    ["tdir", "Taux directeur de la BCT : écart à 7 %", -3, 5, 0.25, 0, "pts", "e"],
+    ["cap_sub", "Plafond de la subvention énergétique", 1, 6, 0.1, 3.0, "% PIB", "p"],
+    ["roll", "Part des remboursements refinancée à l'extérieur", 0, 100, 5, 55, "%", "p"],
+    ["cash", "Billets en circulation : écart au ratio prévu", -6, 6, 0.5, 0, "pts de PIB", "e"],
+  ]],
+  ...(LOI ? [["Substituts au chèque", [
+    ["cs", "Part du besoin couverte par le crédit formel : écart", -25, 75, 5, 0, "pts", "e"],
+    ["gar", "Garantie publique des pertes", 0, 100, 10, 0, "%", "e"],
+    ["marge_cs", "Baisse de la marge du crédit de substitution", 0, 6, 0.5, 0, "pts", "e"],
+  ]]] : []),
+  ["Monnaie, crédit et budget (Keen)", [
+    ["finbct", "Financement direct par la BCT : écart", -5, 5, 0.5, 0, "% PIB", "e"],
+    ["ccr", "Crédit à la consommation : assouplissement", -50, 100, 10, 0, "%", "e"],
+    ["divcap", "Dividendes des banques : plafond, en % du bénéfice (100 = pas de plafond ; 35 % dans le programme, dès 2027)", 0, 100, 5, 100, "%", "e"],
+    ["drecap", "Recapitalisation programmée des banques publiques : ratio fonds propres / crédits visé, écart (0 en référence, 10 % dans le programme ; l'État apporte chaque année la moitié de la part publique de l'écart)", -10, 6, 1, 0, "pts", "e"],
+    ["gmult", "Achats publics réels : écart", -20, 10, 1, 0, "%", "e"],
+    ["gc", "État contracyclique financé par la BCT", 0, 1, 1, 0, "0 / 1", "e"],
+  ]],
+  ["Bourse de Tunis (BVMT)", [
+    ["per_long", "PER d'équilibre (aux taux et risques de 2024)", 8, 16, 0.5, 12, "", "e"],
+    ["demi", "Demi-vie de l'écart à la valeur fondamentale", 0.5, 8, 0.5, 3, "ans", "e"],
+    ["erp", "Prime de risque actions : écart", -3, 5, 0.25, 0, "pts", "e"],
+  ]],
+  ["Prix alimentaires, subventions et pénuries", [
+    ["enc", "Hausse annuelle des prix alimentaires encadrés, à partir de 2027", 0, 25, 1, 2, "%/an", "e"],
+    ["pen", "Pénuries : part des achats hors circuit officiel, écart à partir de 2027", -30, 50, 5, 0, "pts", "e"],
+    ["alim_m", "Prix alimentaires mondiaux : hausse annuelle au-delà de l'inflation mondiale", -5, 15, 1, 0, "%/an", "e"],
+    ["padm", "Prix administrés à la production (lait, céréales) : hausse supplémentaire, à partir de 2027", -5, 20, 1, 0, "%/an", "e"],
+    ["feimp", "Capacité d'importation des offices (contingents, devises)", -50, 50, 5, 0, "%", "e"],
+    ["fectr", "Lutte contre les ventes hors circuit des produits encadrés", 0, 100, 10, 0, "%", "e"],
+    ["carb", "Lutte contre la contrebande de carburant", 0, 100, 10, 0, "%", "e"],
+  ]],
+  ["Travail des femmes", [
+    ["fem_agri", "Part réelle des femmes dans le travail agricole (17 % = mesure de l'enquête emploi)", 17, 60, 1, 50, "%", "p"],
+  ]],
+  ["Réformes : investissement étranger, logistique, ressources", [
+    ["ide", "Investissement étranger exportateur (attractivité calculée : coût en devises, risque, logistique) : 1 = actif", 0, 1, 1, 0, "", "e"],
+    ["logist", "Indice logistique (rail de fret, axes est-ouest, ports)", 0, 1, 0.05, 0, "", "e"],
+    ["transfo", "Transformation structurelle : intensité (0,5 ≈ Maroc ; 1 = programme ; 2 ≈ Malaisie). Parts de marché à l'export et intégration locale, à partir de 2029, si les infrastructures, l'énergie et le capital humain sont présents", 0, 2.5, 0.1, 1, "×", "e"],
+    ["ipriv", "Investissement privé imposé : entreprises privées de l'industrie, du BTP et des services, hors IDE, agriculture, énergie et logement (0 = calculé par le modèle, environ 4,7 % du PIB en 2026)", 0, 20, 0.5, 0, "% du PIB", "e"],
+    ["dlibye", "Reconstruction libyenne : intensité, écart (0 en référence, 1 dans le programme ; 2 à 3 = scénario ambitieux : exportations, chantiers et ingénierie, travailleurs tunisiens, investissements libyens)", -1, 3, 0.25, 0, "", "e"],
+    ["etap", "Production de pétrole brut (relance de l'ETAP)", -50, 150, 10, 0, "%", "e"],
+    ["etapgaz", "Gaz national en plus (baisse de la part importée)", 0, 30, 2, 0, "%", "e"],
+    ["phos", "Production de phosphate (CPG)", -50, 150, 10, 0, "%", "e"],
+  ]],
+  ["Comportements (avancé)", [
+    ["phi1", "Pente de la courbe de Phillips (φ₁)", 0, 0.03, 0.001, 0.0033, "", "p"],
+    ["kslope", "Sensibilité de l'investissement aux profits", 0.3, 2.5, 0.05, 0.97, "", "p"],
+    ["betaI", "Vitesse d'ajustement de l'investissement", 0.1, 1.0, 0.02, 0.22, "/an", "p"],
+    ["krisk", "Part de la prime de risque dans le coût des nouveaux emprunts", 0, 1, 0.05, 0.5, "", "p"],
+  ]],
+];
+const CURMAP = {}; for (const [, l] of CURS) for (const c of l) CURMAP[c[0]] = c;
+const defauts = () => Object.fromEntries(Object.values(CURMAP).map(c => [c[0], c[5]]));
+let reglages = Object.assign(defauts(), store.get(PFX + "reglages", {}));
+let baseNom = store.get(PFX + "base", "reference");
+if (!(baseNom in ET.scenarios)) baseNom = "reference";   // ancien scénario retiré de la liste
+let debut = store.get(PFX + "debut", 2026);
+
+const REGLES_CR = [
+  ["ccyb", "Coussin contracyclique", "Les banques doivent détenir jusqu'à 2,5 points de fonds propres de plus quand le crédit dépasse sa tendance de 2 à 10 points de PIB ; le coussin est libéré dès les premiers signes de crise. Les règles prudentielles sont appliquées."],
+  ["ltv", "Crédit immobilier encadré", "Le crédit immobilier (jusqu'à −50 %) et le crédit à la consommation sont freinés quand les prix réels de l'immobilier montent de plus de 3 % par an."],
+  ["reserves", "Réserves renforcées", "L'État et la BCT visent 5 mois d'importations au lieu de 4 : ils empruntent davantage en devises dans les bonnes années."],
+  ["budget", "Règle budgétaire contracyclique", "Transferts qui augmentent avec le chômage, financés par emprunt (pas par la BCT) ; consolidation quand la dette dépasse 90 % du PIB, suspendue quand le chômage monte."],
+  ["jubile", "Allègement de dette (Keen)", "En cas de crise bancaire, 10 % des crédits aux entreprises privées sont annulés pendant un an ; l'État compense les banques, la BCT le finance."],
+];
+let regles = Object.assign(Object.fromEntries(REGLES_CR.map(([k]) => [k, false])), store.get(PFX + "regles", {}));
+const reglesExo = (RG) => Object.fromEntries(REGLES_CR.map(([k]) => ["regle_" + k, RG[k] ? 1 : 0]));
+function exoPerso(base, R, an0, RG = regles) {
+  const rx = reglesExo(RG);
+  const f = (an) => {
+    const d = { ...base(an), ...rx };
+    if (an < an0) return d;
+    d.r_w += R.dr_w / 100; d.risk_add = (d.risk_add || 0) + R.drisk / 100; d.g_w += R.dg_w / 100;
+    d.gas_idx *= R.gas; if (an < an0 + 1) d.oil_g = (d.oil_g || 0) + R.oil / 100;
+    d.tour *= 1 + R.tour / 100; d.fdi_mult = (d.fdi_mult || 1) * (1 + R.fdi / 100);
+    d.rain *= Math.pow(1 + R.rain / 100, an - an0); d.ren_GW += R.ren; d.des_add += R.des;
+    d.conc += R.conc / 100; d.g_adm += R.tarif / 100; d.k_cash += R.cash / 100; d.i_cb_add = (d.i_cb_add || 0) + R.tdir / 100;
+    d.fin_bct_add = (d.fin_bct_add || 0) + R.finbct / 100; d.cc_relax = (d.cc_relax || 0) + R.ccr / 100;
+    if ((R.divcap ?? 100) < 100) d.div_b_cap = Math.min(d.div_b_cap ?? 1, R.divcap / 100);
+    if (R.drecap) { d.recap_cible = Math.max(0, (d.recap_cible || 0) + R.drecap / 100); d.recap_vitesse = d.recap_vitesse || 0.5; }
+    d.G_mult = (d.G_mult !== undefined ? d.G_mult : 1) * (1 + R.gmult / 100);
+    if (R.gc >= 1) { d.gc_on = 1; d.gc_bct = 1; d.fc_mult = 0; }
+    if (an >= 2027 - 1e-9) { d.dist_g_enc = R.enc / 100; d.dist_penurie_add = R.pen / 100; }
+    d.food_prem = (d.food_prem || 0) + R.alim_m / 100;
+    if (an >= 2027 - 1e-9) d.g_padm = (d.g_padm || 0) + R.padm / 100;
+    d.fe_import = (d.fe_import !== undefined ? d.fe_import : 1) * (1 + R.feimp / 100);
+    d.fe_contrebande = (d.fe_contrebande !== undefined ? d.fe_contrebande : 1) * (1 - R.fectr / 100);
+    d.ctr_carburant = (d.ctr_carburant !== undefined ? d.ctr_carburant : 1) * (1 - R.carb / 100);
+    d.per_long = R.per_long; d.eq_demi_vie = R.demi; d.erp_add = (d.erp_add || 0) + R.erp / 100;
+    if (R.ide >= 1) d.ide_endo = 1;
+    d.logist = Math.min(1, (d.logist || 0) + R.logist);
+    d.libye_int = Math.max(0, (d.libye_int || 0) + (R.dlibye || 0));
+    if (R.dtit) d.tit_add = Math.min(0.85, Math.max(0, (d.tit_add || 0) + R.dtit / 100));   // réforme foncière   // reconstruction libyenne (dès 2027)
+    if ((R.ipriv || 0) > 0) d.inv_priv = R.ipriv / 100;
+    if ((d.transfo || 0) > 0) d.transfo *= (R.transfo !== undefined ? R.transfo : 1);   // transformation structurelle   // investissement privé imposé (remplace la fonction de Keen)
+    d.etap_q = (d.etap_q !== undefined ? d.etap_q : 1) * (1 + R.etap / 100);
+    d.etap_gaz = Math.min(0.9, (d.etap_gaz || 0) + R.etapgaz / 100);
+    d.q_mine = (d.q_mine !== undefined ? d.q_mine : 1) * (1 + R.phos / 100);
+    // fiscalité : écarts aux taux légaux du scénario de départ
+    d.tva_n = Math.max(0, (d.tva_n !== undefined ? d.tva_n : 0.19) + R.dtva / 100);
+    d.ir_max = Math.max(0, (d.ir_max !== undefined ? d.ir_max : 0.36) + R.dir / 100);
+    d.is_max = Math.max(0, (d.is_max !== undefined ? d.is_max : 0.37) + R.dis / 100);
+    d.dcnss = (d.dcnss || 0) + R.dcnss / 100;
+    if ((d.part_new || 0) > 0) d.cnss_new = Math.max(0, (d.cnss_new !== undefined ? d.cnss_new : 1) + R.dcnssn / 100);
+    // fonds de péréquation : prélevé sur chaque région au prorata de son revenu, reversé selon la pauvreté (somme nulle)
+    if (an >= 2027) d.pereq = Math.max(0, (d.pereq || 0) + (R.dpereq || 0) / 100);
+    // fonds régionaux : part du capital public des pôles productifs, au prorata de la localisation de leur valeur ajoutée
+    if (an >= 2027) d.fonds_reg = Math.min(1, Math.max(0, (d.fonds_reg || 0) + (R.dfonds || 0) / 100));
+    if (LOI) {
+      d.cs_part = Math.min(1, Math.max(0, (d.cs_part || 0) + R.cs / 100));
+      d.gar_cs = Math.max(d.gar_cs || 0, R.gar / 100);
+      d.s_cs_add = (d.s_cs_add || 0) - R.marge_cs / 100;
+    }
+    return d;
+  };
+  f.trimestriel = base.trimestriel;
+  return f;
+}
+const pmodPerso = (R) => ({ cap_sub: R.cap_sub / 100, roll_ext: R.roll / 100, phi1: R.phi1, kslope: R.kslope, beta_I: R.betaI, k_risk_new: R.krisk, fem_agri: R.fem_agri / 100 });
+
+// ------------------------------------------------------------------ calcul
+const RES = {};            // nom -> {lib, an: {année: {indicateur: valeur}}, H}
+const ORDRE = [];
+let fige = 0;
+function calculer(nom, lib, exo, pmod) {
+  const t0 = performance.now();
+  const m = new Modele(ET, exo, pmod);
+  const H = m.simuler();
+  const coh = Math.max(...m.verif.map(v => Math.max(Math.abs(v.somme_capacites_financement), Math.abs(v.ecart_banque_centrale), Math.abs(v.ecart_PIB))));
+  RES[nom] = { lib, an: annualiser(H, pmod), H, coh, ms: performance.now() - t0 };
+  if (!ORDRE.includes(nom)) ORDRE.push(nom);
+  return RES[nom];
+}
+for (const [k, lib] of Object.entries(ET.scenarios)) calculer(k, lib, scenario(k));
+function recalculerPerso() {
+  const r = calculer("perso", "Votre scénario", exoPerso(scenario(baseNom), reglages, debut), pmodPerso(reglages));
+  $("#etat").innerHTML = `recalculé en ${fr(r.ms, 0)} ms · cohérence comptable <b>${r.coh.toExponential(0)}</b>`;
+}
+ORDRE.splice(0, ORDRE.length, "perso", ...Object.keys(ET.scenarios));
+
+// ------------------------------------------------------------------ panneau
+function construirePanneau() {
+  const sb = $("#base");
+  for (const [k, lib] of Object.entries(ET.scenarios)) sb.append(el("option", { value: k }, lib));
+  sb.value = baseNom;
+  sb.addEventListener("change", () => { baseNom = sb.value; store.set(PFX + "base", baseNom); maj(); });
+  const sd = $("#debut");
+  for (let y = 2025; y <= Math.min(2032, FIN - 1); y++) sd.append(el("option", { value: y }, String(y)));
+  sd.value = debut;
+  sd.addEventListener("change", () => { debut = Number(sd.value); store.set(PFX + "debut", debut); maj(); });
+  const box = $("#curseurs");
+  CURS.forEach(([g, l], gi) => {
+    const det = el("details", { class: "grp", open: gi < 3 ? true : false }, el("summary", {}, g));
+    for (const [id, lib, mn, mx, st, df, u] of l) {
+      const inp = el("input", { type: "range", id: "c-" + id, min: mn, max: mx, step: st, value: reglages[id] });
+      const out = el("output", { for: "c-" + id, id: "o-" + id });
+      const aff = () => { const v = Number(inp.value); const d = st < 0.01 ? 4 : st < 0.1 ? 2 : st < 1 ? 1 : 0; out.textContent = (id === "gas" ? "× " : (v > 0 && df === 0 ? "+" : "")) + fr(v, d) + (u && u !== "×" ? " " + u : ""); out.classList.toggle("mod", Math.abs(v - df) > 1e-12); };
+      inp.addEventListener("input", () => { reglages[id] = Number(inp.value); aff(); store.set(PFX + "reglages", reglages); maj(); });
+      aff();
+      det.append(el("div", { class: "sl" }, el("label", { for: "c-" + id }, lib), out, inp));
+    }
+    box.append(det);
+  });
+  $("#reinit").addEventListener("click", () => {
+    reglages = defauts(); store.set(PFX + "reglages", reglages);
+    for (const id in reglages) { const i = $("#c-" + id); i.value = reglages[id]; i.dispatchEvent(new Event("input")); }
+  });
+  $("#ajouter").addEventListener("click", () => {
+    fige += 1; const nom = "fige" + fige;
+    const lib = `Votre scénario ${fige} (${ET.scenarios[baseNom]}, dès ${debut})`;
+    calculer(nom, lib, exoPerso(scenario(baseNom), { ...reglages }, debut, { ...regles }), pmodPerso(reglages));
+    ORDRE.splice(ORDRE.indexOf(nom), 1);
+    ORDRE.splice(1, 0, nom);
+    pv.membres.scenario.add(nom);
+    rendrePivot(); toast(`« ${lib} » ajouté au tableau`);
+  });
+}
+function toast(t) { const d = el("div", { class: "toast", role: "status" }, t); document.body.append(d); setTimeout(() => d.remove(), 2600); }
+
+// ------------------------------------------------------------------ indicateurs clés
+const KPIS = LOI ? [["croissance", "moy"], ["chomage", FIN], ["conso_modestes", 2027], ["chq_non_couvert", FIN], ["dette_pub", FIN], ["reserves", FIN], ["bv_tunindex", FIN], ["ig_gini", FIN], ["ig_pauv", FIN]]
+  : [["croissance", "moy"], ["chomage", FIN], ["inflation", FIN], ["dette_pub", FIN], ["reserves", FIN], ["change", FIN], ["bv_tunindex", FIN], ["ig_gini", FIN], ["ig_pauv", FIN]];
+function rendreKpis() {
+  const box = $("#kpis"); box.textContent = "";
+  for (const [id, quand] of KPIS) {
+    const i = INDMAP[id];
+    const val = (sc) => quand === "moy" ? ANNEES.filter(y => y >= 2025).reduce((s, y) => s + RES[sc].an[y][id], 0) / (FIN - 2024) : RES[sc].an[quand][id];
+    const v = val("perso"), r = val("reference"), d = v - r;
+    const cls = Math.abs(d) < 0.05 || !i.sens ? "" : (d * i.sens > 0 ? "good" : "bad");
+    box.append(el("div", { class: "card kpi" },
+      el("div", { class: "k" }, `${i.lib} ${quand === "moy" ? `(moyenne 2025-${FIN})` : "en " + quand}`),
+      el("div", { class: "v" }, fr(v, i.d) + " ", el("span", { style: "font-size:12px;color:var(--ink3)" }, i.u)),
+      el("div", { class: "d " + cls }, `${d >= 0 ? "+" : "−"}${fr(Math.abs(d), i.d)} par rapport à la référence`)));
+  }
+}
+
+// ------------------------------------------------------------------ tableau croisé (à la Ravel)
+const DIMS = { scenario: "Scénario", indicateur: "Indicateur", annee: "Année" };
+const pv = store.get(PFX + "pivot", null) || {};
+pv.zones = pv.zones || { lignes: "indicateur", colonnes: "annee", filtre: "scenario" };
+pv.mode = pv.mode || "niveau";
+pv.cmp = pv.cmp && (pv.cmp === "perso" || pv.cmp in ET.scenarios) ? pv.cmp : "reference";
+pv.slice = pv.slice || { scenario: "perso", indicateur: "croissance", annee: FIN };
+if (pv.slice.scenario !== "perso" && !(pv.slice.scenario in ET.scenarios)) pv.slice.scenario = "perso";
+pv.reduc = pv.reduc || "valeur";       // pour l'année en filtre : valeur | moy | cumul | min | max
+pv.an1 = pv.an1 || 2024; pv.an2 = Math.min(pv.an2 || FIN, FIN); pv.an1 = Math.min(pv.an1, FIN); if (pv.slice.annee > FIN) pv.slice.annee = FIN;
+pv.groupes = pv.groupes || IND.map(g => g[0]);
+pv.membres = { scenario: new Set(pv.membresSc || ["perso", "reference", "reformes", "reformes_prudente", "reformes_succes", "double", "sans_financement_bct"]) };
+const sauverPivot = () => store.set(PFX + "pivot", { ...pv, membres: undefined, membresSc: [...pv.membres.scenario] });
+
+function membres(dim) {
+  if (dim === "scenario") return ORDRE.filter(k => pv.membres.scenario.has(k) && RES[k]);
+  if (dim === "annee") return ANNEES.filter(y => y >= pv.an1 && y <= pv.an2);
+  return INDS.filter(i => pv.groupes.includes(i.g)).map(i => i.id);
+}
+const libMembre = (dim, m) => dim === "scenario" ? RES[m].lib : dim === "annee" ? String(m) : INDMAP[m].lib;
+
+function valeur(sc, ind, an) {
+  const r = RES[sc]; if (!r) return NaN;
+  const yrs = an === "_red" ? ANNEES.filter(y => y >= pv.an1 && y <= pv.an2) : [an];
+  const vals = yrs.map(y => r.an[y] ? r.an[y][ind] : NaN).filter(v => isFinite(v));
+  if (!vals.length) return NaN;
+  if (an !== "_red") return vals[0];
+  if (pv.reduc === "moy") return vals.reduce((s, v) => s + v, 0) / vals.length;
+  if (pv.reduc === "cumul") return vals.reduce((s, v) => s + v, 0);
+  if (pv.reduc === "min") return Math.min(...vals);
+  if (pv.reduc === "max") return Math.max(...vals);
+  return vals[vals.length - 1];
+}
+function cellule(coord) {
+  const sc = coord.scenario, ind = coord.indicateur, an = coord.annee;
+  const v = valeur(sc, ind, an);
+  if (pv.mode === "niveau") return v;
+  const b = valeur(pv.cmp, ind, an);
+  return pv.mode === "ecart" ? v - b : (Math.abs(b) > 1e-12 ? (v / b - 1) * 100 : NaN);
+}
+
+function rendreZones() {
+  document.querySelectorAll(".zone").forEach(z => {
+    z.querySelectorAll(".chip, .opts").forEach(n => n.remove());
+    const dim = pv.zones[z.dataset.zone];
+    const chip = el("span", { class: "chip", draggable: "true", "data-dim": dim, title: "Faites glisser vers une autre zone" }, el("span", { class: "grip", "aria-hidden": "true" }, "⋮⋮"), DIMS[dim]);
+    chip.addEventListener("dragstart", ev => { ev.dataTransfer.setData("text/plain", dim); ev.dataTransfer.effectAllowed = "move"; });
+    z.append(chip);
+    const opts = el("div", { class: "opts" });
+    if (z.dataset.zone === "filtre") {
+      if (dim === "annee") {
+        const sel = el("select", { id: "f-annee", "aria-label": "Année ou réduction" },
+          el("option", { value: "valeur" }, "Une année :"), el("option", { value: "moy" }, "Moyenne"), el("option", { value: "cumul" }, "Cumul"),
+          el("option", { value: "min" }, "Minimum"), el("option", { value: "max" }, "Maximum"));
+        sel.value = pv.reduc;
+        sel.addEventListener("change", () => { pv.reduc = sel.value; sauverPivot(); rendrePivot(); });
+        opts.append(sel);
+        if (pv.reduc === "valeur") {
+          const sy = el("select", { id: "f-annee-v", "aria-label": "Année" }, ...ANNEES.map(y => el("option", { value: y }, String(y))));
+          sy.value = pv.slice.annee;
+          sy.addEventListener("change", () => { pv.slice.annee = Number(sy.value); sauverPivot(); rendrePivot(); });
+          opts.append(sy);
+        } else opts.append(el("span", { class: "lbl" }, `sur ${pv.an1}-${pv.an2}`));
+      } else {
+        const lst = dim === "scenario" ? ORDRE.filter(k => RES[k]) : INDS.map(i => i.id);
+        const sel = el("select", { id: "f-" + dim, "aria-label": DIMS[dim] }, ...lst.map(m => el("option", { value: m }, libMembre(dim, m))));
+        sel.value = pv.slice[dim];
+        sel.addEventListener("change", () => { pv.slice[dim] = sel.value; sauverPivot(); rendrePivot(); });
+        opts.append(sel);
+      }
+    } else {
+      const autre = Object.keys(DIMS).find(d => d !== dim && d !== pv.zones.filtre);
+      opts.append(el("button", { type: "button", onclick: () => deplacer(dim, "filtre"), title: "Mettre cette dimension en filtre" }, "→ filtre"));
+    }
+    z.append(opts);
+  });
+}
+function deplacer(dim, zone) {
+  const de = Object.keys(pv.zones).find(k => pv.zones[k] === dim);
+  if (de === zone) return;
+  const autre = pv.zones[zone];
+  pv.zones[zone] = dim; pv.zones[de] = autre;
+  sauverPivot(); rendrePivot();
+}
+document.querySelectorAll(".zone").forEach(z => {
+  z.addEventListener("dragover", ev => { ev.preventDefault(); z.classList.add("over"); });
+  z.addEventListener("dragleave", () => z.classList.remove("over"));
+  z.addEventListener("drop", ev => { ev.preventDefault(); z.classList.remove("over"); const dim = ev.dataTransfer.getData("text/plain"); if (DIMS[dim]) deplacer(dim, z.dataset.zone); });
+});
+
+function rendreFiltres() {
+  const box = $("#filtres"); box.textContent = "";
+  const actives = [pv.zones.lignes, pv.zones.colonnes];
+  const ligne = (titre, contenu) => box.append(el("div", { style: "display:grid;gap:4px;margin-top:4px" }, el("span", { class: "lbl" }, titre), contenu));
+  if (actives.includes("scenario")) {
+    const m = el("div", { class: "members" });
+    for (const k of ORDRE.filter(k => RES[k])) {
+      const on = pv.membres.scenario.has(k);
+      const cb = el("input", { type: "checkbox", checked: on, id: "m-sc-" + k });
+      cb.addEventListener("change", () => { cb.checked ? pv.membres.scenario.add(k) : pv.membres.scenario.delete(k); sauverPivot(); rendrePivot(); });
+      m.append(el("label", { class: on ? "on" : "" }, cb, RES[k].lib));
+    }
+    ligne("Scénarios affichés", m);
+  }
+  if (actives.includes("indicateur")) {
+    const m = el("div", { class: "members" });
+    for (const [g] of IND) {
+      const on = pv.groupes.includes(g);
+      const cb = el("input", { type: "checkbox", checked: on, id: "m-g-" + g.replace(/\W/g, "") });
+      cb.addEventListener("change", () => { pv.groupes = cb.checked ? [...pv.groupes, g] : pv.groupes.filter(x => x !== g); sauverPivot(); rendrePivot(); });
+      m.append(el("label", { class: on ? "on" : "" }, cb, g));
+    }
+    ligne("Thèmes d'indicateurs", m);
+  }
+  if (actives.includes("annee") || (pv.zones.filtre === "annee" && pv.reduc !== "valeur")) {
+    const a1 = el("select", { id: "an1", "aria-label": "Première année" }, ...ANNEES.map(y => el("option", { value: y }, String(y))));
+    const a2 = el("select", { id: "an2", "aria-label": "Dernière année" }, ...ANNEES.map(y => el("option", { value: y }, String(y))));
+    a1.value = pv.an1; a2.value = pv.an2;
+    const ch = () => { pv.an1 = Math.min(Number(a1.value), Number(a2.value)); pv.an2 = Math.max(Number(a1.value), Number(a2.value)); sauverPivot(); rendrePivot(); };
+    a1.addEventListener("change", ch); a2.addEventListener("change", ch);
+    ligne("Années", el("div", { class: "rowline" }, a1, el("span", { class: "lbl" }, "à"), a2));
+  }
+}
+
+let derniereGrille = null;
+function rendrePivot() {
+  rendreZones(); rendreFiltres();
+  document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === pv.mode)));
+  $("#cmp-wrap").hidden = pv.mode === "niveau";
+  const sc = $("#cmp"); sc.textContent = "";
+  for (const k of ORDRE.filter(k => RES[k])) sc.append(el("option", { value: k }, RES[k].lib));
+  sc.value = pv.cmp;
+  const dl = pv.zones.lignes, dc = pv.zones.colonnes, df = pv.zones.filtre;
+  const L = membres(dl), Cc = membres(dc);
+  const fixe = {}; fixe[df] = df === "annee" ? (pv.reduc === "valeur" ? pv.slice.annee : "_red") : pv.slice[df];
+  const indDe = (coord) => INDMAP[coord.indicateur];
+  // grille
+  const grille = L.map(l => Cc.map(c => { const co = { ...fixe }; co[dl] = l; co[dc] = c; return { v: cellule(co), ind: indDe(co) }; }));
+  derniereGrille = { L, Cc, dl, dc, grille };
+  // en-tête
+  const t = el("table", { class: "pv" });
+  const titreCoin = `${DIMS[dl]} \\ ${DIMS[dc]}`;
+  t.append(el("thead", {}, el("tr", {}, el("th", { class: "corner", scope: "col" }, titreCoin), ...Cc.map(c => el("th", { scope: "col" }, dc === "indicateur" ? INDMAP[c].lib + " (" + INDMAP[c].u + ")" : libMembre(dc, c))))));
+  const tb = el("tbody");
+  let gPrec = null;
+  L.forEach((l, li) => {
+    if (dl === "indicateur" && INDMAP[l].g !== gPrec) { gPrec = INDMAP[l].g; tb.append(el("tr", { class: "grp" }, el("th", { scope: "rowgroup" }, gPrec), ...Cc.map(() => el("td")))); }
+    const row = grille[li];
+    // échelle de couleur : par ligne en niveaux (même indicateur), par signe et sens en écart
+    const finis = row.map(x => x.v).filter(isFinite);
+    const mn = Math.min(...finis), mx = Math.max(...finis);
+    const tete = dl === "indicateur" ? el("th", { scope: "row", title: INDMAP[l].lib }, INDMAP[l].lib, el("span", { class: "u" }, INDMAP[l].u)) : el("th", { scope: "row", title: libMembre(dl, l) }, libMembre(dl, l));
+    const tr = el("tr", {}, tete);
+    row.forEach(({ v, ind }) => {
+      const d = pv.mode === "pct" ? 1 : ind.d;
+      let bg = "";
+      if (isFinite(v)) {
+        if (pv.mode === "niveau") { if (dl === "indicateur" && mx > mn) bg = `background: color-mix(in srgb, var(--ref) ${Math.round(4 + 16 * (v - mn) / (mx - mn))}%, transparent)`; }
+        else if (ind.sens && Math.abs(v) > 0.5 * Math.pow(10, -d)) { const good = v * ind.sens > 0; bg = `background: var(${good ? "--good-soft" : "--bad-soft"})`; }
+      }
+      const txt = !isFinite(v) ? "–" : (pv.mode !== "niveau" && v > 0 ? "+" : "") + fr(v, d) + (pv.mode === "pct" ? " %" : "");
+      tr.append(el("td", { class: isFinite(v) ? "" : "na", style: bg, title: `${ind.lib} (${ind.u})` }, txt));
+    });
+    tb.append(tr);
+  });
+  t.append(tb);
+  const w = $("#tablewrap"); w.textContent = ""; w.append(t);
+  const leg = $("#legende"); leg.textContent = "";
+  const fdesc = df === "annee" ? (pv.reduc === "valeur" ? `année ${pv.slice.annee}` : `${$("#f-annee").selectedOptions[0].textContent.toLowerCase()} ${pv.an1}-${pv.an2}`) : `${DIMS[df].toLowerCase()} : ${libMembre(df, pv.slice[df])}`;
+  leg.append(el("span", {}, `Filtre : ${fdesc}.`));
+  if (pv.mode === "niveau") leg.append(el("span", {}, el("span", { class: "sw", style: "background:var(--seq)" }), dl === "indicateur" ? "plus foncé = valeur plus élevée sur la ligne" : ""));
+  else leg.append(el("span", {}, el("span", { class: "sw", style: "background:var(--good-soft)" }), "écart favorable"), el("span", {}, el("span", { class: "sw", style: "background:var(--bad-soft)" }), "écart défavorable"), el("span", {}, `par rapport à : ${RES[pv.cmp] ? RES[pv.cmp].lib : ""}`));
+}
+document.querySelectorAll("#mode button").forEach(b => b.addEventListener("click", () => { pv.mode = b.dataset.m; sauverPivot(); rendrePivot(); }));
+$("#cmp").addEventListener("change", e => { pv.cmp = e.target.value; sauverPivot(); rendrePivot(); });
+$("#echanger").addEventListener("click", () => { [pv.zones.lignes, pv.zones.colonnes] = [pv.zones.colonnes, pv.zones.lignes]; sauverPivot(); rendrePivot(); });
+$("#copier").addEventListener("click", async () => {
+  if (!derniereGrille) return;
+  const { L, Cc, dl, dc, grille } = derniereGrille;
+  const lignes = [[`${DIMS[dl]} \\ ${DIMS[dc]}`, ...Cc.map(c => dc === "indicateur" ? `${INDMAP[c].lib} (${INDMAP[c].u})` : libMembre(dc, c))]];
+  L.forEach((l, i) => lignes.push([dl === "indicateur" ? `${INDMAP[l].lib} (${INDMAP[l].u})` : libMembre(dl, l), ...grille[i].map(x => isFinite(x.v) ? x.v.toFixed(3).replace(".", ",") : "")]));
+  const tsv = lignes.map(r => r.join("\t")).join("\n");
+  try { await navigator.clipboard.writeText(tsv); toast("Tableau copié : collez-le dans Excel"); }
+  catch (e) { const ta = el("textarea", { style: "position:fixed;left:-9999px" }); ta.value = tsv; document.body.append(ta); ta.select(); toast("Sélection prête : faites Ctrl+C"); setTimeout(() => ta.remove(), 8000); }
+});
+
+// ------------------------------------------------------------------ graphiques
+let choixGraph = store.get(PFX + "graph", ["croissance", "chomage", "inflation", "solde_courant", "reserves", "change", "dette_pub", "deficit", "dx_new"]);
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (t, a = {}, ...k) => { const n = document.createElementNS(SVGNS, t); for (const [x, v] of Object.entries(a)) n.setAttribute(x, v); for (const c of k) n.append(c instanceof Node ? c : document.createTextNode(c)); return n; };
+function rendrePick() {
+  const box = $("#pick"); box.textContent = "";
+  for (const i of INDS) {
+    const on = choixGraph.includes(i.id);
+    box.append(el("button", { type: "button", "aria-pressed": String(on), onclick: () => { choixGraph = on ? choixGraph.filter(x => x !== i.id) : [...choixGraph, i.id]; store.set(PFX + "graph", choixGraph); rendrePick(); rendreGraphiques(); } }, i.lib));
+  }
+}
+function niceTicks(mn, mx, n = 4) {
+  if (mn === mx) { mn -= 1; mx += 1; }
+  const span = mx - mn, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s >= step0);
+  const lo = Math.floor(mn / step) * step, hi = Math.ceil(mx / step) * step;
+  const t = []; for (let v = lo; v <= hi + step / 2; v += step) t.push(+v.toFixed(10));
+  return t;
+}
+function graphiqueLignes(cont, ind, series) {
+  const W = 320, H = 170, l = 40, r = 10, t = 10, b = 22;
+  const yrs = ANNEES.filter(y => series.some(s => isFinite(s.v[y])));
+  const all = series.flatMap(s => yrs.map(y => s.v[y]).filter(isFinite));
+  const tk = niceTicks(Math.min(...all), Math.max(...all));
+  const y0 = tk[0], y1 = tk[tk.length - 1];
+  const X = y => l + (y - 2024) / (FIN - 2024) * (W - l - r), Y = v => t + (1 - (v - y0) / (y1 - y0)) * (H - t - b);
+  const s = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": ind.lib });
+  for (const v of tk) { s.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: "var(--rule2)" })); s.append(sv("text", { x: l - 5, y: Y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, fr(v, Math.abs(y1 - y0) < 5 ? 1 : 0))); }
+  for (const y of (FIN - 2024 > 8 ? [2024, 2028, 2032, 2036] : [2024, 2026, 2028, FIN]).filter(y => y <= FIN)) s.append(sv("text", { x: X(y), y: H - 6, "text-anchor": "middle", "font-size": 10, fill: "var(--ink3)" }, String(y)));
+  if (y0 < 0 && y1 > 0) s.append(sv("line", { x1: l, x2: W - r, y1: Y(0), y2: Y(0), stroke: "var(--ink3)", "stroke-width": 0.8 }));
+  for (const se of [...series].reverse()) {
+    const pts = yrs.filter(y => isFinite(se.v[y])).map(y => `${X(y)},${Y(se.v[y])}`).join(" ");
+    s.append(sv("polyline", { points: pts, fill: "none", stroke: se.col, "stroke-width": se.w, "stroke-dasharray": se.dash || "", "stroke-linejoin": "round" }));
+  }
+  const last = series[0], yl = yrs[yrs.length - 1];
+  if (last && isFinite(last.v[yl])) s.append(sv("circle", { cx: X(yl), cy: Y(last.v[yl]), r: 3, fill: last.col, stroke: "var(--panel)", "stroke-width": 1.5 }));
+  const guide = sv("line", { y1: t, y2: H - b, stroke: "var(--ink3)", "stroke-width": 0.8, visibility: "hidden" });
+  s.append(guide);
+  const zoneH = sv("rect", { x: l, y: t, width: W - l - r, height: H - t - b, fill: "transparent" });
+  s.append(zoneH);
+  const tip = el("div", { class: "tip", hidden: true });
+  cont.append(s, tip);
+  const montrer = (ev) => {
+    const bb = s.getBoundingClientRect(); const px = (ev.clientX - bb.left) / bb.width * W;
+    const y = Math.max(2024, Math.min(FIN, Math.round(2024 + (px - l) / (W - l - r) * (FIN - 2024))));
+    guide.setAttribute("x1", X(y)); guide.setAttribute("x2", X(y)); guide.setAttribute("visibility", "visible");
+    tip.hidden = false; tip.textContent = "";
+    tip.append(el("b", {}, String(y)));
+    for (const se of series) tip.append(el("div", {}, el("span", { class: "sw", style: `background:${se.col};height:3px` }), `${se.lib} : ${fr(se.v[y], ind.d)}`));
+    const cx = ev.clientX - cont.getBoundingClientRect().left;
+    tip.style.left = Math.min(cx + 12, cont.clientWidth - tip.offsetWidth - 4) + "px"; tip.style.top = "34px";
+  };
+  zoneH.addEventListener("pointermove", montrer); zoneH.addEventListener("pointerdown", montrer);
+  zoneH.addEventListener("pointerleave", () => { guide.setAttribute("visibility", "hidden"); tip.hidden = true; });
+}
+function serie(nom, id) { const o = {}; for (const y of ANNEES) o[y] = RES[nom] && RES[nom].an[y] ? RES[nom].an[y][id] : NaN; return o; }
+// tableau de bord par thème : chaque thème regroupe les graphiques d'un mécanisme sous un chapeau commun
+const THEMES_TB = [
+  ["activite", "Croissance et emploi", "La dépense, financée par les revenus et par le crédit nouveau, fixe la production ; l'emploi suit la production, et l'emploi informel absorbe ce que l'emploi formel n'embauche pas. Le chômage nourrit en retour les salaires (courbe de Phillips) et le cycle de Goodwin.",
+    ["croissance", "chomage", "chomage_jeunes", "informel", "rib_reel"]],
+  ["sexe", "Emploi des femmes et des hommes", "L'enquête emploi de l'INS ne voit qu'une partie du travail des femmes : aides familiales non rémunérées, saisonnières absentes la semaine de l'enquête, femmes se déclarant « au foyer », travailleuses domestiques. Ces travailleuses sont ajoutées à l'emploi mesuré, sans toucher au chômage officiel ; la part réelle des femmes dans le travail agricole se règle dans le panneau (« Travail des femmes »). Le chômage par sexe suit l'emploi des secteurs où les femmes travaillent.",
+    ["sx_chom_f", "sx_chom_h", "sx_emp_f", "sx_emp_f_el", "sx_act_f_el", "sx_nd_agri"]],
+  ["prix", "Prix et salaires", "Les prix sont des coûts majorés d'une marge (Kalecki) : l'inflation vient des salaires nominaux, des marges et des prix importés (énergie, change), pas de la masse monétaire, comme le confirme le test de Moore sur les données tunisiennes.",
+    ["k_empile", "inflation", "k_salaires", "k_marges", "k_import"]],
+  ["inegalites", "Inflation par catégorie de ménages, Gini et pauvreté", "Chaque catégorie de ménages a son panier : plus d'alimentation et de produits subventionnés en bas de l'échelle, plus de transport et de loisirs en haut. L'inflation n'est donc pas la même pour tous, surtout quand les produits subventionnés manquent et qu'il faut acheter des substituts importés via le marché parallèle : l'inflation « vécue » dépasse alors l'inflation officielle. La dépense des quintiles suit celle des ménages formels et modestes du modèle ; l'indice de Gini et la pauvreté par région s'en déduisent (bloc satellite, sans rétroaction). Détail par quintile, milieu et région, paniers et confrontation des sources dans l'onglet Inégalités.",
+    ["ig_infl_q1", "ig_infl_q1_v", "ig_infl_vuln_v", "ig_penurie", "ig_gini", "ig_pauv_v"]],
+  ["logement", "Logement : prix, loyers et crédit", "Les loyers de marché suivent les prix de l'immobilier et la demande de location, qui grossit quand le crédit logement recule par rapport au PIB : les ménages qui ne peuvent plus acheter louent (l'encours des crédits logement a baissé en 2025, une première depuis 2011). L'INS relève surtout les baux en cours, qui ne rattrapent le marché que lentement ; l'inflation officielle du modèle les prend avec un poids de 7,5 % (hypothèse), l'inflation vécue (onglet Inégalités) avec les loyers de marché. L'achat d'un logement n'est pas une consommation : son coût est suivi à part, en années de salaire et en mensualité.",
+    ["loy_marche", "loy_ins", "prix_immo", "credit_log", "prix_revenu", "mensualite"]],
+  ["filieres", "Filières encadrées, pénuries et contrebande", "Quand un prix homologué reste sous le coût de revient (lait payé 1,340 DT le litre pour un coût d'environ 1,7 DT), la capacité de production recule (cheptel bovin −26 % en 2025) et une part de la production part hors circuit : marché parallèle, Algérie, Libye. Les offices complètent par des importations limitées par les devises ; le manque est la pénurie, qui renchérit l'alimentation libre (+9,7 % sur un an en novembre 2026, contre +0,2 % pour l'alimentation encadrée). À partir de 2027, l'État revalorise les prix à la production quand la marge se dégrade. La contrebande de carburant suit la même logique en sens inverse : elle monte quand le prix à la pompe s'écarte de celui du carburant algérien ou libyen au taux parallèle ; elle économise devises et subventions mais alimente le marché parallèle. Hypothèses calées sur 2025-2026 seulement : à lire comme un scénario.",
+    ["fe_cap", "fe_pen", "fe_hors", "fe_marge", "fe_prime", "carb_part", "carb_val"]],
+  ["monnaie", "Crédit et monnaie", "Les crédits font les dépôts (Moore) : le crédit bancaire et le financement de l'État par la BCT créent la monnaie, au taux directeur fixé par la BCT. Le crédit suit les coûts et les profits (Minsky, Keen), et les prix de l'immobilier suivent son accélération.",
+    ["credit_pib", "impulsion_credit", "mon_part_credit", "fiat_pib", "prix_immo", "fonds_propres"]],
+  ["exterieur", "Contrainte extérieure", "Les devises sont la contrainte qui borne l'économie tunisienne : le déficit courant puise dans les réserves, la BCT gère le change, et quand la couverture baisse l'énergie importée est rationnée, ce qui freine la production. Les pénuries de produits encadrés économisent aussi des devises : le nombre de jours affiché est en partie payé par les ménages. Deux lectures complètent donc l'affichage officiel : les réserves qu'il resterait si les importations rationnées depuis 2022 avaient été faites, et les réserves nettes du service de la dette extérieure de l'année.",
+    ["solde_courant", "reserves_jours", "reserves_sans_pen", "reserves_nettes", "imp_rationnees", "change", "energie_servie"]],
+  ["parallele", "Marché parallèle des devises", "Le change officiel étant géré, c'est le marché parallèle qui s'ajuste quand les devises manquent : la prime monte, capte une part croissante des transferts des émigrés et sert les importateurs rationnés, au prix d'un surcoût qui se répercute sur les prix.",
+    ["par_prime", "par_part", "par_achats_F", "par_surcout_F", "par_fuite", "par_devises"]],
+  ["bourse", "Bourse de Tunis (BVMT)", "Les cours tendent vers une valeur fondamentale : les bénéfices des sociétés cotées (banques surtout) multipliés par un PER qui baisse quand les taux des bons du Trésor, le chômage ou la prime du marché parallèle montent, et qui monte quand la monnaie croît plus vite que le PIB (Keen : la liquidité gonfle les prix des actifs plutôt que ceux des biens). L'écart observé fin 2026 se résorbe progressivement. La Bourse finance peu l'investissement, mais ses plus-values soutiennent la consommation des épargnants.",
+    ["bv_tunindex", "bv_tunindex_reel", "bv_per", "bv_per_fond", "bv_euphorie", "bv_cap_pib", "bv_dividendes", "bv_levees"]],
+  ["public", "Finances publiques et dette", "Le déficit est financé par la BCT, les banques et l'extérieur ; l'échéancier de la dette extérieure héritée pèse sur les devises. Austérité ou dépense contracyclique déplacent la charge entre dette et chômage.",
+    ["deficit", "dette_pub", "interets_pub", "dx_new"]],
+  ["physique", "Ressources physiques", "L'eau, les terres irriguées et le parc électrique bornent la production agricole et l'électricité : ce sont des stocks physiques qui évoluent lentement, indépendamment de la demande.",
+    ["cap_agri", "elec_servie", "marge_elec"]],
+  ...(LOI ? [["cheque", "Crédit et chèque post-daté", "La loi interdit le chèque post-daté comme instrument de crédit : seul le crédit formel peut couvrir l'ancien besoin des ménages modestes.",
+    ["conso_modestes", "chq_non_couvert", "chq_formel", "taux_cs"]]] : []),
+];
+// décomposition de l'inflation (Kalecki) en histogramme empilé : contributions positives au-dessus de zéro,
+// négatives en dessous ; le point donne l'inflation moyenne de l'année (somme des contributions)
+const K_PARTS = [["k_salaires", "Salaires nominaux", "var(--bad)"], ["k_productivite", "Productivité (signe −)", "var(--good)"],
+  ["k_marges", "Marges des entreprises", "var(--warn)"], ["k_import", "Prix importés (énergie, change)", "var(--ref)"], ["k_loyers", "Loyers", "color-mix(in srgb, var(--accent) 70%, var(--panel))"],
+  ["k_autres", "Tarifs administrés, informel, autres", "var(--base)"]];
+function carteKalecki(box) {
+  const nom = "perso", R = RES[nom] && RES[nom].an; if (!R) return;
+  const c = el("div", { class: "card chart", style: "grid-column: 1 / -1" },
+    el("h3", {}, "Contributions à l'inflation (Kalecki), votre scénario"),
+    el("div", { class: "unit" }, "points de pourcentage ; le point noir donne l'inflation moyenne de l'année"));
+  box.append(c);
+  const AN = ANNEES.filter(y => R[y] && isFinite(R[y].infl_moy));
+  const W = 760, H = 300, l = 40, r = 12, t = 40, b = 24;
+  let hi = 0, lo = 0;
+  for (const y of AN) {
+    let p = 0, n = 0; for (const [k] of K_PARTS) { const v = R[y][k]; if (v > 0) p += v; else n += v; }
+    hi = Math.max(hi, p, R[y].infl_moy); lo = Math.min(lo, n, R[y].infl_moy);
+  }
+  const tk = niceTicks(lo, hi), vmin = tk[0], vmax = tk[tk.length - 1];
+  const Y = v => t + (vmax - v) / (vmax - vmin) * (H - t - b);
+  const band = (W - l - r) / AN.length, bw = band * 0.6, X = i => l + i * band + (band - bw) / 2;
+  const sx = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Contributions annuelles des salaires, de la productivité, des marges, des prix importés et des autres facteurs à l'inflation" });
+  K_PARTS.forEach(([, lib, col], i) => { const lx = (i % 3) * 250, ly = 4 + Math.floor(i / 3) * 16; sx.append(sv("rect", { x: lx, y: ly, width: 11, height: 10, fill: col })); sx.append(sv("text", { x: lx + 15, y: ly + 9, "font-size": 11, fill: "var(--ink2)" }, lib)); });
+  for (const v of tk) { sx.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--ink3)" : "var(--rule2)" })); sx.append(sv("text", { x: l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink3)" }, fr(v, 0))); }
+  const pts = [];
+  AN.forEach((y, i) => {
+    let up = 0, dn = 0;
+    for (const [k, lib, col] of K_PARTS) {
+      const v = R[y][k]; if (!isFinite(v) || v === 0) continue;
+      const y0 = v > 0 ? up : dn, y1 = y0 + v; if (v > 0) up = y1; else dn = y1;
+      const rc = sv("rect", { x: X(i), width: bw, y: Math.min(Y(y0), Y(y1)), height: Math.abs(Y(y0) - Y(y1)), fill: col });
+      rc.append(sv("title", {}, `${y} · ${lib} : ${fr(v, 2)} pt`)); sx.append(rc);
+    }
+    pts.push([X(i) + bw / 2, Y(R[y].infl_moy), y, R[y].infl_moy]);
+    if (AN.length <= 14 || i % 2 === 0) sx.append(sv("text", { x: X(i) + bw / 2, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: "var(--ink3)" }, String(y)));
+  });
+  sx.append(sv("polyline", { points: pts.map(([x, yy]) => `${x},${yy}`).join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 1.2 }));
+  for (const [x, yy, y, v] of pts) { const d = sv("circle", { cx: x, cy: yy, r: 3.5, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 1.5 }); d.append(sv("title", {}, `${y} · inflation moyenne : ${fr(v, 1)} %`)); sx.append(d); }
+  c.append(sx);
+}
+function carteGraphique(box, id) {
+  if (id === "k_empile") return carteKalecki(box);
+  const i = INDMAP[id]; if (!i) return;
+  const c = el("div", { class: "card chart" }, el("h3", {}, i.lib), el("div", { class: "unit" }, i.u));
+  box.append(c);
+  const ser = [{ lib: "Votre scénario", v: serie("perso", id), col: "var(--accent)", w: 2.2 }];
+  if (baseNom !== "reference") ser.push({ lib: ET.scenarios[baseNom], v: serie(baseNom, id), col: "var(--base)", w: 1.6, dash: "4 3" });
+  ser.push({ lib: "Référence", v: serie("reference", id), col: "var(--ref)", w: 1.6 });
+  graphiqueLignes(c, i, ser);
+}
+let tbConstruit = false;
+function construireTableauDeBord() {
+  if (tbConstruit) return; tbConstruit = true;
+  const ouverts = store.get(PFX + "tb_ferme", []);
+  for (const [id, titre, chapeau, ids] of THEMES_TB) {
+    $("#tb-toc").append(el("a", { href: "#tb-" + id }, titre));
+    const d = el("details", { class: "card tb-theme", id: "tb-" + id },
+      el("summary", {}, el("h2", {}, titre), el("span", { class: "cnt" }, `${ids.length} graphiques`)),
+      el("p", { class: "chapeau" }, chapeau), el("div", { class: "corps" }, el("div", { class: "charts", id: "tbc-" + id })));
+    if (!ouverts.includes(id)) d.open = true;
+    d.addEventListener("toggle", () => {
+      const f = new Set(store.get(PFX + "tb_ferme", []));
+      d.open ? f.delete(id) : f.add(id); store.set(PFX + "tb_ferme", [...f]);
+      if (d.open) rendreGraphiques();
+    });
+    $("#tb-themes").append(d);
+  }
+  $("#tb-toc").append(el("a", { href: "#tb-perso" }, "Votre sélection"));
+  $("#tb-perso").addEventListener("toggle", () => { if ($("#tb-perso").open) rendreGraphiques(); });
+}
+function rendreGraphiques() {
+  if ($("#v-graph").hidden) return;
+  construireTableauDeBord();
+  for (const [id, , , ids] of THEMES_TB) {
+    const box = $("#tbc-" + id); box.textContent = "";
+    if ($("#tb-" + id).open) ids.forEach(k => carteGraphique(box, k));
+  }
+  const box = $("#charts"); box.textContent = "";
+  if ($("#tb-perso").open) for (const id of choixGraph) carteGraphique(box, id);
+}
+
+// ------------------------------------------------------------------ dette extérieure
+const ANNEES_D = ANNEES.filter(y => y >= 2025);
+const CATCOL = { marche: "var(--ref)", fmi: "color-mix(in srgb, var(--ref) 65%, var(--panel))", afrex: "color-mix(in srgb, var(--ref) 38%, var(--panel))", multi: "color-mix(in srgb, var(--ink3) 85%, var(--panel))", bil: "color-mix(in srgb, var(--ink3) 50%, var(--panel))" };
+function rendreDette() {
+  if ($("#v-dette").hidden) return;
+  const R = RES.perso.an;
+  const ANNEES = ANNEES_D;
+  const box = $("#dette-chart"); box.textContent = "";
+  const W = 760, H = 330, l = 46, r = 14, t = 46, b = 26;
+  const tot = y => Object.keys(CATS).reduce((s, k) => s + R[y]["dx_am_" + k], 0) + R[y].dx_int + R[y].dx_int_new;
+  const vmax = Math.max(...ANNEES.map(y => Math.max(tot(y), R[y].dx_new)));
+  const tk = niceTicks(0, vmax);
+  const Y = v => t + (1 - v / tk[tk.length - 1]) * (H - t - b);
+  const band = (W - l - r) / ANNEES.length, bw = band * 0.62;
+  const X = i => l + i * band + (band - bw) / 2;
+  const s = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Service de la dette extérieure de l'État et nouveaux emprunts" });
+  const y26 = tot(2026), y36 = tot(FIN);
+  $("#dette-lead").innerHTML = `<strong>Votre scénario :</strong> le service de la dette extérieure (capital de la dette existante et intérêts) passe de ${fr(y26, 1)} Md TND en 2026 à ${fr(y36, 1)} Md en ${FIN}. Les nouveaux emprunts atteignent ${fr(R[FIN].dx_new, 1)} Md en ${FIN}, et l'encours de ces nouveaux emprunts ${fr(R[FIN].dx_enc_new, 1)} Md.`;
+  // légende
+  const leg = [...Object.entries(CATS).map(([k, lib]) => [lib + " (capital)", CATCOL[k]]), ["Intérêts", "color-mix(in srgb, var(--ink3) 22%, var(--panel))"]];
+  leg.forEach(([lib, col], i) => { const lx = (i % 3) * 250, ly = 8 + Math.floor(i / 3) * 16; s.append(sv("rect", { x: lx, y: ly, width: 11, height: 10, fill: col })); s.append(sv("text", { x: lx + 15, y: ly + 9, "font-size": 11, fill: "var(--ink2)" }, lib)); });
+  for (const v of tk) { s.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: "var(--rule2)" })); s.append(sv("text", { x: l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink3)" }, fr(v, 0))); }
+  ANNEES.forEach((y, i) => {
+    let base = 0;
+    const segs = [...Object.keys(CATS).map(k => [CATS[k] + " (capital)", R[y]["dx_am_" + k], CATCOL[k]]), ["Intérêts", R[y].dx_int + R[y].dx_int_new, "color-mix(in srgb, var(--ink3) 22%, var(--panel))"]];
+    for (const [lib, v, col] of segs) {
+      if (v <= 0) continue;
+      const r0 = sv("rect", { x: X(i), y: Y(base + v), width: bw, height: Math.max(0, Y(base) - Y(base + v) - 1), fill: col });
+      r0.append(sv("title", {}, `${y} · ${lib} : ${fr(v, 2)} Md TND`));
+      s.append(r0); base += v;
+    }
+    s.append(sv("text", { x: X(i) + bw / 2, y: Y(base) - 5, "text-anchor": "middle", "font-size": 11, fill: "var(--ink)", "font-family": "var(--f-num)" }, fr(base, 1)));
+    s.append(sv("text", { x: X(i) + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "var(--ink3)" }, String(y)));
+  });
+  const pts = ANNEES.map((y, i) => `${X(i) + bw / 2},${Y(R[y].dx_new)}`).join(" ");
+  s.append(sv("polyline", { points: pts, fill: "none", stroke: "var(--accent)", "stroke-width": 2.2 }));
+  ANNEES.forEach((y, i) => { const c = sv("circle", { cx: X(i) + bw / 2, cy: Y(R[y].dx_new), r: 3, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 1.5 }); c.append(sv("title", {}, `${y} · nouveaux emprunts : ${fr(R[y].dx_new, 2)} Md TND`)); s.append(c); });
+  s.append(sv("text", { x: X(ANNEES.length - 1) + bw / 2 - 4, y: Y(R[FIN].dx_new) - 9, "text-anchor": "end", "font-size": 11, fill: "var(--accent)" }, "Nouveaux emprunts"));
+  s.append(sv("line", { x1: l, x2: W - r, y1: Y(0), y2: Y(0), stroke: "var(--ink3)" }));
+  box.append(s);
+}
+
+// ------------------------------------------------------------------ équations et paramètres
+const SECT5 = ["A", "I", "E", "C", "S"], SECT7 = ["A", "I", "E", "C", "S", "O", "M"], MEN2 = ["H1", "H2"];
+const nb = (v) => {
+  if (typeof v === "boolean") return v ? "oui" : "non";
+  if (v === null || v === undefined) return "–";
+  if (typeof v !== "number") return String(v);
+  if (v === 0) return "0";
+  if (Number.isInteger(v) && v >= 1900 && v <= 2100) return String(v);
+  const a = Math.abs(v);
+  const d = a >= 100 ? 1 : a >= 10 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 4 : 5;
+  return Number(v.toFixed(d)).toLocaleString("fr-FR", { maximumFractionDigits: d });
+};
+function valeurNoeud(v) {
+  if (Array.isArray(v) && Array.isArray(v[0]) && v[0].length === 2 && v[0][0] > 1900) {   // échéancier (date d'effet, taux)
+    const quand = (t) => { const y = Math.floor(t + 1e-9), q = Math.round((t - y) * 4); return q ? `T${q + 1} ${y}` : String(y); };
+    return el("span", { class: "vec" }, ...v.map(([t, r]) => el("span", {}, el("i", {}, "dès " + quand(t)), nb(r * 100) + " %")));
+  }
+  if (Array.isArray(v) && Array.isArray(v[0])) {
+    const lignes = v.length === 2 ? MEN2 : SECT7;
+    return el("table", { class: "mat" }, el("tr", {}, el("th", {}, ""), ...v[0].map((_, j) => el("th", {}, SECT7[j] || String(j)))),
+      ...v.map((r, i) => el("tr", {}, el("th", {}, lignes[i] || String(i)), ...r.map(x => el("td", {}, nb(x))))));
+  }
+  if (Array.isArray(v)) {
+    const lab = v.length === 7 ? SECT7 : v.length === 5 ? SECT5 : v.length === 2 ? MEN2 : v.map((_, i) => String(i + 1));
+    return el("span", { class: "vec" }, ...v.map((x, i) => el("span", {}, el("i", {}, lab[i]), nb(x))));
+  }
+  if (v && typeof v === "object") return el("span", { class: "vec" }, ...Object.entries(v).map(([k, x]) => el("span", {}, el("i", {}, k), nb(x))));
+  return document.createTextNode(nb(v));
+}
+const paramsCourants = () => ({ ...ET.P, ...pmodPerso(reglages) });
+const estModifie = (code, Pc) => typeof ET.P[code] === "number" && Math.abs(Pc[code] - ET.P[code]) > 1e-12;
+const norm = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+let eqConstruit = false;
+function construireEquations() {
+  if (eqConstruit) return; eqConstruit = true;
+  const toc = $("#eq-toc"), box = $("#eq-blocs");
+  const vu = new Set(); let neq = 0;
+  const ligneParam = (p) => el("tr", { "data-q": norm(`${p.code} ${p.lib}`) },
+    el("td", { class: "sym", html: p.m }), el("td", { class: "code" }, p.code), el("td", {}, p.lib),
+    el("td", { class: "val", "data-pv": p.code }), el("td", { class: "u" }, p.u || ""));
+  const tableParams = (rows) => el("div", { class: "ptwrap" }, el("table", { class: "pt" },
+    el("thead", {}, el("tr", {}, el("th", {}, "Symbole"), el("th", { class: "code" }, "Code"), el("th", {}, "Signification"), el("th", {}, "Valeur"), el("th", {}, "Unité"))),
+    el("tbody", {}, ...rows)));
+  EQ.blocs.forEach((b, ib) => {
+    toc.append(el("a", { href: "#eq-" + b.id }, b.titre));
+    const eqs = b.eqs.map((e) => {
+      neq++;
+      const d = el("div", { class: "eq", "data-q": norm(`${b.titre} ${e.c.replace(/<[^>]+>/g, " ")} ${e.tex}`) },
+        el("span", { class: "num" }, `(${neq})`), el("div", { class: "mx", html: e.m }),
+        el("button", { type: "button", class: "tex", title: "Copier l'équation en LaTeX", onclick: () => copierTexte(e.tex, "Équation copiée en LaTeX") }, "TeX"),
+        el("p", { class: "c", html: e.c }));
+      return d;
+    });
+    b.params.forEach(p => vu.add(p.code));
+    const corps = el("div", { class: "corps" }, el("p", { class: "intro" }, b.intro), ...eqs);
+    if (b.params.length) corps.append(tableParams(b.params.map(ligneParam)));
+    box.append(el("details", { class: "card eqb", id: "eq-" + b.id, open: true },
+      el("summary", {}, el("span", { class: "n" }, String(ib + 1)), el("h3", {}, b.titre),
+        el("span", { class: "cnt" }, `${b.eqs.length} éq.${b.params.length ? " · " + b.params.length + " param." : ""}`)), corps));
+  });
+  // Variables exogènes
+  toc.append(el("a", { href: "#eq-exo" }, "Variables exogènes"));
+  box.append(el("details", { class: "card eqb", id: "eq-exo", open: true },
+    el("summary", {}, el("span", { class: "n" }, String(EQ.blocs.length + 1)), el("h3", {}, "Variables exogènes du scénario"), el("span", { class: "cnt" }, `${EQ.exogenes.length} var.`)),
+    el("div", { class: "corps" }, el("p", { class: "intro" }, "Trajectoires fixées par le scénario de départ ; les curseurs du panneau de gauche les modifient à partir de l'année choisie."),
+      el("div", { class: "ptwrap" }, el("table", { class: "pt" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Symbole"), el("th", {}, "Signification"), el("th", {}, "Réglage"))),
+        el("tbody", {}, ...EQ.exogenes.map(x => el("tr", { "data-q": norm(`${x.lib} ${x.curseur}`) }, el("td", { class: "sym", html: x.m }), el("td", {}, x.lib), el("td", { class: "u" }, x.curseur)))))))));
+  // Index complet
+  const symb = {}; for (const b of EQ.blocs) for (const p of b.params) if (!symb[p.code]) symb[p.code] = p;
+  const codes = Object.keys(ET.P).sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  toc.append(el("a", { href: "#eq-index" }, `Index des ${codes.length} paramètres`));
+  box.append(el("details", { class: "card eqb", id: "eq-index" },
+    el("summary", {}, el("span", { class: "n" }, String(EQ.blocs.length + 2)), el("h3", {}, "Index de tous les paramètres"), el("span", { class: "cnt" }, `${codes.length} param.`)),
+    el("div", { class: "corps" }, el("p", { class: "intro" }, "Tous les paramètres du modèle par ordre alphabétique de code, y compris les valeurs de calage de 2024."),
+      tableParams(codes.map(c => ligneParam(symb[c] || { code: c, m: "", lib: EQ.autres[c] || "—", u: "" }))))));
+  $("#eq-cherche").addEventListener("input", filtrerEquations);
+  $("#eq-plier").addEventListener("click", () => {
+    const tous = [...document.querySelectorAll("details.eqb")], ouvrir = !tous.some(d => d.open);
+    tous.forEach(d => { d.open = ouvrir; }); $("#eq-plier").textContent = ouvrir ? "Tout replier" : "Tout déplier";
+  });
+  rendreValeursEq();
+}
+function filtrerEquations() {
+  const q = norm($("#eq-cherche").value.trim());
+  document.querySelectorAll("details.eqb").forEach(d => {
+    let n = 0;
+    d.querySelectorAll("[data-q]").forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if (ok) n++; });
+    const titre = norm(d.querySelector("h3").textContent);
+    if (q && titre.includes(q)) { d.querySelectorAll("[data-q]").forEach(r => { r.hidden = false; }); n = 1; }
+    d.hidden = q && n === 0; if (q && n) d.open = true;
+  });
+}
+function rendreValeursEq() {
+  if (!eqConstruit) return;
+  const Pc = paramsCourants();
+  document.querySelectorAll("#v-equa td[data-pv]").forEach(td => {
+    const c = td.dataset.pv, mod = estModifie(c, Pc);
+    td.replaceChildren(valeurNoeud(Pc[c]));
+    td.classList.toggle("mod", mod);
+    td.title = mod ? `Valeur calée : ${nb(ET.P[c])}` : "";
+  });
+}
+async function copierTexte(t, msg) {
+  try { await navigator.clipboard.writeText(t); toast(msg); }
+  catch (e) { const ta = el("textarea", { style: "position:fixed;left:-9999px" }); ta.value = t; document.body.append(ta); ta.select(); toast("Sélection prête : faites Ctrl+C"); setTimeout(() => ta.remove(), 8000); }
+}
+
+// ------------------------------------------------------------------ onglets et boucle de mise à jour
+$("#para-zoom").addEventListener("click", () => {
+  const f = $("#para-fig"), on = !f.classList.contains("plein");
+  f.classList.toggle("plein", on); $("#para-zoom").setAttribute("aria-pressed", String(on));
+  $("#para-zoom").textContent = on ? "Fermer" : "Agrandir";
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#para-fig").classList.contains("plein")) $("#para-zoom").click(); });
+// ------------------------------------------------------------------ onglet Validation (test sur le passé)
+const VALID = /*__VALIDATION__*/null;
+function courbeValid(titre, unite, cle, libre) {
+  const W = 300, Hh = 170, m = { l: 34, r: 8, t: 8, b: 20 };
+  const ans = VALID.ans, obs = VALID.obs[cle] || [];
+  const sB = (libre ? VALID.brut_libre : VALID.brut)[cle], sR = (libre ? VALID.recale_libre : VALID.recale)[cle];
+  const vals = [...sB, ...sR, ...obs].filter((v) => v !== null && isFinite(v));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const X = (i) => m.l + (W - m.l - m.r) * i / (ans.length - 1), Y = (v) => m.t + (Hh - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", titre);
+  const add = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  add("rect", { x: X(4.5), y: m.t, width: X(9) - X(4.5) + 4, height: Hh - m.t - m.b, fill: "currentColor", opacity: 0.06 });
+  const tk = (v) => (Math.abs(hi - lo) < 3 ? v.toFixed(1) : Math.round(v)).toString().replace(".", ",");
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4;
+    add("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "currentColor", opacity: 0.1 });
+    add("text", { x: m.l - 4, y: Y(v) + 3, "text-anchor": "end", "font-size": 9, fill: "currentColor", opacity: 0.7 }).textContent = tk(v); }
+  [0, 3, 6, 9].forEach((i) => { add("text", { x: X(i), y: Hh - 6, "text-anchor": "middle", "font-size": 9, fill: "currentColor", opacity: 0.7 }).textContent = ans[i]; });
+  const trace = (s, c, w) => add("polyline", { points: s.map((v, i) => v === null ? null : `${X(i)},${Y(v)}`).filter(Boolean).join(" "), fill: "none", stroke: c, "stroke-width": w });
+  trace(sB, "#9a9a9a", 1.3); trace(sR, "var(--accent, #2f5d8a)", 2);
+  obs.forEach((v, i) => { if (v !== null) add("circle", { cx: X(i), cy: Y(v), r: 2.8, fill: "currentColor" }); });
+  const card = el("div", { class: "chart" }, el("h3", {}, titre), el("div", { class: "cr-note" }, unite));
+  card.append(svg); return card;
+}
+function rendreValidation() {
+  if (!VALID) { $("#va-verdict").textContent = "Résultats du test non disponibles."; return; }
+  const noms = { change: "Taux de change (modèle libre, écart < 15 %)", retournements: "Retournements bien datés", inflation: "Inflation (écart < 2 points chaque année)", dette: "Dette publique (écart 2024 < 5 points, trajectoire suivie)" };
+  const txt = (d) => typeof d === "string" ? d.replace(/\./g, ",") : Object.entries(d).map(([k, v]) => (v ? "✓ " : "✗ ") + k).join(" ; ");
+  const lignes = Object.keys(noms).map((k) => el("tr", {}, el("th", {}, noms[k]),
+    ...["brut", "recale"].map((p) => el("td", { class: VALID.criteres[p][k].ok ? "v0" : "v2" }, (VALID.criteres[p][k].ok ? "réussi — " : "échec — ") + txt(VALID.criteres[p][k].detail)))));
+  $("#va-verdict").textContent = ""; $("#va-verdict").append(tableHeat([["Critère"], ["Modèle brut"], ["Modèle recalé"]], lignes));
+  const box = $("#va-charts"); box.textContent = "";
+  [["Croissance du PIB réel", "%", "croissance"], ["Inflation", "%", "inflation"], ["Dette publique", "% du PIB", "dette"],
+   ["Solde courant", "% du PIB", "solde_courant"], ["Réserves de change", "jours d'importation", "reserves_jours"], ["Chômage", "%", "chomage"]]
+    .forEach(([t, u, k]) => box.append(courbeValid(t, u + " — points : observé ; gris : brut ; couleur : recalé", k, false)));
+  box.append(courbeValid("Taux de change calculé par le modèle", "dinars par unité du panier (65 % euro, 35 % dollar)", "change_panier", true));
+  const per = ["2015-2019", "2020-2024"], series = ["croissance", "inflation", "dette", "solde_courant", "reserves_jours", "chomage"];
+  const lib = { croissance: "Croissance", inflation: "Inflation", dette: "Dette publique", solde_courant: "Solde courant", reserves_jours: "Réserves (jours)", chomage: "Chômage" };
+  const get = (p, pe, s) => VALID.scores.find((x) => x.passage === p && x.periode === pe && x.serie === s);
+  const f = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? "–" : fr(v, d);
+  const ls = series.map((s) => el("tr", {}, el("th", {}, lib[s]), ...per.flatMap((pe) => ["brut", "recale"].map((p) => {
+    const x = get(p, pe, s); return el("td", { class: pe === "2020-2024" ? "" : "obs" }, x ? `${f(x.biais)} / ${f(x.rmse)} / ${f(x.corr_variations, 2)}` : "–"); }))));
+  $("#va-scores").textContent = "";
+  $("#va-scores").append(tableHeat([["Série"], ["Brut 2015-2019"], ["Recalé 2015-2019 (échantillon)"], ["Brut 2020-2024", "sim"], ["Recalé 2020-2024 (hors échantillon)", "sim"]], ls));
+  const P = VALID.parametres;
+  $("#va-note").textContent = `Paramètres recalés sur 2015-2019 : financements extérieurs officiels de l'État ${fr(100 * P.conc, 1)} % du PIB par an en 2015-2021 (FMI, Banque mondiale, BAD, UE ; taris ensuite), vitesse d'ajustement des prix ${fr(P.beta_p, 2)} (2024 : 1,2), ancrage des salaires ${fr(100 * P.pi_T, 0)} % (2024 : 6 %), vitesse d'ajustement de la consommation ${fr(P.beta_c, 1)} (2024 : 2,0), part du déficit commercial financée à l'extérieur ${fr(P.phiG, 2)} (2024 : 0,25), indexation des salaires sur l'inflation passée ${fr(P.gamma || 0.32, 2)} (2024 : 0,32), transmission du change aux prix des produits importés ${fr(100 * (P.erpt_lr || 1), 0)} % (87 % dans le modèle de 2024), effet des récoltes sur la production agricole ${fr(P.rain_el ?? 0.35, 2)} (hypothèse de départ 0,35 : l'indice de récolte, mal daté, dégrade l'ajustement). Plusieurs sont en butée de leur fourchette, signe que d'autres mécanismes manquent. ` +
+    `Règle de change (change libre) : la dépréciation ne suit pas l'écart d'inflation (terme d'inflation recalé à ${fr(P.ke2 || 0, 2)}, 0,85 dans le modèle de 2024) ; elle s'explique par un glissement décidé par la BCT de ${fr(100 * (P.glissement || 0), 1)} % par an pendant le programme du FMI (2016-2019), puis par la stabilisation. Aucun paramètre n'est reporté dans le modèle de 2024 : ils y éloigneraient l'inflation projetée de 2025 de l'inflation observée. ` +
+    "Ce que le test établit (7 branches : pétrole brut et mines séparés de l'industrie, avec la production de brut observée et celle de phosphate ; départ à la mi-2014, filières encadrées, transmission du change, loyers et arrêt des exportations au confinement de 2020 compris) : trois critères sur quatre sont réussis. Le change calculé par le modèle reste à 13 % au plus de l'observé ; les retournements sont tous bien datés (2015, dépréciation de 2016-2018, récession de 2020, reprise de 2021, inflation de 2022-2023) ; la dette publique suit sa trajectoire (corrélation des variations 0,71, écart fin 2024 de −1,0 point). La croissance est bien suivie (écart quadratique 1,9 point, corrélation des variations 0,93) : récession de 2020 (−7,8 % contre −9,0 %) et reprise de 2021 (+2,1 % contre +4,7 %). Ce qu'il ne réussit pas : l'inflation de 2017 dépasse l'observé de 2,1 points (seuil 2) ; le PIB nominal décroche de 2018 à 2023 (jusqu'à −17 % en 2022), car la chute du prix et de la production de pétrole pèse maintenant sur le PIB et la consommation des ménages reste trop peu dynamique ; les réserves de 2022-2024 sont trop basses (64 à 68 jours contre 97-121). " +
+    "Données : " + Object.values(VALID.sources).join(" ; ") + ". Données de départ de 2014 en partie reconstituées (voir retro_2015.py).";
+}
+
+// ------------------------------------------------------------------ onglet Inégalités
+const IG = ET.inegalites;
+const pts = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + fr(Math.abs(v), d);
+function tableHeat(entetes, lignes) {
+  const t = el("table", { class: "heat" });
+  t.append(el("thead", {}, el("tr", {}, ...entetes.map(([txt, cl]) => el("th", cl ? { class: cl } : {}, txt)))));
+  const tb = el("tbody"); for (const l of lignes) tb.append(l); t.append(tb); return t;
+}
+let igMode = "vecue";
+document.querySelectorAll("#ig-mode button").forEach((b) => b.addEventListener("click", () => { igMode = b.dataset.m; rendreInegalites(); }));
+function rendreInegalites() {
+  const finA = finAnnee(RES.perso.H), yHist = Object.keys(IG.infl_hist), ie = IG.noms.length - 1;
+  const ySim = [2027, 2028, 2029, 2030, 2031].filter((y) => y <= FIN && finA[y]);
+  // 1. inflation par catégorie
+  const V = igMode === "vecue";
+  for (const b of document.querySelectorAll("#ig-mode button")) b.setAttribute("aria-pressed", String(b.dataset.m === igMode));
+  const iH = V ? IG.infl_hist_v : IG.infl_hist, c23 = V ? IG.cumul_21_23_v : IG.cumul_21_23, c26 = V ? IG.cumul_21_26_v : IG.cumul_21_26;
+  const fI = (h) => (V ? h.dist_infl_v : h.dist_infl);
+  const ent = [["Catégorie"], ...yHist.map((y) => [y]), ["Cumul déc. 2021 → déc. 2023"], ["Cumul déc. 2021 → août 2026"], ...ySim.map((y) => [y + " (simulé)", "sim"]), ["Écart moyen à l'IPC officiel, simulé (pts)", "sim"]];
+  const lignes = IG.noms.map((n, k) => {
+    const sims = ySim.map((y) => 100 * fI(finA[y])[k]);
+    const ec = ySim.length ? ySim.reduce((a, y) => a + 100 * (fI(finA[y])[k] - finA[y].dist_infl[ie]), 0) / ySim.length : 0;
+    const ecH = 100 * (c23[k] - IG.cumul_21_23[ie]);
+    return el("tr", k === ie ? { class: "idx" } : {}, el("th", {}, n === "Ensemble" ? (V ? "Ensemble (panier de l'IPC, prix vécus)" : "Ensemble (IPC)") : n === "Très alimentaires" ? "Ménages très alimentaires (45 % du budget)" : n),
+      ...yHist.map((y) => el("td", { class: "obs" }, fr(100 * iH[y][k], 1))),
+      el("td", { class: "obs " + (ecH < -0.05 ? "neg" : ecH > 0.05 ? "pos" : "") }, fr(100 * c23[k], 1)),
+      el("td", { class: "obs" }, fr(100 * c26[k], 1)),
+      ...sims.map((v) => el("td", {}, fr(v, 1))),
+      el("td", { class: Math.abs(ec) < 0.02 ? "" : ec < 0 ? "neg" : "pos" }, (!V && k === ie) ? "–" : pts(ec, 2)));
+  });
+  $("#ig-infl").textContent = ""; $("#ig-infl").append(tableHeat(ent, lignes));
+  const ph = IG.penurie_hist;
+  $("#ig-infl-note").textContent = "Fond grisé : calcul sur les indices publiés par l'INS pour les 12 groupes de l'IPC (base 2015), l'alimentation étant scindée en produits à prix encadrés et libres. Cumuls : rouge au-dessus de l'IPC officiel, vert en dessous. " +
+    "Inflation officielle : les produits subventionnés au prix officiel, quasi gelé ; entre décembre 2021 et décembre 2023, 18,6 % pour les 20 % les plus modestes contre 19,1 % pour les plus aisés. " +
+    `Inflation vécue : une part des achats de produits subventionnés se fait hors circuit officiel, au prix de substituts importés ou revendus via le marché parallèle, environ ${fr(IG.m_subst, 1)} fois le prix officiel fin 2023 (le sucre des ménages est vendu 1,4 DT, celui des professionnels 2,9 DT). Cette part est une hypothèse, faute de mesure officielle : ${fr(100 * ph["2021-12"], 0)} % fin 2021, ${fr(100 * ph["2022-12"], 0)} % fin 2022, ${fr(100 * ph["2023-12"], 0)} % fin 2023 au plus fort des pénuries, ${fr(100 * ph["2024-12"], 0)} % fin 2024, ${fr(100 * ph["2025-12"], 0)} % fin 2025. L'écart s'inverse alors : 20,9 % pour les plus modestes contre 19,8 % pour les plus aisés, et 22,4 % pour un ménage qui consacre 45 % de son budget à l'alimentation, contre 19,0 % pour l'IPC. ` +
+    "En projection, la part des achats hors circuit monte avec la prime du marché parallèle et la baisse des réserves (manque de devises pour importer), et le prix des substituts suit le prix mondial des aliments au taux de change parallèle. Curseurs : « Pénuries », « Prix alimentaires mondiaux », « Hausse annuelle des prix alimentaires encadrés ».";
+  // 2. paniers
+  const cats = [0, 4, 5, 6, 9, 11, ie];
+  const tp = tableHeat([["Groupe"], ...cats.map((k) => [IG.noms[k]])],
+    IG.groupes.map((g, j) => el("tr", {}, el("th", {}, g), ...cats.map((k) => el("td", {}, fr(100 * IG.paniers[k][j], 1))))));
+  $("#ig-paniers").textContent = ""; $("#ig-paniers").append(tp);
+  // 3. graphiques
+  const box = $("#ig-charts"); box.textContent = "";
+  for (const id of ["ig_penurie", "ig_m_subst", "ig_infl_q1_v", "ig_infl_vuln_v", "ig_ecart_v", "ig_pauv_v", "ig_gini", "ig_reel_q1", "ig_reel_q5"]) carteGraphique(box, id);
+  // 4. régions
+  const yR = [2027, 2031, FIN].filter((y, i, a) => finA[y] && a.indexOf(y) === i);
+  const cl = (p) => "v" + (p >= 0.25 ? 2 : p >= 0.12 ? 1 : 0);
+  const debut = RES.perso.H[0];
+  const lr = IG.regions.map((r, k) => el("tr", {}, el("th", {}, r),
+    el("td", { class: "obs" }, fr(100 * IG.pop_r[k], 1)), el("td", { class: "obs" }, fr(IG.dep_r[k], 0)),
+    el("td", { class: "obs" }, fr(100 * IG.gini_r[k], 1)),
+    el("td", { class: "obs" }, fr(IG.alim_r[k], 1)),
+    el("td", { class: cl(IG.pov_r_2015[k]) }, fr(100 * IG.pov_r_2015[k], 1)),
+    el("td", { class: cl(IG.pov_r[k]) }, fr(100 * IG.pov_r[k], 1)),
+    el("td", { class: cl(IG.pov_r_unicef[k]) }, fr(100 * IG.pov_r_unicef[k], 1)),
+    el("td", { class: cl(debut.dist_pov_r[k]) }, fr(100 * debut.dist_pov_r[k], 1)),
+    ...yR.map((y) => el("td", { class: cl(finA[y].dist_pov_r[k]) }, fr(100 * finA[y].dist_pov_r[k], 1))),
+    el("td", { class: cl(finA[yR[yR.length - 1]].dist_pov_r_v[k]) }, fr(100 * finA[yR[yR.length - 1]].dist_pov_r_v[k], 1)),
+    el("td", {}, fr(100 * finA[yR[yR.length - 1]].dist_reg_dep[k], 0)),
+    el("td", {}, fr(finA[yR[yR.length - 1]].dist_reg_transfert[k], 2)),
+    el("td", {}, fr(100 * finA[yR[yR.length - 1]].dist_reg_pop[k], 1)),
+    el("td", {}, fr(finA[yR[yR.length - 1]].dist_reg_fonds[k], 2))));
+  lr.push(el("tr", { class: "idx" }, el("th", {}, "Tunisie"), el("td", {}, "100"), el("td", {}, "5 468"), el("td", {}, "35,3"), el("td", {}, "31,0"),
+    el("td", {}, "15,2"), el("td", {}, "16,6"), el("td", {}, "18,4"), el("td", {}, fr(100 * debut.dist_pov, 1)),
+    ...yR.map((y) => el("td", {}, fr(100 * finA[y].dist_pov, 1))), el("td", {}, fr(100 * finA[yR[yR.length - 1]].dist_pov_v, 1)), el("td", {}, ""), el("td", {}, "0,00"), el("td", {}, "100"), el("td", {}, "0,00")));
+  $("#ig-regions").textContent = "";
+  $("#ig-regions").append(tableHeat([["Région"], ["Population 2021 (%)"], ["Dépense par personne 2021 (DT)"], ["Gini 2021"], ["Part de l'alimentation (%)"],
+    ["Pauvreté 2015 (INS)"], ["Pauvreté 2021 (INS)"], ["Pauvreté 2023 (UNICEF)"], ["Début 2024 (modèle)", "sim"], ...yR.map((y) => ["Fin " + y + " (simulé)", "sim"]), ["Fin " + yR[yR.length - 1] + ", pauvreté vécue", "sim"], ["Dépense par personne fin " + yR[yR.length - 1] + " (Grand Tunis = 100)", "sim"], ["Péréquation nette " + yR[yR.length - 1] + " (Md TND)", "sim"], ["Population fin " + yR[yR.length - 1] + " (%)", "sim"], ["Fonds régionaux, investissement net " + yR[yR.length - 1] + " (Md TND)", "sim"]], lr));
+  $("#ig-regions-note").textContent = "Taux de pauvreté en % ; vert sous 12 %, orange de 12 à 25 %, rouge au-delà. Dans chaque région, la dépense par personne suit une loi log-normale de même moyenne et de même Gini que dans l'enquête de 2021, et le seuil effectif est calé sur le taux de pauvreté de 2021. " +
+    "Le départ du modèle n'est calé que sur le taux national de 2023 de l'UNICEF (18,4 %) : les taux régionaux qui en découlent (colonne « Début 2024 ») sont à comparer aux estimations régionales de l'UNICEF, obtenues autrement. La dépense de chaque région suit ensuite celle des quintiles nationaux où vivent ses habitants, corrigée par le module régional : " +
+    "la croissance réelle de chaque branche est répartie entre les régions selon leurs parts historiques (agriculture au Nord-Ouest et au Centre-Ouest, phosphate à Gafsa, pétrole au Sud-Est, services à Tunis) ; " +
+    "dans le programme, les activités nouvelles vont progressivement vers les sites des projets (ports secs de Kairouan et de Sidi Bouzid, clusters, Zarzis, Plan Sud, Chaâl, tourisme du Sahel et de Jerba), l'administration se déconcentre (30 % de l'écart à la population comblé en 2033) " +
+    "et un fonds de péréquation (1 % du PIB, curseur « Régions ») prélève sur chaque région au prorata de son revenu et reverse selon la pauvreté : la somme des transferts est nulle. " +
+    "Migrations internes : chaque année, la population se déplace vers les régions dont le niveau de vie dépasse la moyenne, freinée par l'encombrement (calé sur la croissance du Grand Tunis, environ +0,1 point de part par an). " +
+    "La concentration dans les régions encombrées (Grand Tunis surtout, puis Sahel et Nord-Est), diminuée de la capacité ajoutée par le réseau de transport du programme, forme une pression urbaine : quand elle monte, la productivité de l'industrie, du BTP et des services baisse et les loyers de marché montent ; quand elle baisse, l'inverse. " +
+    "Fonds régionaux de développement : la part de l'État dans les pôles productifs (CPG, GCT, STIR, El Fouladh, ETAP) est transférée aux fonds des régions, au prorata de la localisation de leur valeur ajoutée (CPG au Sud-Ouest ; GCT à Gabès, Sfax et Gafsa ; STIR et El Fouladh au Nord-Est ; ETAP au Sud-Est). Les fonds investissent les dividendes dans leur région ; l'État les perd. La colonne donne l'investissement reçu au-delà de la part que la région aurait eue dans un investissement public national. " +
+    "Reconstruction libyenne : exportations, chantiers et transferts localisés surtout dans le Sud-Est (curseur d'intensité). " +
+    "Pôle agroalimentaire du Nord-Ouest (programme) : céréales et fourrages, pâtes, aliments du bétail, lait et dérivés ; jusqu'à 15 % de la croissance nouvelle de l'agriculture et 8 % de celle de l'industrie y sont fixés.";
+  // 5. confrontation
+  const ts = el("table", { class: "src" });
+  ts.append(el("colgroup", {}, ...[1, 2, 3, 4, 5, 6].map((i) => el("col", { class: "c" + i }))));
+  ts.append(el("thead", {}, el("tr", {}, ...["Indicateur", "Source tunisienne", "", "Source externe", "", "Lecture"].map((h) => el("th", {}, h)))));
+  const tb = el("tbody");
+  for (const [ind, vn, sn, ve, se, lec] of IG.confrontation)
+    tb.append(el("tr", {}, el("td", {}, el("b", {}, ind)), el("td", { class: "n" }, vn), el("td", {}, sn), el("td", { class: "n" }, ve), el("td", {}, se), el("td", {}, lec)));
+  ts.append(tb);
+  $("#ig-sources").textContent = ""; $("#ig-sources").append(ts);
+}
+
+// ------------------------------------------------------------------ onglet Crises
+let crSc = "perso", crConstruit = false;
+const crOuvert = new Set(store.get(PFX + "cr_ouvert", []));
+let mcEnCours = false;
+const dernierMC = { simple: null, comparaison: null };
+const finAnnee = (H) => { const o = {}; for (const h of H) if (Math.abs(h.an % 1) < 1e-9) o[Math.round(h.an) - 1] = h; return o; };
+const pctFr = (p) => (p === undefined ? "–" : fr(100 * p, 0) + " %");
+
+function construireCrises() {
+  if (crConstruit) return; crConstruit = true;
+  const box = $("#cr-regles");
+  for (const [k, lib, txt] of REGLES_CR) {
+    const inp = el("input", { type: "checkbox", id: "cr-r-" + k });
+    inp.checked = !!regles[k];
+    inp.addEventListener("change", () => { regles[k] = inp.checked; store.set(PFX + "regles", regles); maj(); });
+    box.append(el("label", { class: "cr-regle", for: "cr-r-" + k }, inp, el("b", {}, lib), el("span", {}, txt)));
+  }
+  $("#cr-sc").addEventListener("change", () => { crSc = $("#cr-sc").value; rendreCrises(); });
+  $("#cr-lancer").addEventListener("click", () => lancerMC(false));
+  $("#cr-comparer").addEventListener("click", () => lancerMC(true));
+  const C = MOSAIC.CRISES, ch = ET.chocs;
+  $("#cr-defs").append(
+    el("p", {}, "Une simulation compte une crise dès qu'un trimestre de la période remplit l'une des conditions suivantes :"),
+    el("ul", {}, ...Object.values(C).map((c) => el("li", {}, el("b", {}, c.lib + " : "), c.def + "."))),
+    el("p", {}, `Chocs tirés au hasard chaque trimestre à partir de 2027, avec les mêmes graines pour toutes les règles comparées : récolte (pluviométrie, écart type de ${fr(100 * ch.rain_sd, 0)} % par an) ; tourisme (écart persistant de ${fr(100 * ch.tour_sd, 0)} % par trimestre et, avec une probabilité de ${fr(400 * ch.tour_p, 0)} % par an, un effondrement de ${fr(-100 * ch.tour_saut, 0)} %) ; prix de l'énergie (environ 30 % par an) ; taux d'intérêt mondiaux ; arrêts brutaux des capitaux (${fr(400 * ch.ss_p, 0)} % par an, +${fr(100 * ch.ss_saut, 0)} points de prime pays) ; croissance mondiale. Ils sont calés pour que la croissance annuelle simulée varie d'environ 1,5 point d'écart type, l'ordre de grandeur observé en Tunisie hors 2011 et 2020.`));
+}
+
+function rendreCrises() {
+  construireCrises();
+  for (const [k] of REGLES_CR) $("#cr-r-" + k).checked = !!regles[k];
+  const sel = $("#cr-sc"); sel.textContent = "";
+  for (const nom of ORDRE) sel.append(el("option", { value: nom }, RES[nom].lib));
+  if (!RES[crSc]) crSc = "perso";
+  sel.value = crSc;
+  rendreHeat(); rendrePhases(); rendreMinsky();
+  afficherMC();
+}
+
+function rendreHeat() {
+  const A = finAnnee(RES[crSc].H), ys = ANNEES.filter((y) => A[y]);
+  const t = el("table", { class: "heat" });
+  t.append(el("thead", {}, el("tr", {}, el("th", {}, ""), ...ys.map((y) => el("th", {}, String(y))))));
+  const tb = el("tbody");
+  const vu = Object.fromEntries(ys.map((y) => [y, vulnerabilite(A[y])]));
+  tb.append(el("tr", { class: "idx" }, el("th", {}, "Indice de vulnérabilité (0 à 100)"),
+    ...ys.map((y) => { const v = vu[y].indice; return el("td", { class: "v" + (v >= 50 ? 2 : v >= 25 ? 1 : 0) }, fr(v, 0)); })));
+  FAM_CR.forEach(([fam, inds], i) => {
+    const ouvert = crOuvert.has(fam);
+    const bt = el("button", { type: "button", class: "plier", "aria-expanded": String(ouvert), "aria-label": (ouvert ? "Replier " : "Déplier ") + fam }, ouvert ? "–" : "+");
+    bt.addEventListener("click", () => { ouvert ? crOuvert.delete(fam) : crOuvert.add(fam); store.set(PFX + "cr_ouvert", [...crOuvert]); rendreHeat(); });
+    tb.append(el("tr", {}, el("th", {}, bt, fam), ...ys.map((y) => {
+      const sc = vu[y].familles[i];
+      const pire = inds.map(([lib, u, g, o, r, se, d]) => [scoreCr(g(A[y]), o, r, se), `${lib} : ${fr(g(A[y]), d)} ${u}`]).sort((a, b) => b[0] - a[0])[0];
+      return el("td", { class: "v" + niveauCr(sc), title: pire[1] }, ["", "alerte", "critique"][niveauCr(sc)]);
+    })));
+    if (ouvert) for (const [lib, u, g, o, r, se, d] of inds) {
+      tb.append(el("tr", { class: "ind" }, el("th", { title: `alerte ${se > 0 ? "au-dessus de" : "en dessous de"} ${fr(o, 0)}, critique ${se > 0 ? "au-dessus de" : "en dessous de"} ${fr(r, 0)} ${u}` }, `${lib} (${u})`),
+        ...ys.map((y) => { const v = g(A[y]); return el("td", { class: "v" + niveauCr(scoreCr(v, o, r, se)) }, fr(v, d)); })));
+    }
+  });
+  t.append(tb);
+  $("#cr-heat").textContent = ""; $("#cr-heat").append(t);
+  $("#cr-heat-note").textContent = `Situation en fin d'année pour « ${RES[crSc].lib} ». Vert : sous le seuil d'alerte ; orange : entre le seuil d'alerte et le seuil critique ; rouge : au-delà. Dépliez une famille (+) pour voir ses indicateurs et leurs seuils (au survol). L'indice moyenne les ${FAM_CR.length} familles (0 si tout est vert, 100 si tout est critique).`;
+}
+
+// diagramme de phase : x et y par trimestre
+function phase(cont, titre, sous, lx, ly, fx, fy, series, zones = []) {
+  const W = 300, Hh = 220, l = 44, r = 18, t = 8, b = 34;
+  const pts = series.map((se) => se.H.filter((h) => h.an > 2024.2).map((h) => [fx(h), fy(h), h.an]));
+  const xs = pts.flat().map((p) => p[0]), ysv = pts.flat().map((p) => p[1]);
+  const tx = niceTicks(Math.min(...xs), Math.max(...xs)), ty = niceTicks(Math.min(...ysv), Math.max(...ysv));
+  const x0 = tx[0], x1 = tx[tx.length - 1], y0 = ty[0], y1 = ty[ty.length - 1];
+  const X = (v) => l + (v - x0) / (x1 - x0) * (W - l - r), Y = (v) => t + (1 - (v - y0) / (y1 - y0)) * (Hh - t - b);
+  const s = sv("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${titre} : ${ly} en fonction de ${lx}` });
+  for (const z of zones) {
+    const zx0 = Math.max(x0, z.x0 ?? x0), zx1 = Math.min(x1, z.x1 ?? x1), zy0 = Math.max(y0, z.y0 ?? y0), zy1 = Math.min(y1, z.y1 ?? y1);
+    if (zx1 > zx0 && zy1 > zy0) s.append(sv("rect", { x: X(zx0), y: Y(zy1), width: X(zx1) - X(zx0), height: Y(zy0) - Y(zy1), fill: "var(--bad-soft)", opacity: 0.6 }));
+  }
+  for (const v of ty) { s.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: "var(--rule2)" })); s.append(sv("text", { x: l - 5, y: Y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, fr(v, Math.abs(y1 - y0) < 5 ? 1 : 0))); }
+  for (const v of tx) s.append(sv("text", { x: X(v), y: Hh - b + 13, "text-anchor": "middle", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, fr(v, Math.abs(x1 - x0) < 5 ? 1 : 0)));
+  s.append(sv("text", { x: (l + W - r) / 2, y: Hh - 4, "text-anchor": "middle", "font-size": 10.5, fill: "var(--ink2)" }, lx));
+  s.append(sv("text", { x: 11, y: (t + Hh - b) / 2, "text-anchor": "middle", "font-size": 10.5, fill: "var(--ink2)", transform: `rotate(-90 11 ${(t + Hh - b) / 2})` }, ly));
+  series.forEach((se, k) => {
+    const p = pts[k]; if (p.length < 2) return;
+    s.append(sv("polyline", { points: p.map(([a, c]) => `${X(a)},${Y(c)}`).join(" "), fill: "none", stroke: se.col, "stroke-width": se.w, "stroke-linejoin": "round" }));
+    for (const [a, c, an] of p) if (Math.abs(an % 1) < 1e-9) s.append(sv("circle", { cx: X(a), cy: Y(c), r: 2, fill: se.col }));
+    const [ax, ay] = p[p.length - 2], [bx, by] = p[p.length - 1];
+    const ang = Math.atan2(Y(by) - Y(ay), X(bx) - X(ax)), L = 8;
+    const P1 = [X(bx), Y(by)], P2 = [X(bx) - L * Math.cos(ang - 0.45), Y(by) - L * Math.sin(ang - 0.45)], P3 = [X(bx) - L * Math.cos(ang + 0.45), Y(by) - L * Math.sin(ang + 0.45)];
+    s.append(sv("polygon", { points: [P1, P2, P3].map((q) => q.join(",")).join(" "), fill: se.col }));
+    s.append(sv("circle", { cx: X(p[0][0]), cy: Y(p[0][1]), r: 3.2, fill: "var(--panel)", stroke: se.col, "stroke-width": 1.5 }));
+  });
+  cont.append(el("figure", {}, el("figcaption", {}, titre, el("span", {}, sous)), s));
+}
+
+function seriesPhases() {
+  const out = [{ H: RES.perso.H, col: "var(--accent)", w: 2 }];
+  if (crSc !== "perso" && crSc !== "reference") out.push({ H: RES[crSc].H, col: "var(--base)", w: 1.4 });
+  out.push({ H: RES.reference.H, col: "var(--ref)", w: 1.4 });
+  return out.reverse();
+}
+
+function rendrePhases() {
+  const c = $("#cr-phases"); c.textContent = "";
+  const S = seriesPhases();
+  phase(c, "Cycle de Goodwin", "L'emploi monte, la part des salaires suit, les profits reculent, puis l'inverse.",
+    "Taux d'emploi (%)", "Part des salaires (%)", (h) => 100 * h.cr_lam, (h) => 100 * h.cr_omega, S);
+  phase(c, "Diagramme de Keen", "La dette privée monte quand les profits sont élevés ; si elle s'emballe, ils s'effondrent.",
+    "Crédit au secteur privé (% du PIB)", "Part des profits nets (%)", (h) => 100 * h.cr_dette, (h) => 100 * h.cr_pi, S);
+  phase(c, "Contrainte extérieure", "Zone rouge : moins de 3 mois de réserves ou prime parallèle au-delà de 25 %.",
+    "Réserves (mois d'importations)", "Prime du marché parallèle (%)", (h) => h.cover, (h) => 100 * h.prem, S,
+    [{ x1: 3 }, { y0: 25 }]);
+  phase(c, "Dette publique", "La dette pèse sur les taux, qui alourdissent la dette.",
+    "Dette publique (% du PIB)", "Taux des bons du Trésor (%)", (h) => 100 * h.debt_pub_now, (h) => 100 * h.cr_iB, S, [{ x0: 100 }]);
+  if (crSc !== "perso" && crSc !== "reference") c.append(el("p", { class: "note" }, `En gris : « ${RES[crSc].lib} ».`));
+}
+
+function rendreMinsky() {
+  const H = RES[crSc].H.filter((h) => h.an > 2024.2), Href = RES.reference.H.filter((h) => h.an > 2024.2);
+  const W = 640, Hh = 210, l = 40, r = 120, t = 8, b = 24;
+  const a0 = H[0].an, a1 = H[H.length - 1].an;
+  const X = (a) => l + (a - a0) / (a1 - a0) * (W - l - r), Y = (v) => t + (1 - v / 100) * (Hh - t - b);
+  const s = sv("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Parts de la dette des entreprises privées en profils Ponzi, spéculatif et couvert" });
+  const couches = [["Ponzi", "var(--bad)", (h) => h.mk_ponzi], ["Spéculatif", "var(--warn)", (h) => h.mk_spec], ["Couvert", "var(--good)", (h) => h.mk_hedge]];
+  let bas = H.map(() => 0);
+  couches.forEach(([lib, col, f], k) => {
+    const haut = H.map((h, i) => bas[i] + 100 * f(h));
+    const pts = H.map((h, i) => `${X(h.an)},${Y(haut[i])}`).concat([...H].reverse().map((h, j) => `${X(h.an)},${Y(bas[H.length - 1 - j])}`));
+    s.append(sv("polygon", { points: pts.join(" "), fill: col, opacity: 0.55 }));
+    const yl = (bas[H.length - 1] + haut[H.length - 1]) / 2;
+    s.append(sv("text", { x: W - r + 8, y: Y(yl) + 4, "font-size": 11, fill: "var(--ink)" }, `${lib} ${fr(haut[H.length - 1] - bas[H.length - 1], 0)} %`));
+    bas = haut;
+  });
+  s.append(sv("polyline", { points: Href.map((h) => `${X(h.an)},${Y(100 * h.mk_ponzi)}`).join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 1.3, "stroke-dasharray": "4 3" }));
+  s.append(sv("text", { x: X(a1) - 4, y: Y(100 * Href[Href.length - 1].mk_ponzi) - 5, "text-anchor": "end", "font-size": 10, fill: "var(--ink)" }, "Ponzi, référence"));
+  for (const v of [0, 25, 50, 75, 100]) s.append(sv("text", { x: l - 5, y: Y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, v + " %"));
+  for (let a = Math.ceil(a0); a <= a1; a++) s.append(sv("text", { x: X(a), y: Hh - 6, "text-anchor": "middle", "font-size": 10, fill: "var(--ink3)" }, String(a)));
+  const c = $("#cr-minsky"); c.textContent = "";
+  c.append(el("figure", {}, el("figcaption", {}, `« ${RES[crSc].lib} »`), s));
+}
+
+// ---------------------------------------------------------------- simulations de Monte-Carlo
+const CONFIGS_MC = () => [["Aucune règle", {}], ...REGLES_CR.map(([k, lib]) => [lib, { [k]: true }]),
+  ["Réserves + règle budgétaire", { reserves: true, budget: true }], ["Toutes les règles", Object.fromEntries(REGLES_CR.map(([k]) => [k, true]))]];
+function lancerMC(comparer) {
+  if (mcEnCours) return;
+  const N = Number($("#cr-n").value);
+  const vide = Object.fromEntries(REGLES_CR.map(([k]) => [k, false]));
+  const confs = comparer ? CONFIGS_MC() : [["Vos réglages", { ...regles }]];
+  const pm = pmodPerso(reglages);
+  const taches = confs.map(([lib, RG]) => ({ lib, RG: { ...vide, ...RG }, runs: [] }));
+  for (const T of taches) T.exo = exoPerso(scenario(baseNom), reglages, debut, T.RG);
+  const total = taches.length * N; let k = 0, g = 1, fait = 0;
+  mcEnCours = true; $("#cr-lancer").disabled = true; $("#cr-comparer").disabled = true;
+  const etiquette = `${ET.scenarios[baseNom]}, curseurs dès ${debut}` + (comparer ? "" : `, règles : ${REGLES_CR.filter(([c]) => regles[c]).map(([, lib]) => lib.toLowerCase()).join(", ") || "aucune"}`);
+  const pas = () => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 50 && k < taches.length) {
+      const T = taches[k];
+      const H = new Modele(ET, MOSAIC.exoAleatoire(ET.chocs, T.exo, g, 2027, ET.P.an1), pm).simuler();
+      T.runs.push(MOSAIC.resumeTrajectoire(H, 2027, FIN));
+      fait++; g++;
+      if (g > N) { g = 1; k++; }
+    }
+    $("#cr-prog").textContent = `${fr(fait, 0)} simulations sur ${fr(total, 0)}…`;
+    if (k < taches.length) { setTimeout(pas, 0); return; }
+    mcEnCours = false; $("#cr-lancer").disabled = false; $("#cr-comparer").disabled = false;
+    dernierMC[comparer ? "comparaison" : "simple"] = { comparer, N, etiquette, res: taches.map((T) => ({ lib: T.lib, ...agreger(T.runs) })) };
+    afficherMC();
+  };
+  setTimeout(pas, 0);
+}
+const quant = (v, p) => { const s = v.filter(isFinite).sort((a, b) => a - b); if (!s.length) return NaN; const i = (s.length - 1) * p, j = Math.floor(i); return s[j] + (s[Math.min(j + 1, s.length - 1)] - s[j]) * (i - j); };
+function agreger(runs) {
+  const N = runs.length, cles = ["toute", ...Object.keys(MOSAIC.CRISES)];
+  const p = (w) => Object.fromEntries(cles.map((c) => [c, runs.filter((r) => r[w][c]).length / N]));
+  const moy = (f) => runs.reduce((t, r) => t + f(r), 0) / N;
+  const ev = {};
+  for (const ind of ["croissance", "chomage", "reserves", "dette"]) {
+    ev[ind] = {};
+    for (let y = 2027; y <= FIN; y++) { const v = runs.map((r) => r.an[y] ? r.an[y][ind] : NaN); ev[ind][y] = [quant(v, 0.1), quant(v, 0.5), quant(v, 0.9)]; }
+  }
+  return { p3: p("c3"), p5: p("c5"), ev, croissance: moy((r) => r.croissance), chomage: moy((r) => r.chomage), dette: moy((r) => r.dette), res10: quant(runs.map((r) => r.reserves_min), 0.1) };
+}
+function eventail(cont, titre, u, ev, d) {
+  const W = 300, Hh = 170, l = 40, r = 10, t = 10, b = 22;
+  const ys = Object.keys(ev).map(Number).filter((y) => isFinite(ev[y][1]));
+  const all = ys.flatMap((y) => ev[y]);
+  const tk = niceTicks(Math.min(...all), Math.max(...all)); const v0 = tk[0], v1 = tk[tk.length - 1];
+  const X = (y) => l + (y - ys[0]) / Math.max(1, ys[ys.length - 1] - ys[0]) * (W - l - r), Y = (v) => t + (1 - (v - v0) / (v1 - v0)) * (Hh - t - b);
+  const s = sv("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${titre} : médiane et intervalle des 10e et 90e centiles` });
+  for (const v of tk) { s.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: "var(--rule2)" })); s.append(sv("text", { x: l - 5, y: Y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, fr(v, Math.abs(v1 - v0) < 5 ? 1 : 0))); }
+  for (const y of ys) s.append(sv("text", { x: X(y), y: Hh - 6, "text-anchor": "middle", "font-size": 10, fill: "var(--ink3)" }, String(y)));
+  s.append(sv("polygon", { points: ys.map((y) => `${X(y)},${Y(ev[y][2])}`).concat([...ys].reverse().map((y) => `${X(y)},${Y(ev[y][0])}`)).join(" "), fill: "var(--accent)", opacity: 0.18 }));
+  s.append(sv("polyline", { points: ys.map((y) => `${X(y)},${Y(ev[y][1])}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2 }));
+  cont.append(el("div", { class: "card chart" }, el("h3", {}, titre.lib), el("div", { class: "unit" }, u + " · médiane et 10e-90e centiles"), s));
+}
+function afficherMC() {
+  const out = $("#cr-mc"), cmp = $("#cr-cmp"); out.textContent = ""; cmp.textContent = "";
+  const types = [["toute", "Au moins une crise"], ...Object.entries(MOSAIC.CRISES).map(([k, c]) => [k, c.lib])];
+  if (!dernierMC.simple && !dernierMC.comparaison) { $("#cr-prog").textContent = "Lancez les simulations pour estimer la probabilité d'une crise avec vos réglages, ou comparez les règles de prévention (quelques secondes)."; return; }
+  if (!mcEnCours) $("#cr-prog").textContent = "";
+  let M = dernierMC.simple;
+  if (M) {
+    const R = M.res[0];
+    out.append(el("h3", { class: "cr-sous" }, `Vos réglages · ${fr(M.N, 0)} tirages (${M.etiquette})`));
+    const t = el("table", { class: "mc" }, el("thead", {}, el("tr", {}, el("th", {}, "Probabilité"), el("th", {}, "2027-2029"), el("th", {}, `2027-${FIN}`))),
+      el("tbody", {}, ...types.map(([k, lib]) => el("tr", {}, el("td", {}, k === "toute" ? el("b", {}, lib) : lib),
+        el("td", { class: R.p3[k] >= 0.5 ? "fort" : "" }, pctFr(R.p3[k])), el("td", { class: R.p5[k] >= 0.5 ? "fort" : "" }, pctFr(R.p5[k]))))));
+    out.append(el("div", { class: "mc-wrap" }, t),
+      el("p", { class: "note" }, `En moyenne sur les tirages : croissance ${fr(R.croissance, 2)} % par an en 2027-${FIN}, chômage ${fr(R.chomage, 1)} % et dette publique ${fr(R.dette, 0)} % du PIB en ${FIN} ; dans 10 % des tirages, les réserves tombent sous ${fr(R.res10, 1)} mois d'importations.`));
+    const f = el("div", { class: "cr-fans" });
+    eventail(f, { lib: "Croissance du PIB réel", k: "croissance" }, "%", R.ev.croissance);
+    eventail(f, { lib: "Taux de chômage", k: "chomage" }, "%", R.ev.chomage);
+    eventail(f, { lib: "Réserves de change", k: "reserves" }, "mois d'importations", R.ev.reserves);
+    eventail(f, { lib: "Dette publique", k: "dette" }, "% du PIB", R.ev.dette);
+    out.append(f);
+  }
+  M = dernierMC.comparaison;
+  if (!M) return;
+  cmp.append(el("h3", { class: "cr-sous" }, `Comparaison des règles · ${fr(M.N, 0)} tirages par règle (${M.etiquette})`));
+  const base = M.res[0];
+  const t = el("table", { class: "mc" },
+    el("thead", {}, el("tr", {}, el("th", {}, "Règle"), el("th", {}, "Crise 2027-2029"), el("th", {}, `Crise 2027-${FIN}`),
+      el("th", {}, "Change"), el("th", {}, "Bancaire"), el("th", {}, "Récession"), el("th", {}, "Souveraine"),
+      el("th", {}, "Croissance"), el("th", {}, `Chômage ${FIN}`), el("th", {}, `Dette ${FIN}`))),
+    el("tbody", {}, ...M.res.map((R, i) => {
+      const cl = (v, v0) => (i > 0 && v < v0 - 0.02 ? "" : i > 0 && v > v0 + 0.02 ? "fort" : "");
+      return el("tr", {}, el("td", {}, i === 0 ? el("b", {}, R.lib) : R.lib),
+        el("td", {}, pctFr(R.p3.toute)), el("td", { class: cl(R.p5.toute, base.p5.toute) }, pctFr(R.p5.toute)),
+        el("td", { class: cl(R.p5.change, base.p5.change) }, pctFr(R.p5.change)), el("td", { class: cl(R.p5.bancaire, base.p5.bancaire) }, pctFr(R.p5.bancaire)),
+        el("td", { class: cl(R.p5.recession, base.p5.recession) }, pctFr(R.p5.recession)), el("td", { class: cl(R.p5.souveraine, base.p5.souveraine) }, pctFr(R.p5.souveraine)),
+        el("td", {}, fr(R.croissance, 2) + " %"), el("td", {}, fr(R.chomage, 1) + " %"), el("td", {}, fr(R.dette, 0) + " %"));
+    })));
+  cmp.append(el("div", { class: "mc-wrap" }, t),
+    el("p", { class: "note" }, `Chaque règle est appliquée seule à votre scénario (sans les règles cochées), avec les mêmes chocs aléatoires. En rouge : probabilité plus élevée qu'en l'absence de règle. Croissance : moyenne annuelle 2027-${FIN} ; chômage et dette : moyenne des tirages en ${FIN}.`));
+}
+const VUES = { "t-pivot": "v-pivot", "t-graph": "v-graph", "t-dette": "v-dette", "t-equa": "v-equa", "t-para": "v-para", "t-crises": "v-crises", "t-ineg": "v-ineg", "t-valid": "v-valid", "t-recon": "v-recon", "t-gouv": "v-gouv" };
+// onglet Gouvernement : recettes, dépenses, financement du déficit (histogrammes empilés à la Kalecki) et réconciliation
+const GV_REV = ["TVA", "Droits et taxes à l'importation", "Droits de consommation (hors douane)", "Autres impôts indirects (enregistrement, timbre, produits pétroliers)",
+  "Impôt sur le revenu", "Autres impôts directs", "Impôt sur les sociétés et les banques", "Cotisations sociales (caisses)", "Bénéfices de la BCT",
+  "Dividendes des entreprises et banques publiques", "Excédent sur les prix de l'énergie", "Écart de calage (déficit 2024)", "Mesures de consolidation (dette > 90 % du PIB)"];
+const GV_DEP = ["Salaires de la fonction publique", "Achats de biens et services", "Transferts et aides sociales", "Prestations des caisses sociales", "Subventions",
+  "Intérêts de la dette", "Investissement public (dont eau)", "Recapitalisations et garanties"];
+const GV_FIN = ["BCT", "Ménages et non-banques", "Banques", "Emprunts extérieurs de marché, nets", "Prêts concessionnels", "Financement exceptionnel (type FMI)"];
+const GV_COL = ["var(--ref)", "color-mix(in srgb, var(--ref) 50%, var(--panel))", "var(--bad)", "var(--warn)", "var(--good)", "var(--accent)",
+  "color-mix(in srgb, var(--good) 50%, var(--panel))", "color-mix(in srgb, var(--warn) 50%, var(--panel))", "var(--base)",
+  "color-mix(in srgb, var(--bad) 50%, var(--panel))", "color-mix(in srgb, var(--accent) 50%, var(--panel))", "var(--ink3)", "color-mix(in srgb, var(--ink3) 45%, var(--panel))"];
+// histogramme empilé : positifs au-dessus de zéro, négatifs en dessous ; le point noir donne le total de l'année
+function carteEmpilee(box, titre, unite, AN, noms, vals, tot, libTot, cols) {
+  const COL = cols || GV_COL;
+  const c = el("div", { class: "card chart", style: "grid-column: 1 / -1" }, el("h3", {}, titre), el("div", { class: "unit" }, unite));
+  box.append(c);
+  const W = 760, l = 44, r = 12, nl = Math.ceil(noms.length / 2), t = 12 + nl * 16 + 10, H = t + 230, b = 24;
+  let hi = 0, lo = 0;
+  AN.forEach((y, i) => { let p = 0, n = 0; vals[i].forEach((v) => { if (v > 0) p += v; else n += v; }); hi = Math.max(hi, p, tot[i]); lo = Math.min(lo, n, tot[i]); });
+  const tk = niceTicks(lo, hi), vmin = tk[0], vmax = tk[tk.length - 1];
+  const Y = (v) => t + (vmax - v) / (vmax - vmin) * (H - t - b);
+  const band = (W - l - r) / AN.length, bw = band * 0.6, X = (i) => l + i * band + (band - bw) / 2;
+  const sx = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": titre });
+  noms.forEach((lib, i) => { const lx = (i % 2) * 380, ly = 4 + Math.floor(i / 2) * 16; sx.append(sv("rect", { x: lx, y: ly, width: 11, height: 10, fill: COL[i % COL.length] })); sx.append(sv("text", { x: lx + 15, y: ly + 9, "font-size": 11, fill: "var(--ink2)" }, lib)); });
+  for (const v of tk) { sx.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--ink3)" : "var(--rule2)" })); sx.append(sv("text", { x: l - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--ink3)" }, fr(v, 0))); }
+  const pts = [];
+  AN.forEach((y, i) => {
+    let up = 0, dn = 0;
+    vals[i].forEach((v, k) => {
+      if (!isFinite(v) || Math.abs(v) < 1e-9) return;
+      const y0 = v > 0 ? up : dn, y1 = y0 + v; if (v > 0) up = y1; else dn = y1;
+      const rc = sv("rect", { x: X(i), width: bw, y: Math.min(Y(y0), Y(y1)), height: Math.abs(Y(y0) - Y(y1)), fill: COL[k % COL.length] });
+      rc.append(sv("title", {}, `${y} · ${noms[k]} : ${fr(v, 1)}`)); sx.append(rc);
+    });
+    pts.push([X(i) + bw / 2, Y(tot[i]), y, tot[i]]);
+    sx.append(sv("text", { x: X(i) + bw / 2, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: "var(--ink3)" }, String(y)));
+  });
+  sx.append(sv("polyline", { points: pts.map(([x, yy]) => `${x},${yy}`).join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 1.2 }));
+  for (const [x, yy, y, v] of pts) { const d = sv("circle", { cx: x, cy: yy, r: 3.5, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 1.5 }); d.append(sv("title", {}, `${y} · ${libTot} : ${fr(v, 1)}`)); sx.append(d); }
+  c.append(sx);
+}
+const PY_PROD = ["Agriculture et pêche", "Industrie", "Énergie (électricité, gaz, raffinage)", "Bâtiment et travaux publics", "Services marchands (banques comprises)",
+  "Pétrole brut et mines", "Administrations publiques", "Commerce : pénuries, contrebande, change parallèle, importations agricoles", "Impôts nets sur les produits (TVA, droits − subventions)"];
+const PY_REV = ["Salaires et cotisations du secteur privé formel", "Salaires de la fonction publique", "Revenu mixte de l'informel (travail, commerce, contrebande, change)",
+  "Excédent brut des entreprises (profits, intérêts, amortissement)", "Impôts nets sur les produits (TVA, droits − subventions)"];
+function rendreProdRevenu(H) {
+  const ans = [...new Set(H.filter((h) => h.PY).map((h) => Math.floor(h.an - 1e-9)))].filter((y) => y >= 2024 && y <= FIN).sort((a, b) => a - b);
+  const trims = (y) => H.filter((h) => h.PY && Math.floor(h.an - 1e-9) === y);
+  const moy = (y, f) => { const q = trims(y); return q.reduce((a, h) => a + f(h), 0) / Math.max(q.length, 1); };
+  const ser = (cle, n) => ans.map((y) => Array.from({ length: n }, (_, k) => moy(y, (h) => h.PY[cle][k])));
+  const Pm = ser("prod", PY_PROD.length), Ym = ser("rev", PY_REV.length);
+  const tot = (M) => M.map((v) => v.reduce((a, x) => a + x, 0));
+  const TP = tot(Pm), TY = tot(Ym), PIB = ans.map((y) => moy(y, (h) => h.GDP));
+  const box = $("#rc-py"); box.replaceChildren();
+  carteEmpilee(box, "Production (P) : valeur ajoutée par branche", "Md TND courants ; le point noir donne le PIB", ans, PY_PROD, Pm, TP, "PIB (production)");
+  carteEmpilee(box, "Revenu (Y) : partage de la valeur ajoutée", "Md TND courants ; le point noir donne le PIB", ans, PY_REV, Ym, TY, "PIB (revenu)", [GV_COL[0], GV_COL[6], GV_COL[2], GV_COL[3], GV_COL[8]]);
+  const f1 = (v) => (isFinite(v) ? fr(v, 1) : "–"), f0 = (v) => (Math.abs(v) < 1e-6 ? "0" : fr(v, 6)), pc = (v) => fr(v, 1) + " %";
+  const tr = (nom, v, cls, fmt) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", {}, (fmt || f1)(x))));
+  const grp = (nom) => el("tr", { class: "grp" }, el("th", {}, nom), ...ans.map(() => el("td", {}, "")));
+  const t = el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Md TND"), ...ans.map((y) => el("th", {}, String(y))))),
+    el("tbody", {},
+      grp("Production (P)"), ...PY_PROD.map((n, k) => tr(n, Pm.map((v) => v[k]))), tr("Total de la production", TP, "idx"),
+      grp("Revenu (Y)"), ...PY_REV.map((n, k) => tr(n, Ym.map((v) => v[k]))), tr("Total des revenus", TY, "idx"),
+      grp("Contrôles"), tr("Écart P − Y", TP.map((v, i) => v - TY[i]), "", f0), tr("Écart P − PIB (dépenses)", TP.map((v, i) => v - PIB[i]), "", f0),
+      tr("Part des salaires (privé, public) dans le PIB", ans.map((_, i) => 100 * (Ym[i][0] + Ym[i][1]) / TY[i]), "", pc),
+      tr("Part de l'informel dans le PIB", ans.map((_, i) => 100 * Ym[i][2] / TY[i]), "", pc),
+      tr("Part de l'excédent des entreprises dans le PIB", ans.map((_, i) => 100 * Ym[i][3] / TY[i]), "", pc)));
+  $("#rc-py-table").replaceChildren(t);
+}
+function rendreGouvernement() {
+  const H = RES.perso && RES.perso.H;
+  if (!H) return;
+  const finA = finAnnee(H), ans = Object.keys(finA).map(Number).filter((y) => y >= 2024 && y <= FIN).sort((a, b) => a - b);
+  const trims = (y) => H.filter((h) => h.GOV && Math.floor(h.an - 1e-9) === y);
+  const moy = (y, f) => { const q = trims(y); return q.reduce((a, h) => a + f(h), 0) / Math.max(q.length, 1); };
+  const AN = ans.filter((y) => trims(y).length);
+  const pib = AN.map((y) => moy(y, (h) => h.GDP));
+  const ser = (cle, n) => AN.map((y) => Array.from({ length: n }, (_, k) => moy(y, (h) => h.GOV[cle][k])));
+  const R = ser("rev", GV_REV.length), D = ser("dep", GV_DEP.length), F = ser("fin", GV_FIN.length);
+  const REV = AN.map((y) => moy(y, (h) => h.GOV.REV)), EXP = AN.map((y) => moy(y, (h) => h.GOV.EXP)), DEF = AN.map((y) => moy(y, (h) => h.GOV.DEF));
+  const pct = (M) => M.map((v, i) => v.map((x) => 100 * x / pib[i]));
+  const box = $("#gv-charts"); box.replaceChildren();
+  carteEmpilee(box, "Recettes de l'État par poste", "% du PIB ; le point noir donne le total des recettes", AN, GV_REV, pct(R), REV.map((v, i) => 100 * v / pib[i]), "recettes totales");
+  carteEmpilee(box, "Dépenses de l'État par poste", "% du PIB ; le point noir donne le total des dépenses", AN, GV_DEP, pct(D), EXP.map((v, i) => 100 * v / pib[i]), "dépenses totales");
+  carteEmpilee(box, "Financement du déficit par source", "% du PIB ; le point noir donne le déficit (dépenses − recettes) ; une source négative est un remboursement net", AN, GV_FIN, pct(F), DEF.map((v, i) => 100 * v / pib[i]), "déficit");
+  // tableau de réconciliation (Md TND)
+  const dette = (y) => { const h = finA[y]; return h ? h.B + h.FXpub : NaN; };
+  const d0 = H[0] ? H[0].B + H[0].FXpub : NaN;
+  const f1 = (v) => (isFinite(v) ? fr(v, 1) : "–"), f0 = (v) => (Math.abs(v) < 1e-6 ? "0" : fr(v, 6));
+  const tr = (nom, v, cls, fmt) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", { class: x < -0.05 && fmt !== f0 ? "neg" : "" }, (fmt || f1)(x))));
+  const grp = (nom) => el("tr", { class: "grp" }, el("th", {}, nom), ...AN.map(() => el("td", {}, "")));
+  const col = (M, k) => M.map((v) => v[k]);
+  const somme = (M) => M.map((v) => v.reduce((a, x) => a + x, 0));
+  const debF = AN.map((y) => dette(y)), debD = AN.map((y, i) => (i === 0 ? d0 : dette(AN[i - 1])));
+  const finT = somme(F);
+  const rows = [
+    grp("Recettes"), ...GV_REV.map((n, k) => tr(n, col(R, k))), tr("Total des recettes", REV, "idx"), tr("Écart : somme des postes − total", somme(R).map((v, i) => v - REV[i]), "", f0),
+    grp("Dépenses"), ...GV_DEP.map((n, k) => tr(n, col(D, k))), tr("Total des dépenses", EXP, "idx"), tr("Écart : somme des postes − total", somme(D).map((v, i) => v - EXP[i]), "", f0),
+    grp("Solde et financement"), tr("Solde budgétaire (recettes − dépenses)", REV.map((v, i) => v - EXP[i]), "idx"),
+    ...GV_FIN.map((n, k) => tr(n, col(F, k))), tr("Total du financement", finT, "idx"), tr("Écart : solde + financement", finT.map((v, i) => v + REV[i] - EXP[i]), "", f0),
+    grp("Dette publique (dinars et devises)"), tr("Dette en début d'année", debD), tr("+ financement de l'année", finT), tr("+ effet de change et autres (résidu)", debF.map((v, i) => v - debD[i] - finT[i])),
+    tr("= Dette en fin d'année", debF, "idx"), tr("Dette en fin d'année, % du PIB", debF.map((v, i) => 100 * v / pib[i])),
+  ];
+  $("#gv-table").replaceChildren(el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Poste"), ...AN.map((y) => el("th", {}, String(y))))), el("tbody", {}, ...rows)));
+}
+// onglet Réconciliation : matrice des bilans (actifs − passifs = 0 par instrument), capacités de financement, identités
+const RC_SECT = ["Ménages salariés", "Autres ménages", "Entreprises", "Banques", "État", "BCT", "Reste du monde"];
+let rcAn = null;
+function rendreReconciliation() {
+  const H = RES.perso && RES.perso.H;
+  if (!H) return;
+  const finA = finAnnee(H), ans = Object.keys(finA).map(Number).filter((y) => y >= 2024 && y <= FIN && finA[y].BIL).sort((a, b) => a - b);
+  if (!ans.length) return;
+  if (rcAn === null || !ans.includes(rcAn)) rcAn = ans[ans.length - 1];
+  const sel = $("#rc-an");
+  sel.replaceChildren(...ans.map((y) => el("option", y === rcAn ? { value: y, selected: "" } : { value: y }, String(y))));
+  sel.onchange = () => { rcAn = Number(sel.value); rendreReconciliation(); };
+  const B = finA[rcAn].BIL, f1 = (v) => (Math.abs(v) < 0.05 ? "–" : fr(v, 1));
+  const somme = (v) => v.reduce((a, x) => a + x, 0);
+  const col = (lignes) => RC_SECT.map((_, k) => lignes.reduce((a, l) => a + l[1][k], 0));
+  const NWf = col(B.fin), NWr = col(B.reel);
+  const ligne = (nom, v, tot, cls) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", { class: x < -0.05 ? "neg" : "" }, f1(x))), el("td", { class: "obs" }, tot));
+  const ecart = (v) => { const z = somme(v); return Math.abs(z) < 1e-6 ? "0" : fr(z, 6); };
+  const t = el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Instrument"), ...RC_SECT.map((n) => el("th", {}, n)), el("th", {}, "Actifs − passifs"))),
+    el("tbody", {},
+      ...B.fin.map(([n, v]) => ligne(n, v, ecart(v))),
+      ligne("Patrimoine financier net", NWf, ecart(NWf), "idx"),
+      ...B.reel.map(([n, v]) => ligne(n, v, fr(somme(v), 1))),
+      ligne("Patrimoine net", NWf.map((v, k) => v + NWr[k]), fr(somme(NWf) + somme(NWr), 1), "idx")));
+  $("#rc-bilan").replaceChildren(t);
+  $("#rc-bilan-note").textContent = `Fin ${rcAn} : le patrimoine financier net des banques (${fr(NWf[3], 1)} Md TND) égale leurs fonds propres (${fr(B.eq_b, 1)}) ; celui de la BCT (${fr(NWf[5], 1)}) égale sa valeur nette suivie par les flux (${fr(B.nwcb, 1)}). Refinancement : positif pour la BCT quand elle prête aux banques, négatif quand les banques placent leur excédent de liquidité chez elle. La somme des patrimoines financiers nets est nulle : la richesse nette du pays (${fr(somme(NWf) + somme(NWr), 1)} Md TND) est son capital productif, ses logements, ses équipements publics et ses terrains, moins sa dette nette envers le reste du monde (${fr(NWf[6], 1)}). Logements : part du bâti de la valeur de marché du parc (2,55 fois le PIB 2024 : RGPH 2024, prix Tecnocasa 2024) ; équipements publics au coût de remplacement (0,8 fois le PIB, hypothèse).`;
+  // capacités de financement (moyenne des trimestres de l'année)
+  const trims = (y) => H.filter((h) => h.NLS && Math.floor(h.an - 1e-9) === y);
+  const NLy = ans.map((y) => { const q = trims(y); return [0, 1, 2, 3, 4, 5].map((k) => q.reduce((a, h) => a + h.NLS[k], 0) / Math.max(q.length, 1)); });
+  const nomsNL = ["Ménages salariés", "Autres ménages", "Entreprises", "Banques et BCT", "État", "Reste du monde"];
+  const tn = el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Secteur"), ...ans.map((y) => el("th", {}, String(y))))),
+    el("tbody", {}, ...nomsNL.map((n, k) => el("tr", {}, el("th", {}, n), ...NLy.map((v) => el("td", { class: v[k] < -0.05 ? "neg" : "" }, fr(v[k], 1))))),
+      el("tr", { class: "idx" }, el("th", {}, "Somme"), ...NLy.map((v) => el("td", {}, Math.abs(somme(v)) < 1e-6 ? "0" : fr(somme(v), 6))))));
+  $("#rc-nl").replaceChildren(tn);
+  // contrôles d'identité
+  const ctl = [["Somme des capacités de financement = 0", "somme_capacites_financement"], ["PIB par les dépenses = PIB par les revenus", "ecart_PIB"],
+    ["Valeur nette de la BCT : stock = flux", "ecart_banque_centrale"], ["Épargne = investissement", "ecart_SI"]];
+  const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  const fe = (v) => { if (v === 0) return "0"; const [m, x] = v.toExponential(0).split("e"); return m + "·10" + [...String(Number(x))].map((c) => SUP[c] || c).join(""); };
+  const tv = el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Identité"), ...ans.map((y) => el("th", {}, String(y))))),
+    el("tbody", {}, ...ctl.map(([n, cle]) => el("tr", {}, el("th", {}, n), ...ans.map((y) => {
+      const m = trims(y).reduce((a, h) => Math.max(a, Math.abs((h.VER && h.VER[cle]) || 0)), 0);
+      return el("td", { class: m > 1e-6 ? "neg" : "" }, fe(m));
+    })))));
+  $("#rc-verif").replaceChildren(tv);
+  rendreProdRevenu(H);
+}
+// onglet Crises : présent dans les deux versions (horizon 2036 dans le simulateur principal, 2031 dans la variante loi stricte)
+for (const [b, v] of Object.entries(VUES)) $("#" + b).addEventListener("click", () => {
+  for (const [b2, v2] of Object.entries(VUES)) { $("#" + b2).setAttribute("aria-selected", String(b2 === b)); $("#" + v2).hidden = b2 !== b; }
+  store.set(PFX + "vue", b); rendreGraphiques(); rendreDette();
+  if (b === "t-equa") { construireEquations(); rendreValeursEq(); }
+  if (b === "t-crises") rendreCrises();
+  if (b === "t-ineg") rendreInegalites();
+  if (b === "t-valid") rendreValidation();
+  if (b === "t-recon") rendreReconciliation();
+  if (b === "t-gouv") rendreGouvernement();
+});
+let attente = null;
+function maj() {
+  if (attente) return;
+  attente = requestAnimationFrame(() => { attente = null; recalculerPerso(); rendreKpis(); rendrePivot(); rendreGraphiques(); rendreDette(); rendreValeursEq(); if (VUES["t-crises"] && !$("#v-crises").hidden) rendreCrises(); if (!$("#v-ineg").hidden) rendreInegalites(); if (!$("#v-recon").hidden) rendreReconciliation(); if (!$("#v-gouv").hidden) rendreGouvernement(); });
+}
+construirePanneau();
+rendrePick();
+recalculerPerso(); rendreKpis(); rendrePivot();
+const vue = store.get(PFX + "vue", "t-pivot"); if (VUES[vue] && vue !== "t-pivot") $("#" + vue).click();
+</script>

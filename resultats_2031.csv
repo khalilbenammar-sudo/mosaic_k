@@ -1,0 +1,331 @@
+﻿scenario;libelle;indicateur;2024;2025;2026;2027;2028;2029;2030;2031
+reference;Référence (loi stricte, substitution observée);Croissance du PIB réel (%);;0,391;1,682;1,196;1,035;1,053;1,132;1,210
+reference;Référence (loi stricte, substitution observée);Chômage (%);16,547;17,237;16,707;16,729;16,859;16,973;17,018;17,006
+reference;Référence (loi stricte, substitution observée);Inflation (%);4,674;4,154;4,806;5,195;5,446;5,688;5,931;6,167
+reference;Référence (loi stricte, substitution observée);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,544;63,837;68,398;73,319;78,655
+reference;Référence (loi stricte, substitution observée);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+reference;Référence (loi stricte, substitution observée);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,394;0,425;0,451;0,477;0,506
+reference;Référence (loi stricte, substitution observée);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,370;1,434;1,511;1,600;1,698
+reference;Référence (loi stricte, substitution observée);Taux du crédit de substitution (%);17,164;16,514;15,641;15,319;15,227;15,167;15,108;15,045
+reference;Référence (loi stricte, substitution observée);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+reference;Référence (loi stricte, substitution observée);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,290;11,271;11,252;11,216;11,156
+reference;Référence (loi stricte, substitution observée);Investissement des entreprises (Md TND);13,695;12,597;14,017;14,519;15,076;15,586;16,203;16,904
+reference;Référence (loi stricte, substitution observée);Déficit public (% PIB);6,962;7,677;6,843;6,558;6,393;6,219;6,105;6,032
+reference;Référence (loi stricte, substitution observée);Dette publique (% PIB);89,552;94,424;96,427;98,444;100,171;101,478;102,387;102,968
+reference;Référence (loi stricte, substitution observée);Réserves (mois d'importations);3,859;3,636;3,462;3,486;3,628;3,796;3,944;4,060
+reference;Référence (loi stricte, substitution observée);Billets en circulation (Md TND);23,141;26,713;29,682;31,361;33,053;34,895;36,934;39,188
+choc;Choc climatique et gazier;Croissance du PIB réel (%);;0,333;-1,654;-0,936;3,046;1,938;1,321;1,210
+choc;Choc climatique et gazier;Chômage (%);16,547;17,259;18,277;19,958;19,582;18,774;18,447;18,241
+choc;Choc climatique et gazier;Inflation (%);4,674;4,159;5,940;7,286;7,578;7,628;7,790;7,971
+choc;Choc climatique et gazier;Consommation des ménages modestes (Md TND);49,586;50,525;54,706;58,131;63,399;69,852;76,218;82,859
+choc;Choc climatique et gazier;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+choc;Choc climatique et gazier;Crédit formel de substitution (Md TND, fin d'année);0,000;0,223;0,331;0,367;0,398;0,434;0,468;0,502
+choc;Choc climatique et gazier;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,173;1,209;1,253;1,398;1,497;1,599;1,710
+choc;Choc climatique et gazier;Taux du crédit de substitution (%);17,164;16,514;15,660;15,429;15,379;15,258;15,129;15,011
+choc;Choc climatique et gazier;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+choc;Choc climatique et gazier;Ratio de solvabilité des banques (%);11,182;11,349;11,217;11,161;11,158;11,073;10,974;10,857
+choc;Choc climatique et gazier;Investissement des entreprises (Md TND);13,695;12,591;13,022;12,691;12,963;13,370;13,954;14,792
+choc;Choc climatique et gazier;Déficit public (% PIB);6,962;7,679;6,740;6,700;7,092;7,006;6,795;6,653
+choc;Choc climatique et gazier;Dette publique (% PIB);89,552;94,488;104,420;107,149;104,111;105,026;105,977;106,678
+choc;Choc climatique et gazier;Réserves (mois d'importations);3,859;3,633;3,095;3,172;3,563;3,699;3,833;3,936
+choc;Choc climatique et gazier;Billets en circulation (Md TND);23,141;26,698;27,605;28,820;31,886;34,321;36,739;39,322
+adaptation;Choc + adaptation et transition;Croissance du PIB réel (%);;0,333;-0,866;-0,576;3,359;2,318;1,779;1,547
+adaptation;Choc + adaptation et transition;Chômage (%);16,547;17,259;17,419;19,032;18,526;17,551;16,998;16,577
+adaptation;Choc + adaptation et transition;Inflation (%);4,674;4,159;6,023;7,432;7,570;7,636;7,846;8,016
+adaptation;Choc + adaptation et transition;Consommation des ménages modestes (Md TND);49,586;50,525;54,809;58,341;63,670;70,204;76,709;83,543
+adaptation;Choc + adaptation et transition;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+adaptation;Choc + adaptation et transition;Crédit formel de substitution (Md TND, fin d'année);0,000;0,223;0,333;0,372;0,408;0,448;0,487;0,527
+adaptation;Choc + adaptation et transition;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,173;1,228;1,284;1,440;1,555;1,677;1,807
+adaptation;Choc + adaptation et transition;Taux du crédit de substitution (%);17,164;16,514;15,651;15,407;15,353;15,228;15,102;14,989
+adaptation;Choc + adaptation et transition;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+adaptation;Choc + adaptation et transition;Ratio de solvabilité des banques (%);11,182;11,349;11,173;11,074;11,029;10,863;10,668;10,437
+adaptation;Choc + adaptation et transition;Investissement des entreprises (Md TND);13,695;12,591;14,687;14,696;15,539;16,275;17,075;18,292
+adaptation;Choc + adaptation et transition;Déficit public (% PIB);6,962;7,679;7,446;7,391;7,494;6,796;6,280;5,976
+adaptation;Choc + adaptation et transition;Dette publique (% PIB);89,552;94,488;103,485;106,139;103,105;103,120;102,788;102,388
+adaptation;Choc + adaptation et transition;Réserves (mois d'importations);3,859;3,633;3,158;3,336;3,789;4,059;4,363;4,641
+adaptation;Choc + adaptation et transition;Billets en circulation (Md TND);23,141;26,698;27,962;29,471;32,800;35,588;38,462;41,497
+minsky;Boom du crédit (Minsky);Croissance du PIB réel (%);;3,320;2,114;1,403;1,298;1,323;1,066;-4,297
+minsky;Boom du crédit (Minsky);Chômage (%);16,547;14,752;14,093;14,186;14,410;14,609;14,967;19,321
+minsky;Boom du crédit (Minsky);Inflation (%);4,674;5,012;6,564;6,825;6,934;6,948;6,892;6,061
+minsky;Boom du crédit (Minsky);Consommation des ménages modestes (Md TND);49,586;51,127;56,820;61,486;66,107;70,851;75,799;79,469
+minsky;Boom du crédit (Minsky);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+minsky;Boom du crédit (Minsky);Crédit formel de substitution (Md TND, fin d'année);0,000;0,228;0,356;0,414;0,452;0,485;0,518;0,535
+minsky;Boom du crédit (Minsky);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,229;1,389;1,459;1,546;1,646;1,748;1,718
+minsky;Boom du crédit (Minsky);Taux du crédit de substitution (%);17,164;15,567;14,653;14,510;14,501;14,500;14,500;15,390
+minsky;Boom du crédit (Minsky);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+minsky;Boom du crédit (Minsky);Ratio de solvabilité des banques (%);11,182;10,273;8,980;7,928;6,769;6,323;6,339;6,073
+minsky;Boom du crédit (Minsky);Investissement des entreprises (Md TND);13,695;13,481;16,681;18,617;20,045;21,394;22,728;22,324
+minsky;Boom du crédit (Minsky);Déficit public (% PIB);6,962;6,900;6,330;5,998;5,756;6,401;6,914;7,325
+minsky;Boom du crédit (Minsky);Dette publique (% PIB);89,552;90,723;92,422;93,692;94,647;96,132;98,386;107,319
+minsky;Boom du crédit (Minsky);Réserves (mois d'importations);3,859;3,132;2,811;2,817;2,882;2,931;2,979;3,823
+minsky;Boom du crédit (Minsky);Billets en circulation (Md TND);23,141;27,676;31,137;33,298;35,517;37,892;40,291;40,242
+tdech;Termes de l'échange favorables;Croissance du PIB réel (%);;0,391;1,926;2,004;1,972;2,087;2,211;2,269
+tdech;Termes de l'échange favorables;Chômage (%);16,547;17,237;16,510;15,977;15,518;15,036;14,520;14,028
+tdech;Termes de l'échange favorables;Inflation (%);4,674;4,154;4,827;5,362;5,766;6,089;6,355;6,568
+tdech;Termes de l'échange favorables;Consommation des ménages modestes (Md TND);49,586;50,536;55,428;60,018;64,824;69,940;75,465;81,386
+tdech;Termes de l'échange favorables;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+tdech;Termes de l'échange favorables;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,346;0,403;0,441;0,476;0,513;0,554
+tdech;Termes de l'échange favorables;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,353;1,423;1,516;1,629;1,758;1,902
+tdech;Termes de l'échange favorables;Taux du crédit de substitution (%);17,164;16,514;15,634;15,274;15,137;15,038;14,949;14,872
+tdech;Termes de l'échange favorables;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+tdech;Termes de l'échange favorables;Ratio de solvabilité des banques (%);11,182;11,347;11,359;11,220;10,999;10,691;10,293;9,814
+tdech;Termes de l'échange favorables;Investissement des entreprises (Md TND);13,695;12,597;14,114;14,892;16,064;17,560;19,433;21,693
+tdech;Termes de l'échange favorables;Déficit public (% PIB);6,962;7,677;5,952;5,382;5,190;5,119;5,077;4,940
+tdech;Termes de l'échange favorables;Dette publique (% PIB);89,552;94,424;93,386;93,068;92,351;91,335;90,095;88,724
+tdech;Termes de l'échange favorables;Réserves (mois d'importations);3,859;3,636;3,699;3,812;3,981;4,113;4,164;4,139
+tdech;Termes de l'échange favorables;Billets en circulation (Md TND);23,141;26,713;30,300;32,483;34,810;37,432;40,388;43,657
+monetaire;Choc monétaire externe (fin 2026);Croissance du PIB réel (%);;0,391;1,571;0,497;0,684;0,986;1,375;1,347
+monetaire;Choc monétaire externe (fin 2026);Chômage (%);16,547;17,237;16,843;17,490;17,801;17,787;17,454;17,241
+monetaire;Choc monétaire externe (fin 2026);Inflation (%);4,674;4,154;4,806;6,351;6,795;6,712;6,833;6,946
+monetaire;Choc monétaire externe (fin 2026);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,612;64,801;70,130;75,805;81,871
+monetaire;Choc monétaire externe (fin 2026);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+monetaire;Choc monétaire externe (fin 2026);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,392;0,422;0,449;0,479;0,512
+monetaire;Choc monétaire externe (fin 2026);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,356;1,428;1,519;1,624;1,735
+monetaire;Choc monétaire externe (fin 2026);Taux du crédit de substitution (%);17,164;16,514;15,641;15,335;15,250;15,157;15,061;14,977
+monetaire;Choc monétaire externe (fin 2026);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+monetaire;Choc monétaire externe (fin 2026);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,257;11,231;11,199;11,090;10,917
+monetaire;Choc monétaire externe (fin 2026);Investissement des entreprises (Md TND);13,695;12,597;13,603;12,624;12,609;13,622;15,484;17,067
+monetaire;Choc monétaire externe (fin 2026);Déficit public (% PIB);6,962;7,677;6,801;6,492;6,336;6,338;6,337;6,293
+monetaire;Choc monétaire externe (fin 2026);Dette publique (% PIB);89,552;94,424;96,754;100,217;101,746;102,481;102,847;103,308
+monetaire;Choc monétaire externe (fin 2026);Réserves (mois d'importations);3,859;3,636;3,295;2,838;3,024;3,300;3,537;3,704
+monetaire;Choc monétaire externe (fin 2026);Billets en circulation (Md TND);23,141;26,713;29,623;31,110;32,900;35,002;37,395;39,943
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Croissance du PIB réel (%);;0,391;1,535;0,475;0,287;1,925;4,556;2,855
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Chômage (%);16,547;17,237;16,889;17,547;17,806;17,382;15,491;14,430
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Inflation (%);4,674;4,154;4,806;8,159;11,825;14,053;13,587;12,249
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,920;67,187;76,796;88,344;98,004
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,392;0,423;0,462;0,520;0,590
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,359;1,455;1,642;1,900;2,114
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Taux du crédit de substitution (%);17,164;16,514;15,641;15,342;15,241;15,053;14,810;14,628
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,180;11,020;10,673;9,992;9,129
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Investissement des entreprises (Md TND);13,695;12,597;13,450;11,798;11,689;13,664;17,793;21,959
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Déficit public (% PIB);6,962;7,677;6,816;6,483;6,039;5,739;5,571;5,546
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Dette publique (% PIB);89,552;94,424;96,890;101,517;102,801;99,385;94,742;92,967
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Réserves (mois d'importations);3,859;3,636;3,099;2,139;1,794;2,213;2,899;3,183
+monetaire_severe;Choc monétaire sévère (arrêt brutal);Billets en circulation (Md TND);23,141;26,713;29,604;31,148;33,476;37,505;42,985;48,006
+monetaire_fmi;Choc monétaire + programme FMI;Croissance du PIB réel (%);;0,391;1,571;0,453;0,482;0,837;1,263;1,313
+monetaire_fmi;Choc monétaire + programme FMI;Chômage (%);16,547;17,237;16,843;17,507;17,923;17,982;17,712;17,497
+monetaire_fmi;Choc monétaire + programme FMI;Inflation (%);4,674;4,154;4,806;6,007;6,162;6,284;6,483;6,645
+monetaire_fmi;Choc monétaire + programme FMI;Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,571;64,251;69,183;74,572;80,467
+monetaire_fmi;Choc monétaire + programme FMI;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+monetaire_fmi;Choc monétaire + programme FMI;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,392;0,422;0,448;0,475;0,507
+monetaire_fmi;Choc monétaire + programme FMI;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,357;1,423;1,506;1,606;1,713
+monetaire_fmi;Choc monétaire + programme FMI;Taux du crédit de substitution (%);17,164;16,514;15,641;15,337;15,261;15,194;15,112;15,029
+monetaire_fmi;Choc monétaire + programme FMI;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+monetaire_fmi;Choc monétaire + programme FMI;Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,261;11,252;11,249;11,188;11,081
+monetaire_fmi;Choc monétaire + programme FMI;Investissement des entreprises (Md TND);13,695;12,597;13,603;12,768;13,063;14,104;15,705;17,098
+monetaire_fmi;Choc monétaire + programme FMI;Déficit public (% PIB);6,962;7,677;6,801;6,385;6,283;6,270;6,262;6,238
+monetaire_fmi;Choc monétaire + programme FMI;Dette publique (% PIB);89,552;94,424;96,754;99,646;101,349;102,353;102,887;103,383
+monetaire_fmi;Choc monétaire + programme FMI;Réserves (mois d'importations);3,859;3,636;3,295;3,094;3,410;3,869;3,990;4,098
+monetaire_fmi;Choc monétaire + programme FMI;Billets en circulation (Md TND);23,141;26,713;29,623;31,124;32,795;34,747;37,007;39,458
+energie;Choc énergétique (fin 2026);Croissance du PIB réel (%);;0,391;1,682;0,377;0,570;0,981;0,987;1,078
+energie;Choc énergétique (fin 2026);Chômage (%);16,547;17,237;16,707;17,394;17,686;17,754;17,813;17,802
+energie;Choc énergétique (fin 2026);Inflation (%);4,674;4,154;4,806;6,142;6,785;6,909;7,010;7,122
+energie;Choc énergétique (fin 2026);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,401;63,660;68,609;74,026;79,904
+energie;Choc énergétique (fin 2026);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+energie;Choc énergétique (fin 2026);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,383;0,412;0,440;0,469;0,499
+energie;Choc énergétique (fin 2026);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,298;1,403;1,488;1,582;1,686
+energie;Choc énergétique (fin 2026);Taux du crédit de substitution (%);17,164;16,514;15,641;15,334;15,291;15,239;15,161;15,072
+energie;Choc énergétique (fin 2026);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+energie;Choc énergétique (fin 2026);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,032;10,983;10,938;10,880;10,799
+energie;Choc énergétique (fin 2026);Investissement des entreprises (Md TND);13,695;12,597;14,017;13,531;13,901;14,255;14,750;15,440
+energie;Choc énergétique (fin 2026);Déficit public (% PIB);6,962;7,677;6,966;6,053;6,668;6,609;6,542;6,484
+energie;Choc énergétique (fin 2026);Dette publique (% PIB);89,552;94,424;100,685;100,951;102,469;103,832;104,914;105,686
+energie;Choc énergétique (fin 2026);Réserves (mois d'importations);3,859;3,636;3,134;3,368;3,498;3,644;3,780;3,885
+energie;Choc énergétique (fin 2026);Billets en circulation (Md TND);23,141;26,713;29,051;30,229;32,252;34,272;36,455;38,849
+double;Double choc monétaire et énergétique;Croissance du PIB réel (%);;0,391;1,571;-0,081;0,727;1,334;1,389;1,306
+double;Double choc monétaire et énergétique;Chômage (%);16,547;17,237;16,843;17,952;18,082;17,831;17,511;17,317
+double;Double choc monétaire et énergétique;Inflation (%);4,674;4,154;4,806;8,069;9,701;9,657;9,254;8,977
+double;Double choc monétaire et énergétique;Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,665;66,048;72,901;79,353;86,450
+double;Double choc monétaire et énergétique;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+double;Double choc monétaire et énergétique;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,381;0,412;0,447;0,485;0,526
+double;Double choc monétaire et énergétique;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,289;1,423;1,545;1,677;1,814
+double;Double choc monétaire et énergétique;Taux du crédit de substitution (%);17,164;16,514;15,641;15,352;15,309;15,183;15,020;14,895
+double;Double choc monétaire et énergétique;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double;Double choc monétaire et énergétique;Ratio de solvabilité des banques (%);11,182;11,347;11,338;10,832;10,645;10,448;10,176;9,834
+double;Double choc monétaire et énergétique;Investissement des entreprises (Md TND);13,695;12,597;13,603;11,859;12,063;13,196;15,349;17,405
+double;Double choc monétaire et énergétique;Déficit public (% PIB);6,962;7,677;6,925;5,880;6,424;6,433;6,483;6,501
+double;Double choc monétaire et énergétique;Dette publique (% PIB);89,552;94,424;101,026;102,815;103,252;103,132;102,906;103,009
+double;Double choc monétaire et énergétique;Réserves (mois d'importations);3,859;3,636;2,934;2,525;2,699;3,056;3,287;3,433
+double;Double choc monétaire et énergétique;Billets en circulation (Md TND);23,141;26,713;28,995;30,093;32,633;35,417;38,435;41,595
+double_fmi;Double choc + programme FMI;Croissance du PIB réel (%);;0,391;1,571;-0,157;0,167;0,810;1,063;1,139
+double_fmi;Double choc + programme FMI;Chômage (%);16,547;17,237;16,843;17,987;18,499;18,527;18,369;18,210
+double_fmi;Double choc + programme FMI;Inflation (%);4,674;4,154;4,806;7,304;7,878;7,747;7,706;7,675
+double_fmi;Double choc + programme FMI;Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,558;64,538;69,965;75,931;82,424
+double_fmi;Double choc + programme FMI;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+double_fmi;Double choc + programme FMI;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,382;0,411;0,440;0,471;0,505
+double_fmi;Double choc + programme FMI;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,291;1,403;1,499;1,605;1,719
+double_fmi;Double choc + programme FMI;Taux du crédit de substitution (%);17,164;16,514;15,641;15,353;15,316;15,240;15,134;15,023
+double_fmi;Double choc + programme FMI;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double_fmi;Double choc + programme FMI;Ratio de solvabilité des banques (%);11,182;11,347;11,338;10,967;10,883;10,827;10,741;10,615
+double_fmi;Double choc + programme FMI;Investissement des entreprises (Md TND);13,695;12,597;13,603;12,228;12,445;13,324;14,462;15,732
+double_fmi;Double choc + programme FMI;Déficit public (% PIB);6,962;7,677;6,925;5,921;6,647;6,763;6,807;6,759
+double_fmi;Double choc + programme FMI;Dette publique (% PIB);89,552;94,424;101,026;102,102;103,406;104,418;105,297;106,139
+double_fmi;Double choc + programme FMI;Réserves (mois d'importations);3,859;3,636;2,934;2,944;3,190;3,613;3,736;3,834
+double_fmi;Double choc + programme FMI;Billets en circulation (Md TND);23,141;26,713;28,995;30,093;32,239;34,476;36,921;39,527
+sans_scandales;Contrefactuel : sans les affaires de 2025;Croissance du PIB réel (%);;0,428;1,699;1,169;1,019;1,045;1,130;1,208
+sans_scandales;Contrefactuel : sans les affaires de 2025;Chômage (%);16,547;17,212;16,674;16,718;16,861;16,980;17,026;17,014
+sans_scandales;Contrefactuel : sans les affaires de 2025;Inflation (%);4,674;4,163;4,832;5,207;5,451;5,690;5,933;6,169
+sans_scandales;Contrefactuel : sans les affaires de 2025;Consommation des ménages modestes (Md TND);49,586;50,548;55,382;59,574;63,859;68,416;73,337;78,676
+sans_scandales;Contrefactuel : sans les affaires de 2025;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+sans_scandales;Contrefactuel : sans les affaires de 2025;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,395;0,425;0,451;0,478;0,506
+sans_scandales;Contrefactuel : sans les affaires de 2025;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,322;1,370;1,435;1,512;1,601;1,699
+sans_scandales;Contrefactuel : sans les affaires de 2025;Taux du crédit de substitution (%);17,164;16,515;15,647;15,327;15,235;15,174;15,114;15,051
+sans_scandales;Contrefactuel : sans les affaires de 2025;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+sans_scandales;Contrefactuel : sans les affaires de 2025;Ratio de solvabilité des banques (%);11,182;11,395;11,399;11,353;11,336;11,319;11,285;11,225
+sans_scandales;Contrefactuel : sans les affaires de 2025;Investissement des entreprises (Md TND);13,695;12,600;14,026;14,526;15,080;15,584;16,198;16,897
+sans_scandales;Contrefactuel : sans les affaires de 2025;Déficit public (% PIB);6,962;7,568;6,857;6,571;6,402;6,226;6,110;6,036
+sans_scandales;Contrefactuel : sans les affaires de 2025;Dette publique (% PIB);89,552;94,252;96,295;98,351;100,106;101,429;102,349;102,942
+sans_scandales;Contrefactuel : sans les affaires de 2025;Réserves (mois d'importations);3,859;3,627;3,452;3,477;3,622;3,791;3,941;4,059
+sans_scandales;Contrefactuel : sans les affaires de 2025;Billets en circulation (Md TND);23,141;26,729;29,704;31,380;33,067;34,908;36,948;39,202
+scandales_severe;Affaires de 2025 : hypothèse sévère;Croissance du PIB réel (%);;-0,177;1,923;1,324;1,588;0,885;0,967;1,150
+scandales_severe;Affaires de 2025 : hypothèse sévère;Chômage (%);16,547;17,606;16,891;16,811;16,577;16,821;16,995;17,025
+scandales_severe;Affaires de 2025 : hypothèse sévère;Inflation (%);4,674;3,959;4,593;5,097;5,472;5,722;5,907;6,120
+scandales_severe;Affaires de 2025 : hypothèse sévère;Consommation des ménages modestes (Md TND);49,586;50,394;55,112;59,346;63,799;68,418;73,211;78,446
+scandales_severe;Affaires de 2025 : hypothèse sévère;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+scandales_severe;Affaires de 2025 : hypothèse sévère;Crédit formel de substitution (Md TND, fin d'année);0,000;0,222;0,341;0,392;0,424;0,451;0,477;0,505
+scandales_severe;Affaires de 2025 : hypothèse sévère;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,164;1,314;1,363;1,438;1,511;1,596;1,693
+scandales_severe;Affaires de 2025 : hypothèse sévère;Taux du crédit de substitution (%);17,164;16,524;15,647;15,317;15,216;15,150;15,094;15,034
+scandales_severe;Affaires de 2025 : hypothèse sévère;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+scandales_severe;Affaires de 2025 : hypothèse sévère;Ratio de solvabilité des banques (%);11,182;11,356;11,355;11,325;11,183;11,109;11,076;11,029
+scandales_severe;Affaires de 2025 : hypothèse sévère;Investissement des entreprises (Md TND);13,695;12,520;13,856;14,294;14,897;15,534;16,156;16,861
+scandales_severe;Affaires de 2025 : hypothèse sévère;Déficit public (% PIB);6,962;7,944;6,883;6,572;6,297;6,205;6,109;6,036
+scandales_severe;Affaires de 2025 : hypothèse sévère;Dette publique (% PIB);89,552;95,139;96,931;98,872;99,881;101,401;102,462;103,083
+scandales_severe;Affaires de 2025 : hypothèse sévère;Réserves (mois d'importations);3,859;3,735;3,561;3,578;3,619;3,770;3,921;4,036
+scandales_severe;Affaires de 2025 : hypothèse sévère;Billets en circulation (Md TND);23,141;26,539;29,517;31,201;33,080;34,875;36,849;39,066
+sans_financement_bct;Fin du financement direct par la BCT (2027);Croissance du PIB réel (%);;0,391;1,682;1,198;1,050;1,070;1,143;1,212
+sans_financement_bct;Fin du financement direct par la BCT (2027);Chômage (%);16,547;17,237;16,707;16,727;16,848;16,952;16,993;16,983
+sans_financement_bct;Fin du financement direct par la BCT (2027);Inflation (%);4,674;4,154;4,806;5,195;5,449;5,694;5,940;6,175
+sans_financement_bct;Fin du financement direct par la BCT (2027);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,544;63,841;68,411;73,339;78,679
+sans_financement_bct;Fin du financement direct par la BCT (2027);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+sans_financement_bct;Fin du financement direct par la BCT (2027);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,394;0,425;0,451;0,478;0,506
+sans_financement_bct;Fin du financement direct par la BCT (2027);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,370;1,434;1,512;1,601;1,700
+sans_financement_bct;Fin du financement direct par la BCT (2027);Taux du crédit de substitution (%);17,164;16,514;15,641;15,319;15,227;15,166;15,107;15,044
+sans_financement_bct;Fin du financement direct par la BCT (2027);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+sans_financement_bct;Fin du financement direct par la BCT (2027);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,297;11,322;11,391;11,491;11,616
+sans_financement_bct;Fin du financement direct par la BCT (2027);Investissement des entreprises (Md TND);13,695;12,597;14,017;14,519;15,077;15,591;16,212;16,915
+sans_financement_bct;Fin du financement direct par la BCT (2027);Déficit public (% PIB);6,962;7,677;6,843;6,575;6,450;6,311;6,225;6,175
+sans_financement_bct;Fin du financement direct par la BCT (2027);Dette publique (% PIB);89,552;94,424;96,427;98,454;100,214;101,588;102,595;103,304
+sans_financement_bct;Fin du financement direct par la BCT (2027);Réserves (mois d'importations);3,859;3,636;3,462;3,485;3,625;3,787;3,931;4,043
+sans_financement_bct;Fin du financement direct par la BCT (2027);Billets en circulation (Md TND);23,141;26,713;29,682;31,363;33,061;34,911;36,958;39,216
+austerite;Austérité budgétaire (2027);Croissance du PIB réel (%);;0,391;1,682;-0,643;-0,296;0,979;1,377;1,419
+austerite;Austérité budgétaire (2027);Chômage (%);16,547;17,237;16,707;18,347;19,154;19,047;18,692;18,346
+austerite;Austérité budgétaire (2027);Inflation (%);4,674;4,154;4,806;5,005;4,882;5,161;5,582;5,963
+austerite;Austérité budgétaire (2027);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,280;63,000;67,681;73,221;79,293
+austerite;Austérité budgétaire (2027);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+austerite;Austérité budgétaire (2027);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,391;0,413;0,433;0,457;0,484
+austerite;Austérité budgétaire (2027);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,329;1,371;1,445;1,534;1,632
+austerite;Austérité budgétaire (2027);Taux du crédit de substitution (%);17,164;16,514;15,641;15,338;15,297;15,246;15,172;15,090
+austerite;Austérité budgétaire (2027);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+austerite;Austérité budgétaire (2027);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,411;11,645;11,809;11,915;12,004
+austerite;Austérité budgétaire (2027);Investissement des entreprises (Md TND);13,695;12,597;14,017;14,416;14,601;14,779;15,074;15,535
+austerite;Austérité budgétaire (2027);Déficit public (% PIB);6,962;7,677;6,843;3,883;3,827;4,049;4,340;4,559
+austerite;Austérité budgétaire (2027);Dette publique (% PIB);89,552;94,424;96,427;98,725;98,931;98,150;97,242;96,426
+austerite;Austérité budgétaire (2027);Réserves (mois d'importations);3,859;3,636;3,462;3,858;4,367;4,875;5,318;5,672
+austerite;Austérité budgétaire (2027);Billets en circulation (Md TND);23,141;26,713;29,682;30,606;31,755;33,411;35,397;37,617
+contracyclique;État contracyclique financé par la BCT (2027);Croissance du PIB réel (%);;0,391;1,682;2,022;1,960;1,365;1,353;1,371
+contracyclique;État contracyclique financé par la BCT (2027);Chômage (%);16,547;17,237;16,707;16,159;15,733;15,772;15,818;15,841
+contracyclique;État contracyclique financé par la BCT (2027);Inflation (%);4,674;4,154;4,806;5,293;5,800;6,067;6,285;6,485
+contracyclique;État contracyclique financé par la BCT (2027);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,652;64,301;69,023;74,030;79,422
+contracyclique;État contracyclique financé par la BCT (2027);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+contracyclique;État contracyclique financé par la BCT (2027);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,395;0,431;0,462;0,492;0,524
+contracyclique;État contracyclique financé par la BCT (2027);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,392;1,472;1,560;1,659;1,768
+contracyclique;État contracyclique financé par la BCT (2027);Taux du crédit de substitution (%);17,164;16,514;15,641;15,312;15,190;15,116;15,054;14,994
+contracyclique;État contracyclique financé par la BCT (2027);Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+contracyclique;État contracyclique financé par la BCT (2027);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,213;11,019;10,867;10,729;10,587
+contracyclique;État contracyclique financé par la BCT (2027);Investissement des entreprises (Md TND);13,695;12,597;14,017;14,555;15,431;16,216;17,017;17,900
+contracyclique;État contracyclique financé par la BCT (2027);Déficit public (% PIB);6,962;7,677;6,843;8,267;8,096;8,229;8,386;8,533
+contracyclique;État contracyclique financé par la BCT (2027);Dette publique (% PIB);89,552;94,424;96,427;98,525;101,160;103,898;106,530;109,063
+contracyclique;État contracyclique financé par la BCT (2027);Réserves (mois d'importations);3,859;3,636;3,462;3,302;3,246;3,228;3,203;3,157
+contracyclique;État contracyclique financé par la BCT (2027);Billets en circulation (Md TND);23,141;26,713;29,682;31,766;33,833;35,951;38,250;40,756
+double_austerite;Double choc + austérité;Croissance du PIB réel (%);;0,391;1,571;-2,427;-1,265;1,325;1,720;1,490
+double_austerite;Double choc + austérité;Chômage (%);16,547;17,237;16,843;19,919;21,114;20,524;19,700;19,169
+double_austerite;Double choc + austérité;Inflation (%);4,674;4,154;4,806;7,230;7,212;7,264;7,520;7,673
+double_austerite;Double choc + austérité;Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,287;63,681;69,395;76,101;83,412
+double_austerite;Double choc + austérité;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+double_austerite;Double choc + austérité;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,378;0,396;0,420;0,450;0,484
+double_austerite;Double choc + austérité;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,239;1,332;1,431;1,544;1,660
+double_austerite;Double choc + austérité;Taux du crédit de substitution (%);17,164;16,514;15,641;15,376;15,396;15,309;15,172;15,040
+double_austerite;Double choc + austérité;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double_austerite;Double choc + austérité;Ratio de solvabilité des banques (%);11,182;11,347;11,338;10,993;11,134;11,171;11,123;11,049
+double_austerite;Double choc + austérité;Investissement des entreprises (Md TND);13,695;12,597;13,603;11,784;11,648;12,225;13,560;14,739
+double_austerite;Double choc + austérité;Déficit public (% PIB);6,962;7,677;6,925;1,940;3,471;4,315;4,938;5,222
+double_austerite;Double choc + austérité;Dette publique (% PIB);89,552;94,424;101,026;102,542;101,341;99,492;98,062;97,327
+double_austerite;Double choc + austérité;Réserves (mois d'importations);3,859;3,636;2,934;3,041;3,536;4,033;4,406;4,717
+double_austerite;Double choc + austérité;Billets en circulation (Md TND);23,141;26,713;28,995;29,134;30,740;32,928;35,464;38,124
+double_contracyclique;Double choc + État contracyclique;Croissance du PIB réel (%);;0,391;1,571;1,249;1,245;1,768;3,013;1,965
+double_contracyclique;Double choc + État contracyclique;Chômage (%);16,547;17,237;16,843;16,982;16,661;16,513;15,606;15,269
+double_contracyclique;Double choc + État contracyclique;Inflation (%);4,674;4,154;4,806;8,544;12,970;14,556;14,494;13,708
+double_contracyclique;Double choc + État contracyclique;Consommation des ménages modestes (Md TND);49,586;50,536;55,348;59,984;67,493;77,020;87,738;98,116
+double_contracyclique;Double choc + État contracyclique;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+double_contracyclique;Double choc + État contracyclique;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,383;0,421;0,465;0,522;0,587
+double_contracyclique;Double choc + État contracyclique;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;1,325;1,475;1,659;1,887;2,096
+double_contracyclique;Double choc + État contracyclique;Taux du crédit de substitution (%);17,164;16,514;15,641;15,340;15,247;15,079;14,857;14,689
+double_contracyclique;Double choc + État contracyclique;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+double_contracyclique;Double choc + État contracyclique;Ratio de solvabilité des banques (%);11,182;11,347;11,338;10,719;10,309;9,916;9,320;8,707
+double_contracyclique;Double choc + État contracyclique;Investissement des entreprises (Md TND);13,695;12,597;13,603;11,890;12,241;13,915;17,464;21,068
+double_contracyclique;Double choc + État contracyclique;Déficit public (% PIB);6,962;7,677;6,925;9,058;9,145;9,046;8,298;7,914
+double_contracyclique;Double choc + État contracyclique;Dette publique (% PIB);89,552;94,424;101,026;103,677;107,103;107,678;107,295;108,168
+double_contracyclique;Double choc + État contracyclique;Réserves (mois d'importations);3,859;3,636;2,934;2,165;1,909;2,171;2,474;2,718
+double_contracyclique;Double choc + État contracyclique;Billets en circulation (Md TND);23,141;26,713;28,995;30,705;33,758;37,824;42,792;47,689
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Croissance du PIB réel (%);;0,157;1,811;1,242;1,045;1,056;1,129;1,212
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Chômage (%);16,547;17,447;16,751;16,739;16,861;16,973;17,022;17,008
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Inflation (%);4,674;4,068;4,710;5,155;5,416;5,656;5,901;6,139
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Consommation des ménages modestes (Md TND);49,586;50,226;55,188;59,466;63,784;68,340;73,244;78,558
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Crédit formel de substitution (Md TND, fin d'année);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,392;1,661;1,761;1,856;1,959;2,073;2,199
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Taux du crédit de substitution (%);17,164;16,516;15,633;15,308;15,220;15,162;15,105;15,044
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Ratio de solvabilité des banques (%);11,182;11,428;11,429;11,366;11,340;11,318;11,282;11,223
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Investissement des entreprises (Md TND);13,695;12,192;13,985;14,491;15,057;15,582;16,190;16,891
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Déficit public (% PIB);6,962;7,743;6,857;6,565;6,412;6,239;6,120;6,042
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Dette publique (% PIB);89,552;94,701;96,521;98,515;100,257;101,586;102,512;103,088
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Réserves (mois d'importations);3,859;3,691;3,501;3,516;3,650;3,812;3,957;4,070
+loi_sans_substitut;Loi stricte : aucun crédit de substitution;Billets en circulation (Md TND);23,141;26,637;29,627;31,311;32,996;34,829;36,855;39,100
+loi_remedes;Loi stricte + remèdes (dès 2027);Croissance du PIB réel (%);;0,391;1,682;1,554;0,838;0,942;1,092;1,193
+loi_remedes;Loi stricte + remèdes (dès 2027);Chômage (%);16,547;17,237;16,707;16,418;16,792;16,985;17,055;17,049
+loi_remedes;Loi stricte + remèdes (dès 2027);Inflation (%);4,674;4,154;4,806;5,237;5,465;5,659;5,897;6,139
+loi_remedes;Loi stricte + remèdes (dès 2027);Consommation des ménages modestes (Md TND);49,586;50,536;55,348;60,158;64,102;68,434;73,261;78,563
+loi_remedes;Loi stricte + remèdes (dès 2027);Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+loi_remedes;Loi stricte + remèdes (dès 2027);Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,841;1,114;1,241;1,331;1,414
+loi_remedes;Loi stricte + remèdes (dès 2027);Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;0,931;0,749;0,723;0,747;0,790
+loi_remedes;Loi stricte + remèdes (dès 2027);Taux du crédit de substitution (%);17,164;16,514;15,641;13,316;13,231;13,180;13,123;13,060
+loi_remedes;Loi stricte + remèdes (dès 2027);Garantie publique versée (Md TND);0,000;0,000;0,000;0,009;0,016;0,018;0,020;0,021
+loi_remedes;Loi stricte + remèdes (dès 2027);Ratio de solvabilité des banques (%);11,182;11,347;11,338;11,193;11,145;11,148;11,137;11,099
+loi_remedes;Loi stricte + remèdes (dès 2027);Investissement des entreprises (Md TND);13,695;12,597;14,017;15,132;15,136;15,620;16,203;16,876
+loi_remedes;Loi stricte + remèdes (dès 2027);Déficit public (% PIB);6,962;7,677;6,843;6,485;6,390;6,220;6,106;6,035
+loi_remedes;Loi stricte + remèdes (dès 2027);Dette publique (% PIB);89,552;94,424;96,427;97,941;99,988;101,423;102,393;103,021
+loi_remedes;Loi stricte + remèdes (dès 2027);Réserves (mois d'importations);3,859;3,636;3,462;3,406;3,565;3,745;3,904;4,028
+loi_remedes;Loi stricte + remèdes (dès 2027);Billets en circulation (Md TND);23,141;26,713;29,682;31,494;33,126;34,923;36,938;39,176
+double_remedes;Double choc + remèdes au crédit;Croissance du PIB réel (%);;0,391;1,571;0,255;0,494;1,531;1,460;1,342
+double_remedes;Double choc + remèdes au crédit;Chômage (%);16,547;17,237;16,843;17,635;18,039;17,696;17,338;17,128
+double_remedes;Double choc + remèdes au crédit;Inflation (%);4,674;4,154;4,806;8,274;10,266;10,174;9,698;9,334
+double_remedes;Double choc + remèdes au crédit;Consommation des ménages modestes (Md TND);49,586;50,536;55,348;60,266;66,530;73,719;80,316;87,508
+double_remedes;Double choc + remèdes au crédit;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,190;0,012;0,001;0,000;0,000;0,000;0,000
+double_remedes;Double choc + remèdes au crédit;Crédit formel de substitution (Md TND, fin d'année);0,000;0,224;0,343;0,806;1,077;1,234;1,363;1,490
+double_remedes;Double choc + remèdes au crédit;Besoin de crédit non couvert (Md TND, fin d'année);0,024;1,174;1,321;0,873;0,766;0,775;0,824;0,885
+double_remedes;Double choc + remèdes au crédit;Taux du crédit de substitution (%);17,164;16,514;15,641;13,349;13,314;13,186;13,010;12,877
+double_remedes;Double choc + remèdes au crédit;Garantie publique versée (Md TND);0,000;0,000;0,000;0,009;0,016;0,019;0,020;0,022
+double_remedes;Double choc + remèdes au crédit;Ratio de solvabilité des banques (%);11,182;11,347;11,338;10,744;10,530;10,321;10,027;9,658
+double_remedes;Double choc + remèdes au crédit;Investissement des entreprises (Md TND);13,695;12,597;13,603;12,462;12,091;13,279;15,568;17,834
+double_remedes;Double choc + remèdes au crédit;Déficit public (% PIB);6,962;7,677;6,925;5,792;6,384;6,362;6,381;6,411
+double_remedes;Double choc + remèdes au crédit;Dette publique (% PIB);89,552;94,424;101,026;102,539;103,077;102,756;102,313;102,245
+double_remedes;Double choc + remèdes au crédit;Réserves (mois d'importations);3,859;3,636;2,934;2,418;2,609;3,009;3,239;3,385
+double_remedes;Double choc + remèdes au crédit;Billets en circulation (Md TND);23,141;26,713;28,995;30,205;32,780;35,720;38,890;42,203
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Croissance du PIB réel (%);;0,596;1,520;1,167;1,034;1,053;1,134;1,208
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Chômage (%);16,547;17,106;16,694;16,739;16,870;16,983;17,025;17,012
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Inflation (%);4,674;4,243;4,860;5,220;5,467;5,710;5,953;6,187
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Consommation des ménages modestes (Md TND);49,586;51,154;55,441;59,635;63,957;68,545;73,494;78,857
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Crédit par chèque aux ménages (Md TND, fin d'année);1,512;0,944;0,904;0,947;0,997;1,052;1,112;1,179
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Crédit formel de substitution (Md TND, fin d'année);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Besoin de crédit non couvert (Md TND, fin d'année);0,024;0,647;0,773;0,819;0,864;0,913;0,968;1,029
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Taux du crédit de substitution (%);17,164;16,513;15,653;15,339;15,249;15,188;15,128;15,065
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Garantie publique versée (Md TND);0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Ratio de solvabilité des banques (%);11,182;11,308;11,289;11,240;11,220;11,199;11,160;11,098
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Investissement des entreprises (Md TND);13,695;12,617;14,037;14,531;15,074;15,572;16,188;16,885
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Déficit public (% PIB);6,962;7,628;6,849;6,567;6,390;6,216;6,102;6,031
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Dette publique (% PIB);89,552;94,284;96,390;98,423;100,142;101,440;102,344;102,930
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Réserves (mois d'importations);3,859;3,606;3,443;3,473;3,620;3,790;3,939;4,057
+ancien_traitement;Modèle principal : chèque post-daté encore utilisé comme crédit;Billets en circulation (Md TND);23,141;26,769;29,717;31,396;33,094;34,944;36,991;39,253
