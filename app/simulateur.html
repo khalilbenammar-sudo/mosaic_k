@@ -275,6 +275,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         <button role="tab" id="t-pivot" aria-selected="true" type="button">Tableau croisé</button>
         <button role="tab" id="t-graph" aria-selected="false" type="button">Tableau de bord</button>
         <button role="tab" id="t-dette" aria-selected="false" type="button">Dette extérieure</button>
+        <button role="tab" id="t-dpriv" aria-selected="false" type="button">Dette privée</button>
         <button role="tab" id="t-equa" aria-selected="false" type="button">Équations et paramètres</button>
         <button role="tab" id="t-para" aria-selected="false" type="button">Paradigme</button>
         <button role="tab" id="t-crises" aria-selected="false" type="button">Crises</button>
@@ -326,6 +327,15 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         <p class="note"><span class="fin-horizon">2025-2036</span>. Barres : remboursements contractuels de la dette extérieure existante de l'État, par prêteur, et intérêts. Ligne : nouveaux emprunts extérieurs (refinancements et besoins nouveaux), endogènes dans le modèle. Taux de change du scénario.</p>
       </section>
 
+      <section id="v-dpriv" hidden>
+        <p class="lead"><strong>Dette privée.</strong> Les crédits font les dépôts (Moore) et le crédit nouveau s'ajoute à la dépense (Keen) : la dette des entreprises et des ménages porte la croissance quand elle monte, et la freine quand son service pèse trop sur les revenus. Minsky classe les emprunteurs : couverts quand leur trésorerie paie intérêts et capital, spéculatifs quand elle ne paie que les intérêts, Ponzi quand elle ne paie même pas les intérêts. Les graphiques empilés montrent le scénario que vous avez composé ; les courbes le comparent à la référence.</p>
+        <div class="charts" id="dp-charts"></div>
+        <div class="card cr-card">
+          <h2>Comptes de la dette privée <span class="cr-note">Md TND courants, encours de fin d'année ; flux de l'année</span></h2>
+          <div class="tablewrap" id="dp-table"></div>
+          <p class="note">Crédit nouveau net : variation des encours en dinars, nette des pertes. Impulsion du crédit (Keen) : variation du crédit nouveau net d'une année sur l'autre, en points de PIB ; positive, elle soutient la demande. Charges d'intérêts : intérêts des entreprises privées rapportés à leur trésorerie (excédent après impôt et intérêts reçus) ; intérêts des ménages salariés (habitat, consommation) et des ménages modestes (crédit de substitution) rapportés au revenu disponible des salariés. Profils de Minsky calés sur les créances classées des entreprises privées fin 2024.</p>
+        </div>
+      </section>
       <section id="v-equa" hidden>
         <p class="lead"><strong>Le système dynamique de MOSAIC-K</strong>, bloc par bloc, tel qu'il est calculé par le simulateur. Les valeurs des paramètres sont celles du calage ; celles que vous modifiez avec les curseurs apparaissent en vert. Indices : <i>j</i> ∈ {A agriculture, I industrie, E électricité et gaz, C BTP-immobilier, S services, O pétrole brut, M mines} ; <i>h</i> ∈ {H1 ménages formels, H2 informels} ; <i>X</i><sub>−1</sub> désigne la valeur du trimestre précédent.</p>
         <div class="eq-bar">
@@ -2425,6 +2435,8 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         // rentabilité des banques : marge entre taux des crédits et des dépôts, rentabilité des fonds propres
         bk_marge: iL - iD, bk_net: Pb - Tb, bk_roe: (Pb - Tb) / Math.max(s.Eq_b, 1e-9),
         cr_dsrE: GOS[E] > 0 ? (INTL[E] + INTFX[E]) / Math.max(GOS[E], 1e-9) : 2.0,
+        // onglet Dette privée (affichage seulement) : charge de la dette des entreprises privées et des ménages
+        dp_int_ent: sum(MK.INT), dp_cf_ent: sum(MK.CF), dp_int_men: INT_M + INT_CC + i_CS * s.CS, dp_yd1: YD1,
       });
       // 20. Inflation par catégorie de ménages, inégalités, pauvreté par région (satellite)
       if (P.dist) {
@@ -2856,6 +2868,15 @@ const IND = [
     ["bv_pf_etrangers", "Actions détenues par les étrangers (fin d'année)", "Md TND", 1, 0, (q) => fin(q, h => h.bv_pf_etrangers)],
     ["bv_plus_values", "Plus-values des épargnants tunisiens", "Md TND", 1, 0, (q) => mean(q, h => h.bv_plus_values)],
     ["bv_effet_richesse", "Effet richesse sur la consommation (écart à fin 2023)", "Md TND", 2, 0, (q) => mean(q, h => h.bv_effet_richesse)],
+  ]],
+  ["Dette privée", [
+    ["dp_ent", "Dette des entreprises (dinars et devises)", "% PIB", 1, 0, (q) => fin(q, h => (h.L + h.LFX) / h.GDP) * 100],
+    ["dp_men", "Dette des ménages (habitat, consommation, crédit de substitution)", "% PIB", 1, 0, (q) => fin(q, h => (h.Mort + h.CC1 + (h.CS || 0)) / h.GDP) * 100],
+    ["dp_fx", "Dette en devises des entreprises", "% PIB", 1, -1, (q) => fin(q, h => h.LFX / h.GDP) * 100],
+    ["dp_charge_ent", "Intérêts des entreprises privées", "% de leur trésorerie", 1, -1, (q) => mean(q, h => h.dp_int_ent) / Math.max(mean(q, h => h.dp_cf_ent), 1e-9) * 100],
+    ["dp_charge_men", "Intérêts des ménages", "% du revenu disponible des salariés", 1, -1, (q) => mean(q, h => h.dp_int_men) / Math.max(mean(q, h => h.dp_yd1), 1e-9) * 100],
+    ["dp_flux", "Crédit nouveau net au secteur privé", "% PIB", 1, 0, (q) => mean(q, h => h.credit_flux) / mean(q, h => h.GDP) * 100],
+    ["dp_pertes", "Pertes des banques sur crédits", "% de l'encours", 2, -1, (q) => mean(q, h => h.wo) / Math.max(mean(q, h => h.L + h.Mort + h.CC1 + (h.CS || 0)), 1e-9) * 100],
   ]],
   ["Crises et vulnérabilités", [
     ["cr_indice", "Indice de vulnérabilité (0 à 100)", "", 0, -1, (q) => fin(q, h => vulnerabilite(h).indice)],
@@ -5152,7 +5173,7 @@ function afficherMC() {
   cmp.append(el("div", { class: "mc-wrap" }, t),
     el("p", { class: "note" }, `Chaque règle est appliquée seule à votre scénario (sans les règles cochées), avec les mêmes chocs aléatoires. En rouge : probabilité plus élevée qu'en l'absence de règle. Croissance : moyenne annuelle 2027-${FIN} ; chômage et dette : moyenne des tirages en ${FIN}.`));
 }
-const VUES = { "t-pivot": "v-pivot", "t-graph": "v-graph", "t-dette": "v-dette", "t-equa": "v-equa", "t-para": "v-para", "t-crises": "v-crises", "t-ineg": "v-ineg", "t-valid": "v-valid", "t-recon": "v-recon", "t-gouv": "v-gouv" };
+const VUES = { "t-pivot": "v-pivot", "t-graph": "v-graph", "t-dette": "v-dette", "t-dpriv": "v-dpriv", "t-equa": "v-equa", "t-para": "v-para", "t-crises": "v-crises", "t-ineg": "v-ineg", "t-valid": "v-valid", "t-recon": "v-recon", "t-gouv": "v-gouv" };
 // onglet Gouvernement : recettes, dépenses, financement du déficit (histogrammes empilés à la Kalecki) et réconciliation
 const GV_REV = ["TVA", "Droits et taxes à l'importation", "Droits de consommation (hors douane)", "Autres impôts indirects (enregistrement, timbre, produits pétroliers)",
   "Impôt sur le revenu", "Autres impôts directs", "Impôt sur les sociétés et les banques", "Cotisations sociales (caisses)", "Bénéfices de la BCT",
@@ -5171,7 +5192,7 @@ function carteEmpilee(box, titre, unite, AN, noms, vals, tot, libTot, cols) {
   const W = 760, l = 44, r = 12, nl = Math.ceil(noms.length / 2), t = 12 + nl * 16 + 10, H = t + 230, b = 24;
   let hi = 0, lo = 0;
   AN.forEach((y, i) => { let p = 0, n = 0; vals[i].forEach((v) => { if (v > 0) p += v; else n += v; }); hi = Math.max(hi, p, tot[i]); lo = Math.min(lo, n, tot[i]); });
-  const tk = niceTicks(lo, hi), vmin = tk[0], vmax = tk[tk.length - 1];
+  const tk = niceTicks(lo, hi * (1 - 1e-9)), vmin = tk[0], vmax = tk[tk.length - 1];
   const Y = (v) => t + (vmax - v) / (vmax - vmin) * (H - t - b);
   const band = (W - l - r) / AN.length, bw = band * 0.6, X = (i) => l + i * band + (band - bw) / 2;
   const sx = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": titre });
@@ -5257,6 +5278,40 @@ function rendreGouvernement() {
   ];
   $("#gv-table").replaceChildren(el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Poste"), ...AN.map((y) => el("th", {}, String(y))))), el("tbody", {}, ...rows)));
 }
+// onglet Dette privée : encours par emprunteur, profils de Minsky, charge de la dette, impulsion du crédit (Keen)
+const DP_STOCK = ["Entreprises, en dinars", "Entreprises, en devises", "Ménages : crédit à l'habitat", "Ménages : crédit à la consommation", "Ménages modestes : crédit de substitution"];
+const DP_COL = ["var(--ref)", "color-mix(in srgb, var(--ref) 45%, var(--panel))", "var(--good)", "var(--warn)", "color-mix(in srgb, var(--warn) 45%, var(--panel))"];
+function rendreDettePrivee() {
+  const H = RES.perso && RES.perso.H;
+  if (!H || $("#v-dpriv").hidden) return;
+  const finA = finAnnee(H);
+  const trims = (y) => H.filter((h) => Math.floor(h.an - 1e-9) === y);
+  const AN = Object.keys(finA).map(Number).filter((y) => y >= 2024 && y <= FIN && trims(y).length).sort((a, b) => a - b);
+  const moy = (y, f) => { const q = trims(y); return q.reduce((a, h) => a + f(h), 0) / Math.max(q.length, 1); };
+  const stock = (h) => [h.L, h.LFX, h.Mort, h.CC1, h.CS || 0];
+  const S = AN.map((y) => stock(finA[y])), pib = AN.map((y) => moy(y, (h) => h.GDP)), tot = S.map((v) => v.reduce((a, x) => a + x, 0));
+  const box = $("#dp-charts"); box.replaceChildren();
+  carteEmpilee(box, "Dette privée par emprunteur", "% du PIB, fin d'année ; le point noir donne le total", AN, DP_STOCK, S.map((v, i) => v.map((x) => 100 * x / pib[i])), tot.map((v, i) => 100 * v / pib[i]), "dette privée totale", DP_COL);
+  const MK = AN.map((y) => { const h = finA[y]; return [100 * h.mk_hedge, 100 * h.mk_spec, 100 * h.mk_ponzi]; });
+  carteEmpilee(box, "Dette des entreprises privées selon les profils de Minsky", "% de la dette des entreprises privées, fin d'année", AN, ["Couverte (trésorerie ≥ intérêts + capital)", "Spéculative (trésorerie ≥ intérêts seulement)", "Ponzi (trésorerie < intérêts)"], MK, MK.map(() => 100), "total", ["var(--good)", "var(--warn)", "var(--bad)"]);
+  ["dp_charge_ent", "dp_charge_men", "dp_flux", "cr_gap", "dp_pertes", "cr_car", "dp_fx", "cr_ponzi"].forEach((id) => carteGraphique(box, id));
+  // tableau annuel
+  const flux = AN.map((y) => moy(y, (h) => h.credit_flux)), pertes = AN.map((y) => moy(y, (h) => h.wo));
+  const fluxPrec = (i) => (i > 0 ? flux[i - 1] / pib[i - 1] : NaN);
+  const f1 = (v) => (isFinite(v) ? fr(v, 1) : "–"), pc = (v) => (isFinite(v) ? fr(v, 1) + " %" : "–");
+  const tr = (nom, v, cls, fmt) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", { class: x < -0.05 ? "neg" : "" }, (fmt || f1)(x))));
+  const grp = (nom) => el("tr", { class: "grp" }, el("th", {}, nom), ...AN.map(() => el("td", {}, "")));
+  const ind = (id) => AN.map((y) => (RES.perso.an[y] ? RES.perso.an[y][id] : NaN));
+  const rows = [
+    grp("Encours"), ...DP_STOCK.map((n, k) => tr(n, S.map((v) => v[k]))), tr("Dette privée totale", tot, "idx"), tr("Dette privée totale, % du PIB", tot.map((v, i) => 100 * v / pib[i]), "", pc),
+    grp("Flux"), tr("Crédit nouveau net", flux), tr("Crédit nouveau net, % du PIB", flux.map((v, i) => 100 * v / pib[i]), "", pc),
+    tr("Impulsion du crédit (Keen), points de PIB", flux.map((v, i) => 100 * (v / pib[i] - fluxPrec(i)))), tr("Pertes des banques sur crédits", pertes),
+    grp("Charge et fragilité"), tr("Intérêts des entreprises privées, % de leur trésorerie", ind("dp_charge_ent"), "", pc), tr("Intérêts des ménages, % du revenu des salariés", ind("dp_charge_men"), "", pc),
+    tr("Entreprises en profil spéculatif", MK.map((v) => v[1]), "", pc), tr("Entreprises en profil Ponzi", MK.map((v) => v[2]), "", pc),
+    tr("Fonds propres des banques, % des crédits", ind("cr_car"), "", pc),
+  ];
+  $("#dp-table").replaceChildren(el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Poste"), ...AN.map((y) => el("th", {}, String(y))))), el("tbody", {}, ...rows)));
+}
 // onglet Réconciliation : matrice des bilans (actifs − passifs = 0 par instrument), capacités de financement, identités
 const RC_SECT = ["Ménages salariés", "Autres ménages", "Entreprises", "Banques", "État", "BCT", "Reste du monde"];
 let rcAn = null;
@@ -5314,11 +5369,12 @@ for (const [b, v] of Object.entries(VUES)) $("#" + b).addEventListener("click", 
   if (b === "t-valid") rendreValidation();
   if (b === "t-recon") rendreReconciliation();
   if (b === "t-gouv") rendreGouvernement();
+  if (b === "t-dpriv") rendreDettePrivee();
 });
 let attente = null;
 function maj() {
   if (attente) return;
-  attente = requestAnimationFrame(() => { attente = null; recalculerPerso(); rendreKpis(); rendrePivot(); rendreGraphiques(); rendreDette(); rendreValeursEq(); if (VUES["t-crises"] && !$("#v-crises").hidden) rendreCrises(); if (!$("#v-ineg").hidden) rendreInegalites(); if (!$("#v-recon").hidden) rendreReconciliation(); if (!$("#v-gouv").hidden) rendreGouvernement(); });
+  attente = requestAnimationFrame(() => { attente = null; recalculerPerso(); rendreKpis(); rendrePivot(); rendreGraphiques(); rendreDette(); rendreValeursEq(); if (VUES["t-crises"] && !$("#v-crises").hidden) rendreCrises(); if (!$("#v-ineg").hidden) rendreInegalites(); if (!$("#v-recon").hidden) rendreReconciliation(); if (!$("#v-gouv").hidden) rendreGouvernement(); if (!$("#v-dpriv").hidden) rendreDettePrivee(); });
 }
 construirePanneau();
 rendrePick();

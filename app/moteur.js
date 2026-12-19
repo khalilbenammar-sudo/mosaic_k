@@ -1398,6 +1398,8 @@
         // rentabilité des banques : marge entre taux des crédits et des dépôts, rentabilité des fonds propres
         bk_marge: iL - iD, bk_net: Pb - Tb, bk_roe: (Pb - Tb) / Math.max(s.Eq_b, 1e-9),
         cr_dsrE: GOS[E] > 0 ? (INTL[E] + INTFX[E]) / Math.max(GOS[E], 1e-9) : 2.0,
+        // onglet Dette privée (affichage seulement) : charge de la dette des entreprises privées et des ménages
+        dp_int_ent: sum(MK.INT), dp_cf_ent: sum(MK.CF), dp_int_men: INT_M + INT_CC + i_CS * s.CS, dp_yd1: YD1,
       });
       // 20. Inflation par catégorie de ménages, inégalités, pauvreté par région (satellite)
       if (P.dist) {

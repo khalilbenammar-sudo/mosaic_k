@@ -1962,3 +1962,15 @@ Indicateur satellite, sans rétroaction sur le modèle (qui ne distingue pas les
 ## 61. Impôt sur le revenu séparé (OpenFisca) : testé et rejeté
 
 OpenFisca Tunisie (barème 2026) donne un taux effectif légal d'IR + contribution sociale de solidarité de 13 à 15,5 % sur la masse salariale du modèle (salaire moyen 2,4 SMIG dans le privé, 5,4 SMIG dans le public), contre 20 % appliqués aujourd'hui à toute la masse salariale. Variante testée : 14,2 % sur les salaires et un taux de 14,8 % sur les revenus du capital des ménages H1, calé pour garder l'IR total de 2024 (11,2 Md TND). Résultat de la rétrosimulation : perte 43,7 (contre 44,7), écart de dette 2024 de −3,0 pt (contre −3,9), mais l'écart de change de 2024 passe de 14,96 % à 15,91 % et le critère de change (seuil 15 %) échoue : 3/4. Conformément à la règle du projet, la variante n'est pas retenue. Fichiers : `openfisca_salaries_types_2026.csv`, `openfisca_taux_moyen_masse_salariale.csv`.
+
+## 62. Onglet « Dette privée » (simulateurs 2036 et 2031)
+
+Un onglet dédié rassemble ce que le modèle dit de la dette des entreprises et des ménages :
+
+- encours par emprunteur (entreprises en dinars et en devises, crédit à l'habitat, crédit à la consommation, crédit de substitution aux ménages modestes), en % du PIB ;
+- répartition de la dette des entreprises privées entre profils de Minsky (couverte, spéculative, Ponzi) ;
+- charge d'intérêts des entreprises privées (en % de leur trésorerie) et des ménages (en % du revenu disponible des salariés) ;
+- crédit nouveau net, impulsion du crédit au sens de Keen, écart du crédit à sa tendance, pertes des banques, fonds propres des banques, dette en devises ;
+- un tableau annuel en milliards de dinars courants.
+
+Ces indicateurs figurent aussi dans le groupe « Dette privée » de la liste des indicateurs. Le moteur JavaScript expose quatre sorties d'affichage supplémentaires (`dp_int_ent`, `dp_cf_ent`, `dp_int_men`, `dp_yd1`) ; aucune équation n'est modifiée : la parité avec Python, les 18 tests et le rétro-test 2015-2024 sont inchangés.
