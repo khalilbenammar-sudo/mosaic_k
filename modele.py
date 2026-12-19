@@ -936,7 +936,19 @@ def scenario_reformes(variante="centrale", sans=()):
 
 
 TRIMESTRIELS = ("monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi",
-                "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit")
+                "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple")
+# « Croissance sobre » (décembre 2026) : le programme sans ses paris lointains, sous la contrainte extérieure
+SOBRE = dict(sans=("nucleaire", "libye"), transfo=0.5, ren_GW_add=0.5)
+
+
+def croissance_sobre(d, an):
+    """Programme de réformes sans le nucléaire ni le pôle libyen, gain d'exportations de la transformation
+    structurelle réduit de moitié, 0,5 GW/an de solaire et d'éolien en plus à partir de 2027."""
+    d = reformes(d, an, "centrale", SOBRE["sans"])
+    d["transfo"] = d["transfo"] * SOBRE["transfo"]
+    if an >= 2027:
+        d["ren_GW"] = d["ren_GW"] + SOBRE["ren_GW_add"]
+    return d
 VARIANTES_SCANDALES = {"sans_scandales": "aucun", "scandales_severe": "severe"}
 
 
@@ -1080,6 +1092,8 @@ def scenario(nom):
             return therapie_choc(exo_reference(int(np.floor(an + 1e-9))), an, credit=(nom == "therapie_choc_credit"))
         if nom in TRIMESTRIELS:
             d = exo_reference(int(np.floor(an + 1e-9)))
+            if nom == "triple":       # catastrophe : climat, pétrole et gaz, resserrement monétaire mondial sévère
+                return choc_monetaire(choc_energie(choc_climat(d, int(np.floor(an + 1e-9))), an), an, severe=True)
             if nom != "energie":
                 d = choc_monetaire(d, an, severe=(nom == "monetaire_severe"))
             if nom in ("energie", "double", "double_fmi"):
@@ -1107,6 +1121,8 @@ def scenario(nom):
             return politique(d, an, "sans_bct")
         if nom == "reformes":
             return reformes(d, an, "centrale")
+        if nom == "croissance_sobre":
+            return croissance_sobre(d, an)
         if nom.startswith("reformes_"):
             return reformes(d, an, nom.split("_", 1)[1])
         raise ValueError(nom)
@@ -1120,9 +1136,11 @@ SCENARIOS = {
     "reformes": "Programme d'ensemble : toutes les mesures retenues (2027)",
     "reformes_prudente": "Programme d'ensemble : variante prudente",
     "reformes_succes": "Programme d'ensemble : variante succès",
+    "croissance_sobre": "Croissance sobre : réformes sans paris lointains, sous la contrainte extérieure (Thirlwall)",
     "choc": "Double choc climatique et énergétique (sécheresse, gaz, alimentation)",
     "choc_fmi": "Double choc climatique et énergétique + programme FMI",
     "double": "Double choc monétaire et énergétique",
+    "triple": "Catastrophe : choc climatique, pétrolier et monétaire sévère ensemble (fin 2026)",
     "sans_financement_bct": "Fin du financement direct par la BCT (2027)",
     "therapie_choc": "Thérapie de choc à l'argentine (dévaluation, austérité, fin du financement BCT, 2027)",
     "therapie_choc_credit": "Thérapie de choc à l'argentine, puis cycle du crédit (boom 2028-2029, hausse des taux 2030)",

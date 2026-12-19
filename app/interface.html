@@ -1078,7 +1078,7 @@ if (pv.slice.scenario !== "perso" && !(pv.slice.scenario in ET.scenarios)) pv.sl
 pv.reduc = pv.reduc || "valeur";       // pour l'année en filtre : valeur | moy | cumul | min | max
 pv.an1 = pv.an1 || 2024; pv.an2 = Math.min(pv.an2 || FIN, FIN); pv.an1 = Math.min(pv.an1, FIN); if (pv.slice.annee > FIN) pv.slice.annee = FIN;
 pv.groupes = pv.groupes || IND.map(g => g[0]);
-pv.membres = { scenario: new Set(pv.membresSc || ["perso", "reference", "reformes", "reformes_prudente", "reformes_succes", "double", "sans_financement_bct"]) };
+pv.membres = { scenario: new Set(pv.membresSc || ["perso", "reference", "reformes", "reformes_prudente", "reformes_succes", "croissance_sobre", "double", "triple", "sans_financement_bct"]) };
 const sauverPivot = () => store.set(PFX + "pivot", { ...pv, membres: undefined, membresSc: [...pv.membres.scenario] });
 
 function membres(dim) {
