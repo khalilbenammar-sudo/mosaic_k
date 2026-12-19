@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Données de calibrage de MOSAIC-K pour la Tunisie, année de base 2024.
 

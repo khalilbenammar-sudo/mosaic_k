@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Simulation des quatre scénarios de MOSAIC-K, export des résultats annuels (CSV)
 et tableau de bord graphique (PNG).

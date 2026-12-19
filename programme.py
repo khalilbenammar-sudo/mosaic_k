@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Programme d'ensemble (décembre 2026) : toutes les mesures retenues prises ensemble.
 
 Écrit :

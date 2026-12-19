@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Test de MOSAIC-K sur le passé : simulation 2015-2024 à partir de la situation de fin 2014, face aux données
 observées. Le modèle de 2024 n'est pas modifié : ce module remplace, le temps d'une simulation, les données de

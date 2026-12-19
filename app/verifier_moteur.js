@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 // Vérifie que le moteur JavaScript reproduit le modèle Python (node verifier_moteur.js)
 const fs = require("fs");
 const path = require("path");

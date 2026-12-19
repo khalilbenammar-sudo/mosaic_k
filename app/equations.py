@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Équations et paramètres de MOSAIC-K, pour l'onglet « Équations et paramètres » du simulateur.
 
 Les équations sont écrites en LaTeX ci-dessous, fidèlement à moteur.js / modele.py, puis converties

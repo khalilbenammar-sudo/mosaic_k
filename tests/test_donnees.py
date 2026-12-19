@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Règles que chaque donnée de donnees_tunisie.py doit respecter.
 
 Une donnée mal saisie (unité, virgule, signe) est arrêtée ici, avant d'atteindre le modèle.

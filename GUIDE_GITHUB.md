@@ -19,7 +19,7 @@ Le dernier contrôle applique votre principe : « si le test passe moins bien, n
 ## Étape 2 : auteur et licences (déjà faits)
 
 1. `CITATION.cff` : auteur renseigné (Khalil Ben Ammar).
-2. Licences en place : MIT pour le code (`LICENSE`), CC BY 4.0 pour les textes, données compilées et figures (`LICENSE-CC-BY-4.0.md`).
+2. Licences en place : GNU AGPL v3 ou ultérieure pour le code (`LICENSE`), CC BY 4.0 pour les textes, données compilées et figures (`LICENSE-CC-BY-4.0.md`).
 
 ## Étape 3 : créer le dépôt privé (5 minutes)
 

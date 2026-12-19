@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Rétrosimulation 2015-2024 : aucune modification ne doit dégrader le test.
 
 Principe : « si le test passe moins bien, ne le faites pas, parce que la réalité ne saurait être changée ».

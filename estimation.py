@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Estimation économétrique des fonctions de comportement de MOSAIC-K sur données tunisiennes.
 

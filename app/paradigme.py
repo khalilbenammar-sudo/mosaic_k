@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Schéma du paradigme de MOSAIC-K : les boucles de rétroaction qui relient les blocs du modèle.
 
 Le schéma est décrit ici (nœuds, liens signés, groupes), mis en page par Graphviz (dot) au moment de

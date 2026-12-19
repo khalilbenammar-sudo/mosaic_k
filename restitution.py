@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Restitution détaillée de MOSAIC-K :
   1. PIB par secteur (optique production) ;

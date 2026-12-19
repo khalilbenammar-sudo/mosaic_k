@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Crises dans MOSAIC-K 2031 : diagrammes de phase (Goodwin, Keen, contrainte extérieure, dette publique),
 profils de Minsky, carte de chaleur des vulnérabilités, et résultats des simulations de Monte-Carlo

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 MOSAIC-K 2031 : variante du modèle où le chèque post-daté ne sert plus du tout de crédit.
 

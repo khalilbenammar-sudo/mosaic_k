@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Exporte le modèle calé sur 2024 (paramètres, stocks et retards initiaux, tranches de dette extérieure)
 dans app/etat_initial.json, que l'application web lit pour simuler en temps réel.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 // Simulations de Monte-Carlo de MOSAIC-K 2031 : probabilités de crise par scénario et par règle de prévention.
 // Usage : node crises_mc.js [N] [--principal]   → ../resultats_crises.json (ou ../resultats_crises_principal.json)
 // Les chocs aléatoires (récoltes, tourisme, énergie, taux mondiaux, arrêts brutaux, croissance mondiale) sont

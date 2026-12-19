@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 /* MOSAIC-K — moteur de simulation en JavaScript.
  * Traduction fidèle de MosaicK._flux / pas / simuler (modele.py), à partir du point de départ calé
  * en Python (etat_initial.json, produit par exporter_etat.py). Vérifié contre le modèle Python par

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Les identités comptables du modèle tiennent dans chaque scénario."""
 import pytest
 import modele as m

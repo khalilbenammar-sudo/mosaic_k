@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Inflation par catégorie de ménages, inégalités (Gini) et pauvreté par région pour MOSAIC-K.
 

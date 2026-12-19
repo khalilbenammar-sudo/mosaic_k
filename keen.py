@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Les idées de Steve Keen dans MOSAIC-K : résultats et graphique (keen.png, resultats_keen.csv).
 

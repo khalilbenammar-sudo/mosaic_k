@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Le simulateur JavaScript reproduit exactement le modèle Python."""
 import os
 import shutil

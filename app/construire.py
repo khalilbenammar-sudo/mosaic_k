@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Assemble l'application en un seul fichier : simulateur.html (interface + moteur + point de départ calé
 + équations converties en MathML + police mathématique embarquée).
 Usage : python exporter_etat.py && python exporter_etat.py --2031 && python app/construire.py   (pandoc requis pour les équations)"""

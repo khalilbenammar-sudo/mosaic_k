@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 Dette extérieure de l'État : lignes de crédit et échéancier contractuel du stock existant (fin 2024).
 

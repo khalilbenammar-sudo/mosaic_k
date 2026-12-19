@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """
 La Bourse de Tunis (BVMT) dans MOSAIC-K : prévisions du TUNINDEX par scénario, sensibilité aux hypothèses
 de valorisation, et contribution de la Bourse à l'économie (effet richesse, financement des entreprises).
