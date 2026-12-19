@@ -608,6 +608,8 @@ const IND = [
   ["Finances publiques", [
     ["deficit", "Déficit public", "% PIB", 1, -1, (q) => mean(q, h => h.DEF) / mean(q, h => h.GDP) * 100],
     ["dette_pub", "Dette publique", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now) * 100],
+    ["fonds_souverain", "Fonds souverain pétrolier (actifs à l'étranger)", "% PIB", 1, 1, (q) => fin(q, h => h.fsw || 0) * 100],
+    ["dette_nette", "Dette publique nette du fonds souverain", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now - (h.fsw || 0)) * 100],
     ["interets_pub", "Intérêts de la dette publique", "% PIB", 1, -1, (q) => mean(q, h => h.INT_G) / mean(q, h => h.GDP) * 100],
     ["subvention", "Subvention énergétique", "% PIB", 1, 0, (q) => mean(q, h => h.subsidy) / mean(q, h => h.GDP) * 100],
     ["inv_public", "Investissement public (APU + entreprises publiques)", "% PIB", 1, 1, (q) => mean(q, h => h.PP.I_pub) / mean(q, h => h.GDP) * 100],
@@ -1960,7 +1962,7 @@ const GV_REV = ["TVA", "Droits et taxes à l'importation", "Droits de consommati
   "Dividendes des entreprises et banques publiques", "Excédent sur les prix de l'énergie", "Écart de calage (déficit 2024)", "Mesures de consolidation (dette > 90 % du PIB)"];
 const GV_DEP = ["Salaires de la fonction publique", "Achats de biens et services", "Transferts et aides sociales", "Prestations des caisses sociales", "Subventions",
   "Intérêts de la dette", "Investissement public (dont eau)", "Recapitalisations et garanties"];
-const GV_FIN = ["BCT", "Ménages et non-banques", "Banques", "Emprunts extérieurs de marché, nets", "Prêts concessionnels", "Financement exceptionnel (type FMI)"];
+const GV_FIN = ["BCT", "Ménages et non-banques", "Banques", "Emprunts extérieurs de marché, nets", "Prêts concessionnels", "Financement exceptionnel (type FMI)", "Versements au fonds souverain (−)"];
 const GV_COL = ["var(--ref)", "color-mix(in srgb, var(--ref) 50%, var(--panel))", "var(--bad)", "var(--warn)", "var(--good)", "var(--accent)",
   "color-mix(in srgb, var(--good) 50%, var(--panel))", "color-mix(in srgb, var(--warn) 50%, var(--panel))", "var(--base)",
   "color-mix(in srgb, var(--bad) 50%, var(--panel))", "color-mix(in srgb, var(--accent) 50%, var(--panel))", "var(--ink3)", "color-mix(in srgb, var(--ink3) 45%, var(--panel))"];

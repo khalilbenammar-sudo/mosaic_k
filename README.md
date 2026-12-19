@@ -2063,3 +2063,18 @@ Scénarios ajoutés (`modele.OFFSHORE`, fonction `offshore` ; on retient le plus
 | Change 2036 (2024 = 1) | 1,63 | 1,59 | 1,50 | 1,21 | 1,49 | 1,42 |
 
 Les hydrocarbures desserrent la contrainte extérieure plus qu'ils ne portent la croissance ; avec des découvertes majeures, syndrome hollandais (appréciation du dinar, perte de compétitivité de l'industrie, de l'agriculture et du tourisme, chômage à 18 %). `triple_offshore` : dans la catastrophe, inflation moyenne 2027-2036 de 18,3 à 14,5 %, dépréciation 2036 de 5,4 à 3,9 fois, mais trop tard pour éviter la crise initiale. Conclusion : traiter la rente comme un coussin de devises et de finances publiques (fonds souverain, stérilisation). Parité vérifiée ; 34 tests au vert ; article de travail, section 7, tableau 10.
+
+## 69. Fonds souverain à la norvégienne
+
+Nouveau stock `FSW` (actifs étrangers de l'État, en devises), cohérent stock-flux : à partir de la première production (2029), toute la rente pétrolière de l'État (dividendes et impôt sur les sociétés de la branche pétrole, excédent éventuel de la péréquation énergétique) est placée à l'étranger (`x["fsw"] = 1`) ; le budget ne reçoit que 3 % de la valeur du fonds par an (`x["fsw_r"]`) ; les revenus du fonds (taux mondial) sont réinvestis. Écritures : `dB` augmente du versement net (l'État emprunte ce que la rente aurait remboursé), sortie de capitaux du même montant dans la balance des paiements (les devises ne gonflent plus les réserves de la BCT), revenu du fonds dans le solde courant et dans la capacité de financement de l'État. Identités vérifiées (somme des capacités de financement nulle). Onglet Gouvernement : ligne « Versements au fonds souverain (−) ». Indicateurs : fonds souverain et dette nette du fonds (% du PIB).
+
+| | `offshore` | `norvege` | `offshore_haute` | `norvege_haute` |
+|---|---|---|---|---|
+| Croissance 2025-2036 (%/an) | 1,50 | 1,54 | 1,20 | 1,35 |
+| Croissance 2031-2036 (%/an) | 1,36 | 1,43 | 0,65 | 0,94 |
+| Chômage 2036 (%) | 15,6 | 15,4 | 18,1 | 17,0 |
+| Change 2036 (2024 = 1) | 1,50 | 1,54 | 1,21 | 1,34 |
+| Fonds souverain 2036 (% PIB) | 0 | 2,3 | 0 | 7,6 |
+| Dette publique 2036, brute / nette (% PIB) | 82 / 82 | 83 / 80 | 81 / 81 | 83 / 76 |
+
+Le fonds réduit de moitié environ le syndrome hollandais sans le supprimer : la facture énergétique plus faible gonfle encore les réserves, et le pétrole emploie peu. Les scénarios existants ne changent pas (vérifié). Parité vérifiée ; 36 tests au vert ; article, section 7, tableau 11.

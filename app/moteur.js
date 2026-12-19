@@ -442,6 +442,12 @@
         if (nom === "sans_financement_bct") return politique(d, an, "sans_bct");
         if (nom === "reformes") return reformes(d, an, "centrale");
         if (nom === "croissance_sobre") return sobre(d, an);
+        if (nom === "norvege" || nom === "norvege_haute") {   // fonds souverain à la norvégienne dès 2029
+          const v = nom === "norvege" ? "centrale" : "haute";
+          const r = offshore(d, an, v);
+          if (an >= OFFSHORE[v].debut) { r.fsw = 1.0; r.fsw_r = 0.03; }
+          return r;
+        }
         if (nom === "sobre_offshore") return offshore(sobre(d, an), an, "centrale");
         if (nom.startsWith("offshore")) return offshore(d, an, nom.includes("_") ? nom.split("_").slice(1).join("_") : "centrale");
         if (nom.startsWith("reformes_")) return reformes(d, an, nom.split("_").slice(1).join("_"));
@@ -1133,6 +1139,9 @@
       const INT_G = iB * s.B + INT_new + INT_L;
       const EXP = WG + Gpur_nom + SB + SS + Math.max(subsidy, 0) + INT_G + INVG + INV_des + INV_irr + RECAP + GAR;
       const DEF = EXP - REV;
+      // fonds souverain à la norvégienne (voir modele.py)
+      const INC_FSW = x.r_w * e * (s.FSW || 0);
+      const PURCH = xget("fsw", 0) > 0 ? xget("fsw", 0) * (Div_pub[O] + Tc[O] + Math.max(-subsidy, 0)) - xget("fsw_r", 0.03) * e * (s.FSW || 0) : 0;
       const cov_T = P.cov_T + xget("cov_T_add", 0);    // règle de réserves : cible relevée
       const res_gap = P.phiR * Math.max(0, cov_T - cover) * lag.M_ann * e / 12;
       const need_fx = P.phiG * Math.max(0, -lag.TB) * Math.max(0, 1 - Math.max(0, cover - cov_T) / cov_T);
@@ -1140,7 +1149,7 @@
       const repay_fx = P.aG * e * s.FXG + AMORT_L;
       const CONC = x.conc * GDPp;
       const NFX_G = gross_fx - repay_fx;
-      const dB = DEF - NFX_G - CONC;
+      const dB = DEF - NFX_G - CONC + PURCH;
       const fin_bct = xget("fin_bct", 0) + xget("fin_bct_add", 0) * GDPp + xget("gc_bct", 0) * Math.max(SB_cc, 0) + xget("jub_comp", 0);
       const dBcb = Math.max(0, fin_bct) + P.theta_cb * Math.max(dB - Math.max(0, fin_bct), 0);
       const dB1 = 0.5 * (P.omegaB * Math.max(s.Dep1 + s.B1, 0) - s.B1);
@@ -1149,14 +1158,14 @@
       const X_nom = dot(px, Xr);
       const TB = X_nom - M_total;
       const INC_out = sum(INTFX) + INT_new + INT_L + sum(Div_row) + iD * s.DepRoW;
-      const INC_in = x.r_w * e * s.Res;
+      const INC_in = x.r_w * e * s.Res + INC_FSW;
       const REM = e * Rem_fx;
       const CA = TB - INC_out + INC_in + REM;
       const dDepRoW = P.nu_d * e * Rem_f * Math.max(0, 1 - 3 * (prem - P.pr0)) - (P.wd + xget("wd_add", 0)) * s.DepRoW;
       const FX2_T = P.phi_fx2 * YD[1] / e;
       const CONV = 0.5 * Math.max(0, s.FX2 - FX2_T);
       const dFX2 = Rem_inf - M_inf - S_par_F - CONV;
-      let FIN_in = NFX_G + CONC + sum(NB_fx) + FDI + dDepRoW - e * dFX2;
+      let FIN_in = NFX_G + CONC + sum(NB_fx) + FDI + dDepRoW - e * dFX2 - PURCH - INC_FSW;
       let dRes_d = CA + FIN_in;
       const Res_min = P.cov_min * (M_total / e) / 12;
       const Res_proj = s.Res + Math.max(dt, 0.25) * dRes_d / e;
@@ -1168,14 +1177,14 @@
       const NL1 = YD1 - Crealized[0] - Hs[0] + spec + wo_m + wo_cc;
       const NL2 = YD2 - Crealized[1] - Hs[1] + wo_cs;
       const NLF = sum(GIF.map((g, j) => g - INV[j] - land_buy[j] + wo[j]));
-      const NLB = REb + RECAP + GAR, NLG = REV - EXP, NLW = -CA;
+      const NLB = REb + RECAP + GAR, NLG = REV - EXP + INC_FSW, NLW = -CA;
       const sum_NL = NL1 + NL2 + NLF + NLB + NLG + NLW;
       // onglet Gouvernement : recettes, dépenses et financement du déficit, poste par poste (flux annualisés) ;
       // somme des recettes = REV, somme des dépenses = EXP, somme du financement = EXP − REV
       const GOV_out = {
         rev: [VAT, TARIF, OTH_p[0], OTH_p[1], tw * (sum(WB) + WG + OCb), OTH_p[2], sum(Tc) + Tb, sum(SCv), CB_prof, sum(Div_pub) + Divb_pub, Math.max(-subsidy, 0), OTH_p[3], OTH_p[4]],
         dep: [WG, Gpur_nom, SB, SS, Math.max(subsidy, 0), INT_G, INVG + INV_des + INV_irr, RECAP + GAR],
-        fin: [dBcb, dB1, dB - EM - dBcb - dB1, NFX_G, CONC, EM],
+        fin: [dBcb, dB1, dB - EM - dBcb - dB1, NFX_G, CONC, EM, -PURCH],
         REV, EXP, DEF,
       };
 
@@ -1305,6 +1314,7 @@
       s.Bcb += dt * dBcb;
       s.FXG += dt * (gross_fx - P.aG * e * s.FXG) / e;
       s.FXC += dt * CONC / e;
+      s.FSW = (s.FSW || 0) + dt * (PURCH + INC_FSW) / e;
       s.FXL = s.FXL.map((v, k) => v - dt * P_leg[k]);
       s.DepRoW += dt * dDepRoW;
       s.Res += dt * dRes;
@@ -1411,7 +1421,7 @@
         M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
         mon_credit: sum(s.L) + s.Mort + s.CS + s.CC1, mon_etat: s.B - s.B1, mon_ext: e * s.Res,
         mon_autres: -(s.Eq_b + s.NWcb + s.DepRoW + P.part_dep1_hors_m3 * s.Dep1),
-        Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, extd_now: lag.extd, CAR_now: lag.CAR,
+        Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, fsw: e * (s.FSW || 0) / Math.max(GDPp, 1e-9), extd_now: lag.extd, CAR_now: lag.CAR,
         M_rat, cum_rat: e * s.cum_rat, cover_sr, cover_net, s_pen,
         fe_K: s.fe_K !== undefined ? s.fe_K : 1, fe_s: fe.s, fe_d: fe.d, fe_marge: fe.marge, fe_prime: fe.prime,
         carb_part: c_f, carb_val: c_f * (P.cf_phi || 0) * spendE0, carb_rente: (1 - (P.cf_kfx || 0)) * c_f * (P.cf_phi || 0) * spendE0,

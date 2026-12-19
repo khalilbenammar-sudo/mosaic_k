@@ -967,6 +967,15 @@ def offshore(d, an, variante="centrale"):
     return d
 
 
+def norvege(d, an, variante="haute"):
+    """Hydrocarbures en mer avec un fonds souverain à la norvégienne dès la première production (2029) : toute la rente
+    pétrolière de l'État est placée à l'étranger, le budget n'en reçoit que 3 % de la valeur du fonds par an."""
+    d = offshore(d, an, variante)
+    if an >= OFFSHORE[variante]["debut"]:
+        d["fsw"] = 1.0; d["fsw_r"] = 0.03
+    return d
+
+
 def croissance_sobre(d, an):
     """Programme de réformes sans le nucléaire ni le pôle libyen, gain d'exportations de la transformation
     structurelle réduit de moitié, 0,5 GW/an de solaire et d'éolien en plus à partir de 2027."""
@@ -1158,6 +1167,10 @@ def scenario(nom):
             return reformes(d, an, "centrale")
         if nom == "croissance_sobre":
             return croissance_sobre(d, an)
+        if nom == "norvege":
+            return norvege(d, an, "centrale")
+        if nom == "norvege_haute":
+            return norvege(d, an, "haute")
         if nom == "sobre_offshore":
             return offshore(croissance_sobre(d, an), an, "centrale")
         if nom.startswith("offshore"):
@@ -1180,6 +1193,8 @@ SCENARIOS = {
     "offshore_prudente": "Hydrocarbures en mer, variante prudente : 35 kb/j et 25 % du gaz importé remplacé en 2033",
     "offshore_haute": "Hydrocarbures en mer, découvertes majeures : 80 kb/j et 80 % du gaz importé remplacé en 2034",
     "sobre_offshore": "Croissance sobre + hydrocarbures en mer",
+    "norvege": "Hydrocarbures en mer (45 kb/j) avec fonds souverain à la norvégienne (rente placée à l'étranger, règle des 3 %)",
+    "norvege_haute": "Découvertes majeures (80 kb/j) avec fonds souverain à la norvégienne",
     "choc": "Double choc climatique et énergétique (sécheresse, gaz, alimentation)",
     "choc_fmi": "Double choc climatique et énergétique + programme FMI",
     "double": "Double choc monétaire et énergétique",
@@ -1445,6 +1460,7 @@ class MosaicK:
         s["FXG"] = 0.0
         s["FXC"] = 0.0
         s["FXI"] = 0.0
+        s["FSW"] = 0.0      # fonds souverain pétrolier (actifs étrangers de l'État, en devises), modèle norvégien
         s["DepRoW"] = HY["depots_non_residents"]
         s["FX2"] = HY["devises_informelles"]
         s["DepF"] = P["omega_f"] * s["w"] * NF
@@ -2633,6 +2649,14 @@ class MosaicK:
                  + INT_L)
         EXP = (WG + Gpur_nom + SB + SS + max(subsidy, 0.0) + INT_G + INVG + INV_des + INV_irr + RECAP + GAR)
         DEF = EXP - REV
+        # fonds souverain à la norvégienne : la rente pétrolière de l'État (dividendes et impôt sur les sociétés de la
+        # branche pétrole, excédent de la péréquation énergétique) est placée à l'étranger ; le budget ne reçoit que
+        # fsw_r (3 %) de la valeur du fonds ; les revenus du fonds sont réinvestis
+        INC_FSW = x["r_w"] * e * s["FSW"]
+        if x.get("fsw", 0.0) > 0:
+            PURCH = x["fsw"] * (Div_pub[O] + Tc[O] + max(-subsidy, 0.0)) - x.get("fsw_r", 0.03) * e * s["FSW"]
+        else:
+            PURCH = 0.0
         TB_prev = lag["TB"]
         cov_T = P["cov_T"] + x.get("cov_T_add", 0.0)     # règle de réserves : cible relevée
         res_gap = P["phiR"] * max(0.0, cov_T - cover) * lag["M_ann"] * e / 12
@@ -2641,7 +2665,7 @@ class MosaicK:
         repay_fx = P["aG"] * e * s["FXG"] + AMORT_L
         CONC = x["conc"] * GDPp
         NFX_G = gross_fx - repay_fx                       # emprunts nets sur les marchés (dinars)
-        dB = DEF - NFX_G - CONC     # (le financement exceptionnel éventuel est retranché plus bas)
+        dB = DEF - NFX_G - CONC + PURCH     # (le financement exceptionnel éventuel est retranché plus bas)
         # (2) financement direct du Trésor par la BCT (création monétaire par le déficit) : montants votés dans
         #     les lois de finances, plus l'écart du scénario et, pour l'État contracyclique, ses transferts
         fin_bct = (x.get("fin_bct", 0.0) + x.get("fin_bct_add", 0.0) * GDPp
@@ -2656,7 +2680,7 @@ class MosaicK:
         INC_out = INTFX.sum() + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"] + INT_L \
             + Div_row.sum() \
             + iD * s["DepRoW"]
-        INC_in = x["r_w"] * e * s["Res"]
+        INC_in = x["r_w"] * e * s["Res"] + INC_FSW
         REM = e * Rem_fx
         CA = TB - INC_out + INC_in + REM
         dDepRoW = P["nu_d"] * e * Rem_f * max(0.0, 1 - 3 * (prem - P["pr0"])) - (P["wd"] + x.get("wd_add", 0.0)) * s["DepRoW"]
@@ -2664,7 +2688,7 @@ class MosaicK:
         FX2_T = P["phi_fx2"] * YD[1] / e
         CONV = 0.5 * max(0.0, s["FX2"] - FX2_T)          # ventes de devises au système bancaire
         dFX2 = Rem_inf - M_inf - S_par_F - CONV
-        FIN_in = NFX_G + CONC + NB_fx.sum() + FDI + dDepRoW - e * dFX2
+        FIN_in = NFX_G + CONC + NB_fx.sum() + FDI + dDepRoW - e * dFX2 - PURCH - INC_FSW   # achats du fonds souverain
         dRes_d = CA + FIN_in                             # variation des réserves (en dinars)
         # financement exceptionnel : si les réserves passent sous le plancher, l'État emprunte
         # auprès d'un prêteur officiel (type FMI) le montant nécessaire
@@ -2680,7 +2704,7 @@ class MosaicK:
         NL2 = YD2 - Crealized[1] - Hs[1] + wo_cs
         NLF = (GIF - INV - land_buy + wo).sum()
         NLB = REb + RECAP + GAR                          # REb est déjà net des pertes sur créances
-        NLG = REV - EXP
+        NLG = REV - EXP + INC_FSW
         NLCB = CB_prof - CB_prof
         NLW = -CA
         sum_NL = NL1 + NL2 + NLF + NLB + NLG + NLCB + NLW
@@ -2791,7 +2815,7 @@ class MosaicK:
             INV=INV, Hs=Hs, C=Crealized, Cplan=Cplan, YD=YDv, SC=SCv.sum(), unemp=unemp, U=U,
             lamF=lamF, lam_eff=lam_eff, remit2=remit2, remit1=remit1, GDP=GDP, GDP_inc=GDP_inc,
             GDPr=GDPr, M_cif=M_cif, M_total=M_total, TB=TB, CA=CA, CAR=CARv, extd=extd,
-            debt_pub=debt_pub, DE_TWh=Dm[E] / P["uE"], capE_TWh=capE_TWh, wbar=wbar, Xr=Xr,
+            debt_pub=debt_pub, fsw=e * s["FSW"] / max(GDPp, 1e-9), DE_TWh=Dm[E] / P["uE"], capE_TWh=capE_TWh, wbar=wbar, Xr=Xr,
             u_util=np.where(cap < 1e8, Y / np.maximum(cap, 1e-9), P["u0"]),
             shortA=Dm[A] / max(Y[A], 1e-9), capA=capA, water_gap=water_gap, OD=OD,
             Wsup=Wsup, WA=WA, need=need, WA_base=WA_base, VAprod=VAprod, margin=margin,
@@ -2883,6 +2907,7 @@ class MosaicK:
         s["Bcb"] = s["Bcb"] + dt * dBcb
         s["FXG"] = s["FXG"] + dt * (gross_fx - P["aG"] * e * s["FXG"]) / e   # nouveaux emprunts (net)
         s["FXC"] = s["FXC"] + dt * CONC / e
+        s["FSW"] = s["FSW"] + dt * (PURCH + INC_FSW) / e
         s["FXL"] = s["FXL"] - dt * P_leg
         # reste du monde
         s["DepRoW"] = s["DepRoW"] + dt * dDepRoW
