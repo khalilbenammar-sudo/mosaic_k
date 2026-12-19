@@ -1339,33 +1339,40 @@ class MosaicK:
         s["K"] = P["v"] * Y0 / P["u0"]
         s["Kg"] = P["Kg0"]; s["Kr"] = P["Kr0"]
 
-        # ----- Stocks financiers initiaux : valeurs fin 2024 en Md TND (voir donnees_tunisie.py).
+        # ----- Stocks financiers initiaux : valeurs fin 2023 (début de simulation) en Md TND (donnees_tunisie.DEPART).
         #       Le taux de change de référence est normalisé à 1 : une « unité de devise » vaut
         #       1 dinar aux prix de 2024 (soit 1/3,107 USD).
         GDP0 = PIB
         vaF = (1 - sig) * VAprod
         wgt = vaF[MARCH] / vaF[MARCH].sum()
-        credit_ent = dv("credit_bancaire") - dv("credit_menages")
+        credit_ent = dt_.vd("credit_bancaire") - dt_.vd("credit_menages")
         s["L"] = np.zeros(NB)
         s["L"][A] = HY["credit_agriculture"]
         s["L"][E] = HY["credit_entreprise_publique_energie"]
         s["L"][MARCH] = (credit_ent - s["L"][A] - s["L"][E]) * wgt
         s["LFX"] = np.zeros(NB)
         s["LFX"][E] = HY["dette_ext_energie"]
-        s["LFX"][I] = 0.7 * dv("dette_ext_ent_privees")
-        s["LFX"][S] = 0.3 * dv("dette_ext_ent_privees")
+        s["LFX"][I] = 0.7 * dt_.vd("dette_ext_ent_privees")
+        s["LFX"][S] = 0.3 * dt_.vd("dette_ext_ent_privees")
         # crédits aux particuliers fin 2024 (29,4 Md) : habitat 13,6 Md, consommation 15,8 Md (BCT)
         # crédit à l'habitat (BCT, fin 2024) ; le reste de l'endettement des ménages est du crédit à la consommation
-        s["Mort"] = dv("credit_habitat")
-        s["CC1"] = dv("credit_menages") - s["Mort"]
+        s["Mort"] = dt_.vd("credit_habitat")
+        s["CC1"] = dt_.vd("credit_menages") - s["Mort"]
         s["CG"] = P["cg_part"] * s["L"].copy()      # part court terme (crédit de gestion) des crédits aux entreprises
-        dette_int = dv("dette_interieure_part") * dv("dette_publique")
-        dette_ext = dv("dette_publique") - dette_int
+        dette_int = dt_.vd("dette_interieure_part") * dt_.vd("dette_publique")
+        dette_ext = dt_.vd("dette_publique") - dette_int
         s["B"] = dette_int
-        s["Bcb"] = HY["dette_int_bct"]
-        s["B1"] = HY["dette_int_non_bancaires"]
+        s["Bcb"] = dt_.hd("dette_int_bct")
+        s["B1"] = dt_.hd("dette_int_non_bancaires")
         # dette extérieure existante : échéancier contractuel ligne par ligne (dette_exterieure.py)
-        self.tranches = dx.tranches(dette_ext)
+        if dt_.DEPART_ACTIF:
+            # départ fin 2023 : le stock de fin 2024 (sans les tirages de 2024) plus le principal échu en 2024
+            ech24 = dt_.ECHEANCES_2024
+            self.tranches = dx.tranches(dette_ext - ech24) + [dict(
+                nom="Échéances 2024 (Euro-obligation 2017, Samouraï, FMI, multilatéraux)", cat="multi", enc=ech24,
+                taux=0.045, var=0.0, ech={2024: ech24})]
+        else:
+            self.tranches = dx.tranches(dette_ext)
         s["FXL"] = np.array([t["enc"] for t in self.tranches])
         # nouveaux emprunts (endogènes) : refinancements et besoins nouveaux (FXG), prêts concessionnels
         # d'un programme (FXC), financement exceptionnel de type FMI (FXI)
@@ -1376,7 +1383,7 @@ class MosaicK:
         s["FX2"] = HY["devises_informelles"]
         s["DepF"] = P["omega_f"] * s["w"] * NF
         s["Eq_b"] = HY["fonds_propres_banques"] * (s["L"].sum() + s["Mort"] + s["CC1"])
-        s["Res"] = dv("reserves")
+        s["Res"] = dt_.vd("reserves")
         s["Land_H"] = 0.9; s["Land_F"] = 0.1; s["p_land"] = HY["valeur_fonciere"] * PIB
         s["EqRoW"] = 0.25 * PIB
         # logements des ménages, répartis comme leur investissement logement de 2024 ; équipements publics
@@ -1394,11 +1401,11 @@ class MosaicK:
         Bb = s["B"] - s["B1"] - s["Bcb"]
         loans = s["L"].sum() + s["Mort"] + s["CC1"]
         s["Dep1"] = None
-        Adv_target = dv("refinancement")
+        Adv_target = dt_.vd("refinancement")
         # actif bancaire = prêts + obligations + réserves ; passif = dépôts + avances + fonds propres
         # réserves = rho_r × dépôts → résoudre pour Dep1
         # dépôts des ménages : ceux des ménages modestes ≈ 10 % du total observé, les autres en solde
-        s["Dep2"] = 0.10 * dv("depots")
+        s["Dep2"] = 0.10 * dt_.vd("depots")
         otherDep = s["Dep2"] + s["DepF"].sum() + s["DepRoW"]
         rr = P["rho_r"]
         Dep_tot = (loans + Bb - Adv_target - s["Eq_b"]) / (1 - rr)
@@ -1406,12 +1413,12 @@ class MosaicK:
         s["Rb"] = rr * Dep_tot
         s["Adv"] = loans + Bb + s["Rb"] - Dep_tot - s["Eq_b"]
         # billets et pièces en circulation (passif de la banque centrale, actif des ménages)
-        s["Cash1"] = P["part_cash_H1"] * dv("monnaie_fiduciaire")
-        s["Cash2"] = (1 - P["part_cash_H1"]) * dv("monnaie_fiduciaire")
+        s["Cash1"] = P["part_cash_H1"] * dt_.vd("monnaie_fiduciaire")
+        s["Cash2"] = (1 - P["part_cash_H1"]) * dt_.vd("monnaie_fiduciaire")
         # M2 au sens de la BCT (M3) : une part des dépôts H1 (ressources bancaires hors agrégats monétaires) est exclue,
         # calée pour que M2 égale M3 observé au départ ; aucune incidence sur les bilans ni les flux
         M2_brut = s["Dep1"] + s["Dep2"] + s["DepF"].sum() + s["Cash1"] + s["Cash2"]
-        P["part_dep1_hors_m3"] = float(np.clip((M2_brut - dv("masse_monetaire_m3")) / s["Dep1"], 0.0, 0.5))
+        P["part_dep1_hors_m3"] = float(np.clip((M2_brut - dt_.vd("masse_monetaire_m3")) / s["Dep1"], 0.0, 0.5))
         s["NWcb"] = s["e"] * s["Res"] + s["Bcb"] + s["Adv"] - s["Rb"] - s["Cash1"] - s["Cash2"]
         # crédit à la consommation par chèque post-daté : dette des ménages modestes envers les commerçants
         s["TC_H"] = dv("credit_cheque_menages")

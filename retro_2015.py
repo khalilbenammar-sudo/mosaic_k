@@ -261,6 +261,7 @@ def donnees_2014():
     sauve_D = {k: copy.deepcopy(v["valeur"]) for k, v in D.items()}
     sauve_HY = copy.deepcopy(HY)
     sauve_tr = m.dx.tranches
+    dt_.DEPART_ACTIF = False
     try:
         emp24 = {k: D[k]["valeur"] for k in ("emploi_agri", "emploi_manuf", "emploi_ind_nonmanuf", "emploi_services")}
         tot24 = sum(emp24.values())
@@ -293,6 +294,7 @@ def donnees_2014():
             D[k]["valeur"] = v
         HY.clear(); HY.update(sauve_HY)
         m.dx.tranches = sauve_tr
+        dt_.DEPART_ACTIF = True
 
 
 def parametres_2015(regl=None):

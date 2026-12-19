@@ -526,6 +526,46 @@ def v(cle):
     return D[cle]["valeur"]
 
 
+# ------------------------------------------------------------------ Encours de départ (début 2024 = fin 2023)
+# La simulation commence au 1er janvier 2024 : ses encours de départ sont ceux de fin 2023. Les données
+# ci-dessus (fin 2024) restent les valeurs observées, qui servent à contrôler la simulation de l'année 2024.
+# Les flux de calage (PIB, salaires, impôts, intérêts de 2024) ne changent pas.
+DEPART_ACTIF = True   # mis à False par la rétrosimulation 2015-2024, qui a ses propres encours de départ
+M3_2023 = 120.6
+DEPART = {
+    "dette_publique": (126.501, "Ministère des Finances, exécution du budget fin 2023 : 126 501 MD (79,8 % du PIB)"),
+    "dette_interieure_part": (0.472, "Ministère des Finances : dette intérieure 47,2 % de l'encours fin 2023"),
+    "credit_bancaire": (115.4, "BCT, rapport de supervision 2024 : 118,6 Md fin 2024, +2,8 % sur 2023 (115,4 Md)"),
+    "credit_menages": (28.75, "BCT : 29,407 Md fin 2024, +2,3 % sur un an"),
+    "credit_habitat": (13.42, "BCT : 13,523 Md fin 2024, +0,8 % sur un an"),
+    "reserves": (26.11, "BCT, rapport annuel 2024 : 26,4 Md fin 2023 contre 27,3 Md fin 2024 (même rapport appliqué aux 27,0 Md retenus)"),
+    "refinancement": (14.604, "BCT, rapport annuel 2024 : refinancement moyen 14,604 Md en 2023"),
+    "depots": (114.6 * M3_2023 / 132.7, "dépôts fin 2024 ramenés à fin 2023 au rythme de M3"),
+    "monnaie_fiduciaire": (20.842, "BCT, rapport annuel 2023 : billets et monnaies 20 842 MD fin 2023"),
+    "masse_monetaire_m3": (M3_2023, "estimation : M3 fin 2024 (132,7 Md, BCT) divisé par 1,10, croissance de fin d'année "
+                                    "cohérente avec la croissance moyenne de 10,7 % en 2024 (BCT)"),
+    "dette_ext_ent_privees": (1.907 * 81.729 / 75.966, "dette extérieure à long terme : 81,729 Md fin 2023 contre "
+                                                       "75,966 Md fin 2024 (BCT, rapport statistique 2024), même rapport"),
+}
+HY_DEPART = {
+    "dette_int_bct": (3.0, "10 Md fin 2024 moins la facilité de 7 Md accordée en 2024"),
+    "dette_int_non_bancaires": (35.0 * 126.501 * 0.472 / (135.0 * 0.538), "même part de la dette intérieure qu'en 2024"),
+}
+# Dette extérieure de l'État : 66,8 Md fin 2023 (126,5 × 52,8 %) ; 62,4 Md fin 2024 avec 5,19 Md de tirages en 2024
+# (BCT). Principal remboursé en 2024 ≈ 66,8 − 62,4 + 5,19 ≈ 9,5 Md, porté par une tranche échue en 2024.
+ECHEANCES_2024 = 9.5
+
+
+def vd(cle):
+    """Encours de départ (fin 2023) si la donnée en a un, sinon la valeur retenue."""
+    return DEPART[cle][0] if DEPART_ACTIF and cle in DEPART else D[cle]["valeur"]
+
+
+def hd(cle):
+    """Hypothèse de départ (fin 2023) si elle en a une, sinon l'hypothèse retenue."""
+    return HY_DEPART[cle][0] if DEPART_ACTIF and cle in HY_DEPART else HYPOTHESES[cle]
+
+
 def tableau_validation():
     """Liste de lignes (libellé, valeur, unité, source nationale, valeur externe, source externe, écart %, note)."""
     lignes = []

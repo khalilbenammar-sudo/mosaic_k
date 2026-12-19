@@ -1990,3 +1990,33 @@ Correction : une part fixe des dépôts des ménages aisés, `part_dep1_hors_m3`
 Effets : la masse monétaire de référence passe de 95-114 % du PIB à 90-109 % (2024-2036). Le seul canal touché est la liquidité excédentaire qui alimente la Bourse : écarts sur le PIB réel inférieurs à 0,01 Md, sur l'inflation et le chômage inférieurs à 0,01 point. Rétro-test inchangé à six décimales (perte 44,7438, 4 critères sur 4), parité Python/JavaScript et 18 tests au vert.
 
 Écart restant : environ 10 points de PIB fin 2024 (90 % contre environ 80 %). Il vient de la convention générale du modèle, qui place au début de 2024 des encours observés fin 2024, puis leur ajoute une année de croissance ; il concerne tous les stocks, pas seulement la monnaie.
+
+## 65. Départ au 1er janvier 2024 sur les encours de fin 2023
+
+La simulation commence au début de 2024 mais partait des encours observés fin 2024, auxquels elle ajoutait une année de croissance : chaque stock avait environ un an d'avance (M3 à 90 % du PIB fin 2024 contre 80 % observés, dette intérieure 80,8 Md contre 72,6). Les encours de départ sont désormais ceux de fin 2023 (`donnees_tunisie.DEPART`, `HY_DEPART`) ; les données de fin 2024 restent dans le tableau comme valeurs observées de contrôle, et les flux de calage de 2024 ne changent pas.
+
+| Encours de départ | Fin 2023 | Source |
+|---|---|---|
+| Dette publique | 126,5 Md, dont 47,2 % intérieure | Ministère des Finances |
+| Crédits bancaires / aux ménages / habitat | 115,4 / 28,75 / 13,42 Md | BCT (taux de 2024 : +2,8 %, +2,3 %, +0,8 %) |
+| Billets et monnaies | 20,842 Md | BCT, rapport annuel 2023 |
+| M3 | 120,6 Md (estimation) | 132,7 Md fin 2024 ÷ 1,10 |
+| Réserves | 26,1 Md | BCT (26,4 Md fin 2023 contre 27,3 Md fin 2024) |
+| Refinancement BCT | 14,6 Md (moyenne 2023) | BCT |
+| Dette du Trésor envers la BCT | 3 Md | 10 Md fin 2024 moins la facilité de 7 Md de 2024 |
+| Dette extérieure de l'État | 66,8 Md, dont 9,5 Md échus en 2024 | 66,8 − 62,4 + 5,19 Md de tirages 2024 (BCT) |
+
+Contrôle permanent `app/controle_2024.js` et `tests/test_controle_2024.py` (le test échoue si une modification éloigne la simulation des observations au-delà de la version adoptée) :
+
+| | Observé | Avant | Après |
+|---|---|---|---|
+| Écart moyen des encours fin 2024 (6 encours) | – | 7,5 % | 3,6 % |
+| Inflation 2024 | 7,0 % | 6,4 % | 6,9 % |
+| Croissance 2025 | 2,5 % | 0,35 % | 0,60 % |
+| Chômage 2025 | 15,2 % | 17,7 % | 17,5 % |
+| Inflation 2025 | 5,2 % | 5,2 % | 6,8 % |
+| Crédits aux ménages fin 2025 | 30,5 Md | 29,8 Md | 29,3 Md |
+
+Adopté à la demande de l'auteur malgré la dégradation de l'inflation 2025 : le remboursement de 9,5 Md de dette extérieure en 2024 est financé dans le modèle par des emprunts extérieurs et des réserves, ce qui déprécie le dinar ; en réalité les réserves ont augmenté (26,4 → 27,3 Md) grâce à la compression des importations, que le modèle ne reproduit pas (même limite que pour 2023). La dette extérieure de l'État reste 9,7 % au-dessus de l'observé fin 2024 pour la même raison. Rétro-test 2015-2024 inchangé (perte 44,7438, 4 critères sur 4 : il a ses propres encours de départ) ; parité Python/JavaScript ; 23 tests.
+
+Effets en 2036 (référence) : croissance moyenne 1,36 % au lieu de 1,41 % ; dette publique 96 % du PIB au lieu de 95 % ; M3 de 81 % (2024) à 100 % du PIB au lieu de 90 % à 109 % ; chômage 16,0 % au lieu de 15,6 % ; inflation 5,3 % au lieu de 5,7 %. Programme de réformes : croissance moyenne 4,11 % au lieu de 4,12 %, dette publique 72 % au lieu de 71 %. Les chiffres de l'article de travail et de l'analyse de robustesse seront mis à jour à la prochaine révision.
