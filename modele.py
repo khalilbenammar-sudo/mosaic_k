@@ -1408,6 +1408,10 @@ class MosaicK:
         # billets et pièces en circulation (passif de la banque centrale, actif des ménages)
         s["Cash1"] = P["part_cash_H1"] * dv("monnaie_fiduciaire")
         s["Cash2"] = (1 - P["part_cash_H1"]) * dv("monnaie_fiduciaire")
+        # M2 au sens de la BCT (M3) : une part des dépôts H1 (ressources bancaires hors agrégats monétaires) est exclue,
+        # calée pour que M2 égale M3 observé au départ ; aucune incidence sur les bilans ni les flux
+        M2_brut = s["Dep1"] + s["Dep2"] + s["DepF"].sum() + s["Cash1"] + s["Cash2"]
+        P["part_dep1_hors_m3"] = float(np.clip((M2_brut - dv("masse_monetaire_m3")) / s["Dep1"], 0.0, 0.5))
         s["NWcb"] = s["e"] * s["Res"] + s["Bcb"] + s["Adv"] - s["Rb"] - s["Cash1"] - s["Cash2"]
         # crédit à la consommation par chèque post-daté : dette des ménages modestes envers les commerçants
         s["TC_H"] = dv("credit_cheque_menages")
@@ -2867,10 +2871,10 @@ class MosaicK:
         s["t"] = an + dt
         # contreparties de la masse monétaire (fin de période, identité exacte du bilan consolidé banques + BCT) :
         # M2 = crédit au secteur privé + créances sur l'État + avoirs extérieurs nets − fonds propres et autres
-        fl["MON"] = dict(M2=s["Dep1"] + s["Dep2"] + s["DepF"].sum() + s["Cash1"] + s["Cash2"],
+        fl["MON"] = dict(M2=(1 - P["part_dep1_hors_m3"]) * s["Dep1"] + s["Dep2"] + s["DepF"].sum() + s["Cash1"] + s["Cash2"],
                          credit_prive=s["L"].sum() + s["Mort"] + s["CS"] + s["CC1"],
                          creances_etat=s["B"] - s["B1"], avoirs_ext=e * s["Res"],
-                         autres=-(s["Eq_b"] + s["NWcb"] + s["DepRoW"]))
+                         autres=-(s["Eq_b"] + s["NWcb"] + s["DepRoW"] + P["part_dep1_hors_m3"] * s["Dep1"]))
         s["INVp"] = INVp_new
         s["YDp"] = YDp_new
         if "E_Ls" in s and "PER0" in P:

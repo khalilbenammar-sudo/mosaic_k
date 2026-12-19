@@ -1377,9 +1377,9 @@
         Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
         CC1: s.CC1, p_land: s.p_land, accM: s.accM,
         TC_H: s.TC_H, CS: s.CS, chq_non_couvert: besoin_chq - s.TC_H - s.CS,
-        M2: s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
+        M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
         mon_credit: sum(s.L) + s.Mort + s.CS + s.CC1, mon_etat: s.B - s.B1, mon_ext: e * s.Res,
-        mon_autres: -(s.Eq_b + s.NWcb + s.DepRoW),
+        mon_autres: -(s.Eq_b + s.NWcb + s.DepRoW + P.part_dep1_hors_m3 * s.Dep1),
         Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, extd_now: lag.extd, CAR_now: lag.CAR,
         M_rat, cum_rat: e * s.cum_rat, cover_sr, cover_net, s_pen,
         fe_K: s.fe_K !== undefined ? s.fe_K : 1, fe_s: fe.s, fe_d: fe.d, fe_marge: fe.marge, fe_prime: fe.prime,
@@ -1456,7 +1456,7 @@
     bourse(x, an, dt, NPF_priv, PNb, iB, unemp, prem, GDP, cpi, EQI, INV) {
       const P = this.P, s = this.s, lag = this.lag;
       const xget = (k, d) => (x[k] !== undefined ? x[k] : d);
-      const M2_new = s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2;
+      const M2_new = (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2;
       if (lag.M2 !== undefined && lag.M2 !== null && dt > 0) {
         const liq_brut = (M2_new / lag.M2 - 1) / dt - (GDP / lag.GDP - 1) / dt;
         s.liq += dt * P.eq_beta_liq * (liq_brut - s.liq);

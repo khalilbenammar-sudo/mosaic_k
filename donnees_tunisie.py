@@ -273,6 +273,13 @@ D = {
     "depots": dict(
         valeur=114.6, unite="Md TND", libelle="Dépôts bancaires fin 2024",
         source="BCT, Rapport de supervision 2024", ext=None, source_ext=""),
+    "masse_monetaire_m3": dict(
+        valeur=132.7, unite="Md TND", libelle="Masse monétaire M3 fin 2024",
+        source="BCT, rapport annuel 2024 (M3 : 132,7 Md, +10,7 % en moyenne) ; Banque mondiale : monnaie au sens large 85,3 % du PIB en 2025",
+        ext=None, source_ext="",
+        note="Les dépôts du modèle sont le solde du bilan des banques (crédits + titres publics − refinancement − fonds propres) : "
+             "ils comprennent des ressources que la BCT ne compte pas dans M3 (dépôts d'organismes publics, ressources spéciales, "
+             "emprunts). La part des dépôts des ménages aisés hors M3 est calée pour que M2 du modèle égale M3 au départ."),
     "monnaie_fiduciaire": dict(
         valeur=22.5947, unite="Md TND", libelle="Billets et pièces en circulation fin 2024",
         source="BCT (22 594,7 MD au 31 déc. 2024 ; 26 876,8 MD fin 2025, +19 % ; 30 040 MD le 21 août 2026)",

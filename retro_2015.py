@@ -58,6 +58,7 @@ _d("deficit_energetique", -3.9, "approx. : ordre de grandeur du déficit énerg�
 _d("credit_bancaire", 118.6 / 159.7606 * 0.5981 / 0.6061 * PIB14,
    "Banque mondiale, crédit au secteur privé 59,8 % du PIB en 2014 (60,6 % en 2024), appliqué à l'encours 2024")
 _d("depots", 0.70 * PIB14 - 9.0, "FMI : M3 ≈ 59,6 Md (rétropolé de 74,5 Md fin 2017) moins la monnaie fiduciaire")
+_d("masse_monetaire_m3", 0.70 * PIB14, "FMI : M3 ≈ 59,6 Md (rétropolé de 74,5 Md fin 2017)")
 _d("monnaie_fiduciaire", 9.0, "approx. : billets et pièces fin 2014 (BCT, ordre de grandeur)")
 _d("refinancement", 5.0, "approx. : refinancement BCT moyen 2014 (ordre de grandeur)")
 _d("masse_salariale", 0.124 * PIB14, "approx. : masse salariale publique 12,4 % du PIB (FMI : 15,0 % en 2017)")

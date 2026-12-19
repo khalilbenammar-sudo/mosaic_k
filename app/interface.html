@@ -642,7 +642,7 @@ const IND = [
     ["impulsion_credit", "Impulsion du crédit (variation du crédit nouveau)", "pts de PIB", 2, 1,
       (q, c) => c.prevQ ? (mean(q, h => h.credit_flux) / mean(q, h => h.GDP) - mean(c.prevQ, h => h.credit_flux) / mean(c.prevQ, h => h.GDP)) * 100 : NaN],
     ["fiat_pib", "Monnaie créée par le déficit (financement BCT)", "% PIB", 1, 0, (q) => mean(q, h => h.fiat) / mean(q, h => h.GDP) * 100],
-    ["m2_pib", "Masse monétaire M2 (fin d'année)", "% PIB", 1, 0, (q) => fin(q, h => h.M2) / mean(q, h => h.GDP) * 100],
+    ["m2_pib", "Masse monétaire (fin d'année, définition M3 de la BCT)", "% PIB", 1, 0, (q) => fin(q, h => h.M2) / mean(q, h => h.GDP) * 100],
     ["mon_part_credit", "Création monétaire de l'année : part du crédit privé", "%", 0, 0, (q, c) => partMonnaie(q, c, "mon_credit")],
     ["mon_part_etat", "Création monétaire de l'année : part des créances sur l'État", "%", 0, 0, (q, c) => partMonnaie(q, c, "mon_etat")],
     ["mon_part_ext", "Création monétaire de l'année : part des avoirs extérieurs", "%", 0, 0, (q, c) => partMonnaie(q, c, "mon_ext")],

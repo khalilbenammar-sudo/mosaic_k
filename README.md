@@ -1980,3 +1980,13 @@ Décomposition ajoutée au tableau de l'onglet : la variation annuelle du ratio 
 ## 63. Licence du code : GNU AGPL v3
 
 Le 19 décembre 2026, la licence du code passe de MIT à la **GNU Affero General Public License, version 3 ou toute version ultérieure** (fichier `LICENSE`, texte officiel de la Free Software Foundation). Chacun peut utiliser, étudier, modifier et redistribuer MOSAIC-K, y compris à des fins commerciales ; mais toute version modifiée qui est distribuée, ou proposée à des utilisateurs à distance (simulateur en ligne, service de conseil outillé), doit publier son code source sous la même licence. Les textes, données compilées et figures restent sous CC BY 4.0 (`LICENSE-CC-BY-4.0.md`). L'auteur, seul titulaire des droits, peut accorder d'autres licences au cas par cas. Le dépôt n'ayant jamais été public, aucune copie n'a circulé sous licence MIT. Ce choix rend aussi possible, si besoin, la réutilisation de code d'OpenFisca-Tunisia, lui-même sous AGPL.
+
+## 64. Masse monétaire recalée sur la définition M3 de la BCT
+
+Les dépôts du modèle sont le solde du bilan des banques (crédits + titres publics − refinancement − fonds propres). Ils comprennent des ressources que la BCT ne compte pas dans ses agrégats monétaires (dépôts d'organismes publics, ressources spéciales, emprunts). L'indicateur de masse monétaire dépassait donc le M3 publié : 140,8 Md au départ contre 132,7 Md (BCT, fin 2024), soit 95 % du PIB en fin d'année 2024 contre environ 80 % observés (85,3 % en 2025 selon la Banque mondiale).
+
+Correction : une part fixe des dépôts des ménages aisés, `part_dep1_hors_m3` = 8,2 %, calée au départ pour que M2 égale M3 observé, est exclue de l'agrégat monétaire. Elle reste dans les bilans et rapporte les mêmes intérêts ; dans les contreparties, elle passe dans « autres ». Le rétro-test 2015-2024 est recalé de la même façon sur le M3 de 2014 (FMI, 59,6 Md).
+
+Effets : la masse monétaire de référence passe de 95-114 % du PIB à 90-109 % (2024-2036). Le seul canal touché est la liquidité excédentaire qui alimente la Bourse : écarts sur le PIB réel inférieurs à 0,01 Md, sur l'inflation et le chômage inférieurs à 0,01 point. Rétro-test inchangé à six décimales (perte 44,7438, 4 critères sur 4), parité Python/JavaScript et 18 tests au vert.
+
+Écart restant : environ 10 points de PIB fin 2024 (90 % contre environ 80 %). Il vient de la convention générale du modèle, qui place au début de 2024 des encours observés fin 2024, puis leur ajoute une année de croissance ; il concerne tous les stocks, pas seulement la monnaie.
