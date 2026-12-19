@@ -355,7 +355,7 @@
       if (an >= 2027.0) d.g_adm = 0.07;
       return d;
     };
-    const TRIM = ["monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi", "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple"];
+    const TRIM = ["monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi", "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple", "triple_fmi", "triple_austerite", "triple_contracyclique", "triple_sobre"];
     // thérapie de choc à l'argentine (identique à modele.py)
     const therapie_choc = (d, an, credit) => {
       d = { ...d }; const y = Math.floor(an + 1e-9);
@@ -392,13 +392,25 @@
       }
       return scenarioBrut(nom);
     }
+    const sobre = (d, an) => {   // réformes sans nucléaire ni pôle libyen, transformation à moitié, +0,5 GW/an
+      const r = reformes(d, an, "centrale", ["nucleaire", "libye"]);
+      r.transfo = r.transfo * 0.5;
+      if (an >= 2027) r.ren_GW = r.ren_GW + 0.5;
+      return r;
+    };
     function scenarioBrut(nom) {
       const f = (an) => {
         if (VAR[nom]) return choc_scandales(exo_reference(an), an, VAR[nom]);
         if (nom === "therapie_choc" || nom === "therapie_choc_credit") return therapie_choc(exo_reference(Math.floor(an + 1e-9)), an, nom === "therapie_choc_credit");
         if (TRIM.includes(nom)) {
           let d = exo_reference(Math.floor(an + 1e-9));
-          if (nom === "triple") return choc_monetaire(choc_energie(choc_climat(d, Math.floor(an + 1e-9)), an), an, true);   // catastrophe
+          if (nom.startsWith("triple")) {   // catastrophe : climat, pétrole et gaz, resserrement monétaire sévère
+            if (nom === "triple_sobre") d = sobre(d, an);
+            d = choc_monetaire(choc_energie(choc_climat(d, Math.floor(an + 1e-9)), an), an, true);
+            if (nom === "triple_fmi") return programme_fmi(d, an);
+            if (nom === "triple_austerite" || nom === "triple_contracyclique") return politique(d, an, nom.split("_")[1]);
+            return d;
+          }
           if (nom !== "energie") d = choc_monetaire(d, an, nom === "monetaire_severe");
           if (["energie", "double", "double_fmi"].includes(nom)) d = choc_energie(d, an);
           if (["double_austerite", "double_contracyclique"].includes(nom)) return politique(choc_energie(d, an), an, nom.split("_")[1]);
@@ -414,12 +426,7 @@
         if (nom === "austerite" || nom === "contracyclique") return politique(d, an, nom);
         if (nom === "sans_financement_bct") return politique(d, an, "sans_bct");
         if (nom === "reformes") return reformes(d, an, "centrale");
-        if (nom === "croissance_sobre") {   // réformes sans nucléaire ni pôle libyen, transformation à moitié, +0,5 GW/an
-          const r = reformes(d, an, "centrale", ["nucleaire", "libye"]);
-          r.transfo = r.transfo * 0.5;
-          if (an >= 2027) r.ren_GW = r.ren_GW + 0.5;
-          return r;
-        }
+        if (nom === "croissance_sobre") return sobre(d, an);
         if (nom.startsWith("reformes_")) return reformes(d, an, nom.split("_").slice(1).join("_"));
         throw new Error("scénario inconnu : " + nom);
       };

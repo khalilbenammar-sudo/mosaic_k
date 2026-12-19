@@ -2028,3 +2028,20 @@ Effets en 2036 (référence) : croissance moyenne 1,36 % au lieu de 1,41 % ; det
 **Catastrophe (`triple`)** — à partir de fin 2026 : sécheresse de deux ans et inflation alimentaire mondiale (choc climatique, appliqué par année civile), flambée du gaz (×1,7 puis ×1,4) et des produits pétroliers (+50 %), resserrement monétaire mondial sévère (taux mondiaux +350 pb, prime pays +1 500 pb, IDE divisés par 5, retraits de 60 % des dépôts de la diaspora). Récession en 2026-2027 (−0,9 % et −0,6 %), inflation autour de 20 % de 2028 à 2031, dinar ×5,4 en 2036 (référence ×1,6), réserves à 13-14 Md en 2027-2029, pauvreté à 21 %, fonds propres des banques à 6,4 % des crédits, dette extérieure à 84 % du PIB. La dette publique tombe à 66 % du PIB, mais par l'érosion inflationniste de la dette intérieure, payée par les salariés et les épargnants.
 
 Les deux scénarios figurent dans les deux simulateurs (affichés par défaut dans le tableau croisé) et dans l'article de travail (section 7). Parité Python/JavaScript vérifiée ; 25 tests au vert ; rétro-test et contrôle 2024-2025 inchangés.
+
+## 67. Réponses de politique économique à la catastrophe
+
+Quatre scénarios combinent la catastrophe (`triple`) avec une réponse : `triple_fmi` (financement concessionnel de 1,5 % du PIB par an en 2027-2029 et réforme des tarifs de l'énergie), `triple_austerite` (dépenses −3 %/an, investissement public −1 point, fin du financement BCT), `triple_contracyclique` (transferts liés au chômage financés par la BCT), `triple_sobre` (programme « croissance sobre » maintenu).
+
+| | Sans réponse | FMI | Austérité | Contracyclique | Croissance sobre |
+|---|---|---|---|---|---|
+| Croissance 2026-2031 (%/an) | 1,9 | 1,9 | 1,5 | 1,9 | 2,7 |
+| Inflation moyenne 2027-2031 (%) | 19,5 | 19,0 | 19,1 | 19,5 | 17,6 |
+| Chômage maximal (%) | 18,8 | 18,8 | 20,1 | 18,6 | 18,6 |
+| Pauvreté moyenne 2026-2031 (%) | 20,2 | 20,0 | 20,5 | 19,9 | 19,2 |
+| Solde courant 2027-2031 (% PIB) | −2,2 | −2,1 | −0,5 | −2,5 | −5,9 |
+| Réserves minimales (Md TND) | 12,8 | 12,9 | 12,6 | 12,9 | 13,7 |
+| Dette publique 2036 (% PIB) | 66 | 66 | 58 | 67 | 86 |
+| Dette extérieure 2036 (% PIB) | 84 | 79 | 69 | 85 | 96 |
+
+Aucune réponse par la demande ne casse la spirale inflation-dépréciation (inflation par les coûts : prix importés et change). L'austérité rétablit le compte courant au prix du chômage et de la pauvreté les plus élevés ; le maintien des réformes donne les meilleurs résultats sociaux mais creuse le déficit extérieur (contrainte de Thirlwall). Une réponse efficace devrait agir sur les comptes extérieurs et la transmission des prix (rééchelonnement, financement en devises d'une autre ampleur, priorités d'importation, lissage des prix de l'énergie) : extension possible du modèle. Parité vérifiée ; 29 tests au vert.

@@ -936,7 +936,8 @@ def scenario_reformes(variante="centrale", sans=()):
 
 
 TRIMESTRIELS = ("monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi",
-                "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple")
+                "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple",
+                "triple_fmi", "triple_austerite", "triple_contracyclique", "triple_sobre")
 # « Croissance sobre » (décembre 2026) : le programme sans ses paris lointains, sous la contrainte extérieure
 SOBRE = dict(sans=("nucleaire", "libye"), transfo=0.5, ren_GW_add=0.5)
 
@@ -1092,8 +1093,15 @@ def scenario(nom):
             return therapie_choc(exo_reference(int(np.floor(an + 1e-9))), an, credit=(nom == "therapie_choc_credit"))
         if nom in TRIMESTRIELS:
             d = exo_reference(int(np.floor(an + 1e-9)))
-            if nom == "triple":       # catastrophe : climat, pétrole et gaz, resserrement monétaire mondial sévère
-                return choc_monetaire(choc_energie(choc_climat(d, int(np.floor(an + 1e-9))), an), an, severe=True)
+            if nom.startswith("triple"):   # catastrophe : climat, pétrole et gaz, resserrement monétaire mondial sévère
+                if nom == "triple_sobre":   # réponse : programme « croissance sobre » maintenu malgré la crise
+                    d = croissance_sobre(d, an)
+                d = choc_monetaire(choc_energie(choc_climat(d, int(np.floor(an + 1e-9))), an), an, severe=True)
+                if nom == "triple_fmi":
+                    return programme_fmi(d, an)
+                if nom in ("triple_austerite", "triple_contracyclique"):
+                    return politique(d, an, nom.split("_")[1])
+                return d
             if nom != "energie":
                 d = choc_monetaire(d, an, severe=(nom == "monetaire_severe"))
             if nom in ("energie", "double", "double_fmi"):
@@ -1141,6 +1149,10 @@ SCENARIOS = {
     "choc_fmi": "Double choc climatique et énergétique + programme FMI",
     "double": "Double choc monétaire et énergétique",
     "triple": "Catastrophe : choc climatique, pétrolier et monétaire sévère ensemble (fin 2026)",
+    "triple_fmi": "Catastrophe + programme FMI (1,5 % du PIB par an en 2027-2029, tarifs de l'énergie)",
+    "triple_austerite": "Catastrophe + austérité (dépenses −3 %/an, investissement public −1 point, fin du financement BCT)",
+    "triple_contracyclique": "Catastrophe + politique contracyclique (transferts liés au chômage, financés par la BCT)",
+    "triple_sobre": "Catastrophe + programme « croissance sobre » maintenu",
     "sans_financement_bct": "Fin du financement direct par la BCT (2027)",
     "therapie_choc": "Thérapie de choc à l'argentine (dévaluation, austérité, fin du financement BCT, 2027)",
     "therapie_choc_credit": "Thérapie de choc à l'argentine, puis cycle du crédit (boom 2028-2029, hausse des taux 2030)",
