@@ -328,12 +328,12 @@ table.mat th { color: var(--ink3); font-weight: 400; }
       </section>
 
       <section id="v-dpriv" hidden>
-        <p class="lead"><strong>Dette privée.</strong> Les crédits font les dépôts (Moore) et le crédit nouveau s'ajoute à la dépense (Keen) : la dette des entreprises et des ménages porte la croissance quand elle monte, et la freine quand son service pèse trop sur les revenus. Minsky classe les emprunteurs : couverts quand leur trésorerie paie intérêts et capital, spéculatifs quand elle ne paie que les intérêts, Ponzi quand elle ne paie même pas les intérêts. Les graphiques empilés montrent le scénario que vous avez composé ; les courbes le comparent à la référence.</p>
+        <p class="lead"><strong>Dette privée.</strong> Les crédits font les dépôts (Moore) et le crédit nouveau s'ajoute à la dépense (Keen) : la dette des entreprises et des ménages porte la croissance quand elle monte, et la freine quand son service pèse trop sur les revenus. Minsky classe les emprunteurs : couverts quand leur trésorerie paie intérêts et capital, spéculatifs quand elle ne paie que les intérêts, Ponzi quand elle ne paie même pas les intérêts. Attention : quand l'inflation est forte, le ratio dette / PIB baisse même si personne ne rembourse ; le tableau en bas de page sépare ce qui revient au crédit, à la croissance réelle et aux prix. Les graphiques empilés montrent le scénario que vous avez composé ; les courbes le comparent à la référence.</p>
         <div class="charts" id="dp-charts"></div>
         <div class="card cr-card">
           <h2>Comptes de la dette privée <span class="cr-note">Md TND courants, encours de fin d'année ; flux de l'année</span></h2>
           <div class="tablewrap" id="dp-table"></div>
-          <p class="note">Crédit nouveau net : variation des encours en dinars, nette des pertes. Impulsion du crédit (Keen) : variation du crédit nouveau net d'une année sur l'autre, en points de PIB ; positive, elle soutient la demande. Charges d'intérêts : intérêts des entreprises privées rapportés à leur trésorerie (excédent après impôt et intérêts reçus) ; intérêts des ménages salariés (habitat, consommation) et des ménages modestes (crédit de substitution) rapportés au revenu disponible des salariés. Profils de Minsky calés sur les créances classées des entreprises privées fin 2024.</p>
+          <p class="note">Crédit nouveau net : variation des encours en dinars, nette des pertes. Impulsion du crédit (Keen) : variation du crédit nouveau net d'une année sur l'autre, en points de PIB ; positive, elle soutient la demande. Décomposition : la variation du ratio dette / PIB égale le crédit nouveau net rapporté au PIB, moins l'effet de la hausse du PIB nominal sur la dette déjà due (ratio de l'année précédente × croissance nominale), partagé entre croissance réelle et hausse des prix au prorata de leurs logarithmes ; le reste regroupe la dette en devises (emprunts nets et effet du change) et les écarts de calendrier. Un ratio qui baisse sous l'effet de l'inflation ne traduit aucun désendettement réel. Charges d'intérêts : intérêts des entreprises privées rapportés à leur trésorerie (excédent après impôt et intérêts reçus) ; intérêts des ménages salariés (habitat, consommation) et des ménages modestes (crédit de substitution) rapportés au revenu disponible des salariés. Profils de Minsky calés sur les créances classées des entreprises privées fin 2024.</p>
         </div>
       </section>
       <section id="v-equa" hidden>
@@ -2077,6 +2077,17 @@ function rendreDettePrivee() {
   // tableau annuel
   const flux = AN.map((y) => moy(y, (h) => h.credit_flux)), pertes = AN.map((y) => moy(y, (h) => h.wo));
   const fluxPrec = (i) => (i > 0 ? flux[i - 1] / pib[i - 1] : NaN);
+  // décomposition de la variation du ratio dette privée / PIB (points de PIB) :
+  // Δd = F/Y − d(−1)·n/(1+n) + résidu, l'effet du PIB nominal étant partagé entre croissance réelle et prix au prorata des logarithmes
+  const pibR = AN.map((y) => moy(y, (h) => h.GDPr)), rat = tot.map((v, i) => 100 * v / pib[i]);
+  const DEC = AN.map((y, i) => {
+    if (i === 0) return [NaN, NaN, NaN, NaN, NaN];
+    const n = pib[i] / pib[i - 1] - 1, g = pibR[i] / pibR[i - 1] - 1, lnN = Math.log(1 + n);
+    const effPib = -rat[i - 1] * n / (1 + n), partR = Math.abs(lnN) > 1e-12 ? Math.log(1 + g) / lnN : 0;
+    const cr = 100 * flux[i] / pib[i], dd = rat[i] - rat[i - 1];
+    return [dd, cr, effPib * partR, effPib * (1 - partR), dd - cr - effPib];
+  });
+  const cumul = (k) => { let c = 0; return DEC.map((v, i) => (i === 0 ? NaN : (c += v[k]))); };
   const f1 = (v) => (isFinite(v) ? fr(v, 1) : "–"), pc = (v) => (isFinite(v) ? fr(v, 1) + " %" : "–");
   const tr = (nom, v, cls, fmt) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", { class: x < -0.05 ? "neg" : "" }, (fmt || f1)(x))));
   const grp = (nom) => el("tr", { class: "grp" }, el("th", {}, nom), ...AN.map(() => el("td", {}, "")));
@@ -2085,6 +2096,16 @@ function rendreDettePrivee() {
     grp("Encours"), ...DP_STOCK.map((n, k) => tr(n, S.map((v) => v[k]))), tr("Dette privée totale", tot, "idx"), tr("Dette privée totale, % du PIB", tot.map((v, i) => 100 * v / pib[i]), "", pc),
     grp("Flux"), tr("Crédit nouveau net", flux), tr("Crédit nouveau net, % du PIB", flux.map((v, i) => 100 * v / pib[i]), "", pc),
     tr("Impulsion du crédit (Keen), points de PIB", flux.map((v, i) => 100 * (v / pib[i] - fluxPrec(i)))), tr("Pertes des banques sur crédits", pertes),
+    grp("D'où vient la variation du ratio dette privée / PIB ? (points de PIB)"),
+    tr("Variation du ratio sur l'année", DEC.map((v) => v[0]), "idx"),
+    tr("+ crédit nouveau net en dinars", DEC.map((v) => v[1])),
+    tr("− croissance réelle du PIB", DEC.map((v) => v[2])),
+    tr("− hausse des prix (inflation)", DEC.map((v) => v[3])),
+    tr("+ dette en devises (emprunts nets et change) et autres", DEC.map((v) => v[4])),
+    tr("Cumul depuis 2024 : effet de l'inflation", cumul(3)),
+    tr("Cumul depuis 2024 : effet de la croissance réelle", cumul(2)),
+    tr("Croissance réelle du PIB", pibR.map((v, i) => (i > 0 ? 100 * (v / pibR[i - 1] - 1) : NaN)), "", pc),
+    tr("Hausse des prix du PIB (déflateur)", pib.map((v, i) => (i > 0 ? 100 * ((v / pib[i - 1]) / (pibR[i] / pibR[i - 1]) - 1) : NaN)), "", pc),
     grp("Charge et fragilité"), tr("Intérêts des entreprises privées, % de leur trésorerie", ind("dp_charge_ent"), "", pc), tr("Intérêts des ménages, % du revenu des salariés", ind("dp_charge_men"), "", pc),
     tr("Entreprises en profil spéculatif", MK.map((v) => v[1]), "", pc), tr("Entreprises en profil Ponzi", MK.map((v) => v[2]), "", pc),
     tr("Fonds propres des banques, % des crédits", ind("cr_car"), "", pc),

@@ -1974,3 +1974,5 @@ Un onglet dédié rassemble ce que le modèle dit de la dette des entreprises et
 - un tableau annuel en milliards de dinars courants.
 
 Ces indicateurs figurent aussi dans le groupe « Dette privée » de la liste des indicateurs. Le moteur JavaScript expose quatre sorties d'affichage supplémentaires (`dp_int_ent`, `dp_cf_ent`, `dp_int_men`, `dp_yd1`) ; aucune équation n'est modifiée : la parité avec Python, les 18 tests et le rétro-test 2015-2024 sont inchangés.
+
+Décomposition ajoutée au tableau de l'onglet : la variation annuelle du ratio dette privée / PIB est séparée en crédit nouveau net en dinars, effet de la croissance réelle, effet de la hausse des prix (déflateur du PIB) et résidu (dette en devises, change, calendrier). Dans la référence 2025-2036, le ratio passe de 77 % à 70 % du PIB alors que la croissance réelle n'est que de 1,4 % par an : l'inflation retire environ 49 points de PIB en cumul, la croissance réelle environ 11, et le crédit nouveau en ajoute environ 50. La baisse du ratio n'est donc pas un désendettement réel.
