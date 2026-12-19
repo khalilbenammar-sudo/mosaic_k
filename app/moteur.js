@@ -355,7 +355,7 @@
       if (an >= 2027.0) d.g_adm = 0.07;
       return d;
     };
-    const TRIM = ["monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi", "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple", "triple_fmi", "triple_austerite", "triple_contracyclique", "triple_sobre"];
+    const TRIM = ["monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi", "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple", "triple_fmi", "triple_austerite", "triple_contracyclique", "triple_sobre", "triple_offshore"];
     // thérapie de choc à l'argentine (identique à modele.py)
     const therapie_choc = (d, an, credit) => {
       d = { ...d }; const y = Math.floor(an + 1e-9);
@@ -392,6 +392,20 @@
       }
       return scenarioBrut(nom);
     }
+    const OFFSHORE = { prudente: { oil: 35.0, gaz: 0.25, ide: 0.5, debut: 2029, plateau: 2033 },
+      centrale: { oil: 45.0, gaz: 0.45, ide: 1.0, debut: 2029, plateau: 2032 },
+      haute: { oil: 80.0, gaz: 0.80, ide: 2.0, debut: 2029, plateau: 2034 } };
+    const offshore = (d, an, variante) => {   // hydrocarbures en mer (voir modele.offshore)
+      d = { ...d };
+      const o = OFFSHORE[variante];
+      const r = Math.min(1, Math.max(0, (an - o.debut) / (o.plateau - o.debut)));
+      const base = 29.863 * d.q_oil;
+      const cible = base + r * Math.max(0, o.oil - base);
+      d.etap_q = Math.max(d.etap_q, cible / Math.max(base, 1e-9));
+      d.etap_gaz = Math.max(d.etap_gaz, r * o.gaz);
+      if (an >= 2027 && an < o.plateau) d.fdi_mult = d.fdi_mult + o.ide;
+      return d;
+    };
     const sobre = (d, an) => {   // réformes sans nucléaire ni pôle libyen, transformation à moitié, +0,5 GW/an
       const r = reformes(d, an, "centrale", ["nucleaire", "libye"]);
       r.transfo = r.transfo * 0.5;
@@ -407,6 +421,7 @@
           if (nom.startsWith("triple")) {   // catastrophe : climat, pétrole et gaz, resserrement monétaire sévère
             if (nom === "triple_sobre") d = sobre(d, an);
             d = choc_monetaire(choc_energie(choc_climat(d, Math.floor(an + 1e-9)), an), an, true);
+            if (nom === "triple_offshore") return offshore(d, an, "centrale");
             if (nom === "triple_fmi") return programme_fmi(d, an);
             if (nom === "triple_austerite" || nom === "triple_contracyclique") return politique(d, an, nom.split("_")[1]);
             return d;
@@ -427,6 +442,8 @@
         if (nom === "sans_financement_bct") return politique(d, an, "sans_bct");
         if (nom === "reformes") return reformes(d, an, "centrale");
         if (nom === "croissance_sobre") return sobre(d, an);
+        if (nom === "sobre_offshore") return offshore(sobre(d, an), an, "centrale");
+        if (nom.startsWith("offshore")) return offshore(d, an, nom.includes("_") ? nom.split("_").slice(1).join("_") : "centrale");
         if (nom.startsWith("reformes_")) return reformes(d, an, nom.split("_").slice(1).join("_"));
         throw new Error("scénario inconnu : " + nom);
       };

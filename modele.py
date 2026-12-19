@@ -937,9 +937,34 @@ def scenario_reformes(variante="centrale", sans=()):
 
 TRIMESTRIELS = ("monetaire", "monetaire_fmi", "monetaire_severe", "energie", "double", "double_fmi",
                 "double_austerite", "double_contracyclique", "therapie_choc", "therapie_choc_credit", "triple",
-                "triple_fmi", "triple_austerite", "triple_contracyclique", "triple_sobre")
+                "triple_fmi", "triple_austerite", "triple_contracyclique", "triple_sobre", "triple_offshore")
 # « Croissance sobre » (décembre 2026) : le programme sans ses paris lointains, sous la contrainte extérieure
 SOBRE = dict(sans=("nucleaire", "libye"), transfo=0.5, ren_GW_add=0.5)
+
+
+# Hydrocarbures en mer (décembre 2026) : mise en valeur des réserves prouvées (≈ 425 Mbbl de pétrole, ≈ 65 Gm3 de gaz)
+# et des découvertes possibles du bassin pélagien. Cibles de production de pétrole (kb/j, 29,9 en 2024), part des
+# importations de gaz remplacée par du gaz national, surcroît d'IDE pendant l'exploration et le développement
+# (multiplicateur), montée en production linéaire entre la première production et le plateau.
+OFFSHORE = dict(prudente=dict(oil=35.0, gaz=0.25, ide=0.5, debut=2029, plateau=2033),
+                centrale=dict(oil=45.0, gaz=0.45, ide=1.0, debut=2029, plateau=2032),
+                haute=dict(oil=80.0, gaz=0.80, ide=2.0, debut=2029, plateau=2034))
+Q_OIL_2024 = 29.863
+
+
+def offshore(d, an, variante="centrale"):
+    """Ajoute la mise en valeur des hydrocarbures en mer (sans double compte avec la relance de l'ETAP du programme :
+    on retient le plus élevé des deux)."""
+    d = dict(d)
+    o = OFFSHORE[variante]
+    r = float(np.clip((an - o["debut"]) / (o["plateau"] - o["debut"]), 0.0, 1.0))
+    base = Q_OIL_2024 * d["q_oil"]
+    cible = base + r * max(0.0, o["oil"] - base)
+    d["etap_q"] = max(d["etap_q"], cible / max(base, 1e-9))
+    d["etap_gaz"] = max(d["etap_gaz"], r * o["gaz"])
+    if 2027 <= an < o["plateau"]:
+        d["fdi_mult"] = d["fdi_mult"] + o["ide"]
+    return d
 
 
 def croissance_sobre(d, an):
@@ -1097,6 +1122,8 @@ def scenario(nom):
                 if nom == "triple_sobre":   # réponse : programme « croissance sobre » maintenu malgré la crise
                     d = croissance_sobre(d, an)
                 d = choc_monetaire(choc_energie(choc_climat(d, int(np.floor(an + 1e-9))), an), an, severe=True)
+                if nom == "triple_offshore":   # réponse : mise en valeur accélérée du gaz et du pétrole en mer
+                    return offshore(d, an, "centrale")
                 if nom == "triple_fmi":
                     return programme_fmi(d, an)
                 if nom in ("triple_austerite", "triple_contracyclique"):
@@ -1131,6 +1158,10 @@ def scenario(nom):
             return reformes(d, an, "centrale")
         if nom == "croissance_sobre":
             return croissance_sobre(d, an)
+        if nom == "sobre_offshore":
+            return offshore(croissance_sobre(d, an), an, "centrale")
+        if nom.startswith("offshore"):
+            return offshore(d, an, nom.split("_", 1)[1] if "_" in nom else "centrale")
         if nom.startswith("reformes_"):
             return reformes(d, an, nom.split("_", 1)[1])
         raise ValueError(nom)
@@ -1145,6 +1176,10 @@ SCENARIOS = {
     "reformes_prudente": "Programme d'ensemble : variante prudente",
     "reformes_succes": "Programme d'ensemble : variante succès",
     "croissance_sobre": "Croissance sobre : réformes sans paris lointains, sous la contrainte extérieure (Thirlwall)",
+    "offshore": "Hydrocarbures en mer : 45 kb/j de pétrole et 45 % des importations de gaz remplacées en 2032",
+    "offshore_prudente": "Hydrocarbures en mer, variante prudente : 35 kb/j et 25 % du gaz importé remplacé en 2033",
+    "offshore_haute": "Hydrocarbures en mer, découvertes majeures : 80 kb/j et 80 % du gaz importé remplacé en 2034",
+    "sobre_offshore": "Croissance sobre + hydrocarbures en mer",
     "choc": "Double choc climatique et énergétique (sécheresse, gaz, alimentation)",
     "choc_fmi": "Double choc climatique et énergétique + programme FMI",
     "double": "Double choc monétaire et énergétique",
@@ -1153,6 +1188,7 @@ SCENARIOS = {
     "triple_austerite": "Catastrophe + austérité (dépenses −3 %/an, investissement public −1 point, fin du financement BCT)",
     "triple_contracyclique": "Catastrophe + politique contracyclique (transferts liés au chômage, financés par la BCT)",
     "triple_sobre": "Catastrophe + programme « croissance sobre » maintenu",
+    "triple_offshore": "Catastrophe + mise en valeur accélérée des hydrocarbures en mer",
     "sans_financement_bct": "Fin du financement direct par la BCT (2027)",
     "therapie_choc": "Thérapie de choc à l'argentine (dévaluation, austérité, fin du financement BCT, 2027)",
     "therapie_choc_credit": "Thérapie de choc à l'argentine, puis cycle du crédit (boom 2028-2029, hausse des taux 2030)",

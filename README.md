@@ -2045,3 +2045,21 @@ Quatre scénarios combinent la catastrophe (`triple`) avec une réponse : `tripl
 | Dette extérieure 2036 (% PIB) | 84 | 79 | 69 | 85 | 96 |
 
 Aucune réponse par la demande ne casse la spirale inflation-dépréciation (inflation par les coûts : prix importés et change). L'austérité rétablit le compte courant au prix du chômage et de la pauvreté les plus élevés ; le maintien des réformes donne les meilleurs résultats sociaux mais creuse le déficit extérieur (contrainte de Thirlwall). Une réponse efficace devrait agir sur les comptes extérieurs et la transmission des prix (rééchelonnement, financement en devises d'une autre ampleur, priorités d'importation, lissage des prix de l'énergie) : extension possible du modèle. Parité vérifiée ; 29 tests au vert.
+
+## 68. Hydrocarbures en mer
+
+Constat (décembre 2026) : production de liquides ≈ 28 kb/j en 2025 (−5,9 %), gaz importé ≈ 73 % de la consommation ; réserves prouvées ≈ 425 Mbbl de pétrole et ≈ 65-70 Gm3 de gaz ; ressources non découvertes du bassin pélagien plus importantes mais incertaines (USGS, Schenk et al., 2019, partagées avec la Libye, Malte et l'Italie). Le programme de réformes contenait déjà une relance de l'ETAP (+77 % de production de brut en 2036 par rapport à la tendance, 12 % du gaz importé remplacé).
+
+Scénarios ajoutés (`modele.OFFSHORE`, fonction `offshore` ; on retient le plus élevé de la relance de l'ETAP et de la cible offshore) : première production en 2029, montée linéaire jusqu'au plateau, surcroît d'IDE pendant le développement.
+
+| | Référence | `offshore_prudente` (35 kb/j, 25 % du gaz importé, plateau 2033) | `offshore` (45 kb/j, 45 %, 2032) | `offshore_haute` (80 kb/j, 80 %, 2034) | `croissance_sobre` | `sobre_offshore` |
+|---|---|---|---|---|---|---|
+| Croissance 2025-2036 (%/an) | 1,36 | 1,56 | 1,50 | 1,20 | 3,42 | 3,35 |
+| Solde courant 2032-2036 (% PIB) | −3,3 | −2,6 | −1,0 | −1,0 | −6,3 | −4,2 |
+| Subvention énergétique 2032-2036 (% PIB) | 3,0 | 2,8 | 1,1 | −1,0 | 1,9 | −0,1 |
+| Dette publique 2036 (% PIB) | 94 | 89 | 82 | 81 | 78 | 68 |
+| Chômage 2036 (%) | 16,0 | 15,2 | 15,6 | 18,1 | 5,5 | 6,5 |
+| Inflation moyenne 2027-2036 (%) | 6,8 | 6,5 | 5,8 | 3,9 | 5,7 | 5,1 |
+| Change 2036 (2024 = 1) | 1,63 | 1,59 | 1,50 | 1,21 | 1,49 | 1,42 |
+
+Les hydrocarbures desserrent la contrainte extérieure plus qu'ils ne portent la croissance ; avec des découvertes majeures, syndrome hollandais (appréciation du dinar, perte de compétitivité de l'industrie, de l'agriculture et du tourisme, chômage à 18 %). `triple_offshore` : dans la catastrophe, inflation moyenne 2027-2036 de 18,3 à 14,5 %, dépréciation 2036 de 5,4 à 3,9 fois, mais trop tard pour éviter la crise initiale. Conclusion : traiter la rente comme un coussin de devises et de finances publiques (fonds souverain, stérilisation). Parité vérifiée ; 34 tests au vert ; article de travail, section 7, tableau 10.
