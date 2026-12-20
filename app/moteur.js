@@ -227,6 +227,7 @@
       fin_bct: ({ 2024: 7.0, 2025: 7.0, 2026: 11.0 })[Math.floor(an)] !== undefined ? ({ 2024: 7.0, 2025: 7.0, 2026: 11.0 })[Math.floor(an)] : 9.8,
       qf: an >= ET.qf_debut ? (ET.qf_ref[Math.floor(an)] !== undefined ? ET.qf_ref[Math.floor(an)] : ET.qf_ref[ET.qf_fin]) : 0.0,
       fx_mult: ET.fx_mult_ref[Math.floor(an)] !== undefined ? ET.fx_mult_ref[Math.floor(an)] : 1.0,
+      ...(ET.e_obs_ref && ET.e_obs_ref[Math.floor(an)] !== undefined ? { e_obs: ET.e_obs_ref[Math.floor(an)] } : {}),
       fin_bct_add: 0.0, cc_relax: 0.0, G_mult: 1.0, ig_add: 0.0, fc_mult: 1.0, g_NG_add: 0.0, gc_on: 0.0, gc_bct: 0.0,
       // fiscalité (programme d'ensemble et curseurs) : taux légaux de 2026, pas de taux réduit de cotisations
       tva_n: 0.19, ir_max: 0.36, is_max: 0.37, dcnss: 0.0, cnss_new: 1.0, part_new: 0.0,

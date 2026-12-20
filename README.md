@@ -2124,3 +2124,14 @@ Quatre mécanismes testés ; trois retenus.
 | Catastrophe | 1,47 % | 16,1 % | 87 % | 25 % | 142 % | 22 % | 2027, 2031, 2034 |
 
 Indicateurs ajoutés : impayés de la STEG (% PIB), livraisons de gaz réduites (%). Rétro-test 44,7436 (4 critères sur 4), contrôle 2024-2025 dans les marges (inflation 2025 6,6 %), parité, 36 tests.
+
+## 73. Change observé 2024-2025 (essai écarté) et mise à jour du working paper
+
+**Essai.** Le change du modèle (panier 65 % euro, 35 % dollar) a été imposé sur 2024 et 2025 à sa valeur observée (indice 1,003 puis 0,989, base fin 2023), par la variable `E_OBS_REF` de `modele.py`, transmise au moteur JavaScript par `exporter_etat.py`. Résultats : écart moyen des encours fin 2024 ramené de 3,6 % à 3,1 %, dette extérieure de l'État fin 2024 de 68,4 à 66,0 Md (observé 62,4), inflation 2025 de 6,6 % à 4,6 % (observé 5,2 %), mais inflation 2024 de 6,9 % à 6,2 % (observé 7,0 %), croissance 2025 de 0,5 % à 0,2 % et chômage 2025 de 17,6 % à 17,9 %. Le contrôle permanent 2024-2025 (`tests/test_controle_2024.py`) échoue : l'essai est écarté et `E_OBS_REF` reste vide. Le mécanisme reste disponible. Le rétrotest 2015-2024 n'est pas touché (perte 44,7436).
+
+**Working paper.** Tous les chiffres ont été recalculés avec le modèle actuel (départ des encours de fin 2023, M3, facilités de la BCT sans intérêt, financement quasi budgétaire de l'énergie, crise de financement des entreprises publiques) :
+- référence 2027-2036 : croissance 1,26 %, chômage 2036 16,5 %, dette 97,5 % du PIB, inflation 5,9 % ;
+- programme central : 4,70 %, 4,0 %, 69,8 %, 6,0 % ; prudente 2,81 % ; succès 5,91 % ;
+- Monte-Carlo (100 tirages, graine 2026) : solvabilité des banques en 2036 sous 10 % dans tous les tirages du programme, au-dessus de 10 % dans tous les tirages de la référence ;
+- rétrotest : sorties `retro_2015.csv`, `retro_2015_resultats.json` et `retro_2015_scores.csv` régénérées (4 critères sur 4 ; surestimation de la dette en 2022 de 4,9 points).
+Fichiers régénérés : `resultats_reformes.csv`, `resultats_reformes_contributions.csv`, `reformes.png`, `robustesse_tirages.json`.

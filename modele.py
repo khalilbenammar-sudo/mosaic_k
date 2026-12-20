@@ -618,6 +618,7 @@ def _exo_base(an):
         # emprunts extérieurs de l'État (désendettement extérieur 2024-2026, financé par la BCT et le marché intérieur)
         qf=QF_REF.get(an, QF_REF[max(QF_REF)]) if an >= min(QF_REF) else 0.0,
         fx_mult=FX_MULT_REF.get(an, 1.0),
+        **({"e_obs": E_OBS_REF[an]} if an in E_OBS_REF else {}),
         # (1) assouplissement du crédit à la consommation ; (7) politique budgétaire : multiplicateur des
         #     achats publics, écart d'investissement public, intensité de la consolidation, État contracyclique
         cc_relax=0.0, G_mult=1.0, ig_add=0.0, fc_mult=1.0, g_NG_add=0.0, gc_on=0.0, gc_bct=0.0,
@@ -994,6 +995,13 @@ FX_MULT_REF = {2024: 1.0, 2025: 1.0, 2026: 1.0}
 # dette totale des entreprises publiques ≈ 40 % du PIB (Banque mondiale, 30 grandes entreprises), dont la part bancaire
 # et extérieure est modélisée ; le reste est tenu à une part constante du PIB
 PASSIFS_EP_HORS_MODELE = 0.31
+# Change observé (panier 65 % euro, 35 % dollar, moyennes annuelles BCT), indice 1 = fin 2023 (3,27 TND) :
+# 2024 : 3,369 TND/€ et 3,112 TND/$ (−0,2 % sur 2023) ; 2025 : euro quasi stable en moyenne (≈ 3,37), dollar ≈ 2,98
+# (moyenne de janvier à septembre 3,019, puis sous 2,95). Imposé seulement sur les années complètes.
+# Essai de décembre 2026 : {2024: 1.003, 2025: 0.989}. Écarté : meilleur sur les encours fin 2024 (3,1 % contre 3,6 %),
+# la dette 2025 et l'inflation 2025 (4,6 % contre 5,2 % observés), mais pire sur l'inflation 2024 (6,2 % contre 7,0 %),
+# la croissance 2025 (0,2 %) et le chômage 2025 (17,9 %) : le contrôle permanent 2024-2025 échoue. Laissé vide.
+E_OBS_REF = {}
 
 
 def norvege(d, an, variante="haute"):
