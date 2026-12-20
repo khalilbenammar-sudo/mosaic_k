@@ -2105,3 +2105,22 @@ Les chiffres officiels (et ceux de Deep Tunisia qui les reprennent) ne couvrent 
 | Coûts laissés à la STEG (Md) | 0 | 2,6 | 3,4 | 4,3 | 6,5 |
 
 Programme de réformes, 2036 : dette de l'État 68 %, entreprises publiques 15,6 %, dette élargie 115 %. Contrôle 2024-2025 : déficit 2025 10,1 Md (avant 12,7 ; observé 9,25), dette 2025 152,7 Md (avant 155,3 ; observé 141,7), intérêts 2024-2027 à 5,7 % de l'observé en moyenne ; croissance 2025 0,5 % (avant 0,6), chômage 17,6 % (avant 17,5), inflation 6,7 % (avant 6,8) : dans les marges du test permanent. Rétro-test inchangé (44,7438) ; parité ; 36 tests.
+
+## 72. Crise de financement liée aux entreprises publiques
+
+Quatre mécanismes testés ; trois retenus.
+
+1. **Prime de risque** (`s_ep = 0,05`) : la prime sur la dette intérieure augmente de 5 pb par point de PIB de dette des entreprises publiques au-delà de son niveau de 2024 (`ep0`).
+2. **Plafond bancaire sur la STEG** (grands risques, 25 % des fonds propres, ou sa part de 2024) : **écarté**, il dégradait le rétro-test (perte 44,88 contre 44,74) ; en 2015-2024 les banques ont continué de prêter à la STEG au-delà de la règle. À la place, la moitié du coût non payé par l'État (`qf_ar = 0,5`) devient des impayés de la STEG à son fournisseur de gaz (stock `AR_E`, crédit commercial du reste du monde dans la balance des paiements), l'autre moitié passant par le crédit bancaire. Quand les coûts reviennent au budget (`qf = 0`), les arriérés sont apurés en un an par crédit bancaire.
+3. **Coupures de gaz** : au-delà de 1 % du PIB d'impayés, les livraisons de gaz pour l'électricité baissent (jusqu'à 50 % du gaz importé à 3 % du PIB : `ar_lo`, `ar_hi`, `ar_cut`), d'où délestage et perte de capacité des autres branches.
+4. **Reprise par l'État** (`ar_bail = 2 %` du PIB d'impayés) : l'État reprend la dette bancaire de la STEG (en obligations) et ses impayés (en dette extérieure), reclassement de passifs comme au Sri Lanka en 2022.
+
+| | Croissance 2025-2036 | Chômage 2036 | Dette de l'État 2036 | Dette des entreprises publiques 2036 | Dette élargie 2036 | Coupure de gaz maximale | Reprises par l'État |
+|---|---|---|---|---|---|---|---|
+| Référence | 1,24 % | 16,5 % | 97 % | 15 % | 143 % | 24 % | 2028, 2030, 2033, 2036 |
+| Réformes | 4,09 % | 4,0 % | 68 % | 15 % | 115 % | 17 % (2027, arriérés hérités) | aucune |
+| Croissance sobre | 3,41 % | 5,5 % | 77 % | 19 % | 127 % | 17 % | aucune |
+| Grandes découvertes + fonds | 1,31 % | 16,9 % | 90 % | 9 % | 130 % | 24 % | 2028, 2031 |
+| Catastrophe | 1,47 % | 16,1 % | 87 % | 25 % | 142 % | 22 % | 2027, 2031, 2034 |
+
+Indicateurs ajoutés : impayés de la STEG (% PIB), livraisons de gaz réduites (%). Rétro-test 44,7436 (4 critères sur 4), contrôle 2024-2025 dans les marges (inflation 2025 6,6 %), parité, 36 tests.

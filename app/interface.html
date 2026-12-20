@@ -613,6 +613,8 @@ const IND = [
     ["dette_ep", "Dette bancaire et extérieure des entreprises publiques (modélisée)", "% PIB", 1, -1, (q) => fin(q, h => h.dette_ep || 0) * 100],
     ["dette_elargie", "Dette publique élargie : État + entreprises publiques (brute, estimation)", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now + (h.dette_ep || 0) + ET.passifs_ep) * 100],
     ["quasi_budget", "Coûts de l'énergie laissés à la STEG hors budget", "Md TND", 2, -1, (q) => mean(q, h => h.qf || 0)],
+    ["impayes_steg", "Impayés de la STEG à son fournisseur de gaz", "% PIB", 2, -1, (q) => fin(q, h => (h.ar_E || 0) / h.GDP) * 100],
+    ["coupure_gaz", "Livraisons de gaz réduites pour impayés (part du gaz importé)", "%", 1, -1, (q) => mean(q, h => h.s_ar || 0) * 100],
     ["interets_pub", "Intérêts de la dette publique", "% PIB", 1, -1, (q) => mean(q, h => h.INT_G) / mean(q, h => h.GDP) * 100],
     ["subvention", "Subvention énergétique", "% PIB", 1, 0, (q) => mean(q, h => h.subsidy) / mean(q, h => h.GDP) * 100],
     ["inv_public", "Investissement public (APU + entreprises publiques)", "% PIB", 1, 1, (q) => mean(q, h => h.PP.I_pub) / mean(q, h => h.GDP) * 100],

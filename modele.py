@@ -349,6 +349,15 @@ def parametres():
         taux_directeur_bct=[[2024.0, 0.08], [2025.25, 0.075], [2026.0, 0.07]],   # 26/03/2025 : 7,5 % ; 31/12/2025 : 7 %
         sL0=0.020, sL1=0.010, mD=0.010, sB0=0.010, sB1=0.03, dB0=0.75,
         i_bcb=0.0,          # facilités de la BCT au Trésor : sans intérêt (lois de février 2024, 2025, 2026)
+        # dette des entreprises publiques et crise de financement (décembre 2026) :
+        s_ep=0.05,          # prime sur la dette intérieure par point de dette des entreprises publiques au-delà de 2024
+        qf_ar=0.5,          # part du coût non payé par l'État que la STEG reporte en impayés à son fournisseur de gaz
+                            # (le reste : crédit bancaire aux entreprises publiques, +2,2 Md en 2025). Un plafond bancaire
+                            # sur la STEG a été essayé et écarté : il dégradait le rétro-test (les banques ont continué de
+                            # prêter à la STEG en 2015-2024)
+        ar_lo=0.01, ar_hi=0.03, ar_cut=0.5,   # impayés au fournisseur de gaz (% du PIB) : livraisons réduites de 0 à
+                                              # 50 % du gaz importé pour l'électricité entre 1 et 3 % du PIB
+        ar_bail=0.02,       # reprise par l'État des dettes de la STEG (banques et fournisseur) au-delà de 2 % du PIB
         mat_L=0.5, mat_B=6.0, mat_FX=7.0, mat_D=1.0,   # crédits à taux variable indexés sur le marché monétaire
         rk0=0.035, rk1=0.40, rk2=0.06, xd0=0.65, av0=0.12, av1=25.0,
 
@@ -1543,6 +1552,9 @@ class MosaicK:
         # ----- Passe de calibrage : on calcule les flux de la période initiale avec les
         #       dépenses imposées, puis on cale les paramètres de comportement.
         self._calibrer()
+        self.s["AR_E"] = 0.0
+        self.P["ep0"] = float(self.P["theta_pub"] @ (self.s["L"] + self.s["e"] * self.s["LFX"])) / max(self.lag["GDP"], 1e-9)
+        self.s["ep_ratio"] = self.P["ep0"]
 
     def _caler_agri(self, capA, WA_base):
         """Cale eau et terres pour que la capacité agricole initiale = capA, l'eau étant la
@@ -1987,7 +1999,8 @@ class MosaicK:
         iL_new = i_cb + spreadL
         iL = s["iL"] + dt / P["mat_L"] * (iL_new - s["iL"])
         iD = max(0.0, s["iD"] + dt / P["mat_D"] * (max(0.0, i_cb - P["mD"]) - s["iD"]))
-        iB_new = i_cb + P["sB0"] + P["sB1"] * max(0.0, lag["debt"] - P["dB0"])
+        iB_new = (i_cb + P["sB0"] + P["sB1"] * max(0.0, lag["debt"] - P["dB0"])
+                  + P["s_ep"] * max(0.0, s.get("ep_ratio", 0.0) - P.get("ep0", 1.0)))   # risque des entreprises publiques
         iB = s["iB"] + dt / P["mat_B"] * (iB_new - s["iB"])
         risk = (P["rk0"] + x.get("risk_add", 0.0) + P["rk1"] * max(0.0, lag["extd"] - P["xd0"]) ** 2
                 + P["rk2"] * max(0.0, 1 - cover / 3.0))
@@ -2105,6 +2118,9 @@ class MosaicK:
                                                          0.0, 1.0))) if cal else 1.0
         cap = cap * (1 - P["theta_carb"] * (1 - s_en))
         capE = capE * (1 - s_imp * lag["gas_share"] * (1 - s_en))   # centrales au gaz importé
+        # impayés de la STEG au fournisseur de gaz : livraisons réduites au-delà d'un seuil
+        s_ar = P["ar_cut"] * float(np.clip((s.get("AR_E", 0.0) / max(lag["GDP"], 1e-9) - P["ar_lo"]) / (P["ar_hi"] - P["ar_lo"]), 0.0, 1.0)) if cal else 0.0
+        capE = capE * (1 - s_imp * lag["gas_share"] * s_ar)
         cap[E] = 1e9
 
         # attractivité des IDE (scénario « Réformes ») : coût relatif, risque, logistique
@@ -2594,6 +2610,15 @@ class MosaicK:
                 NB_fx[j] = sh * FN[j]
             NB_fx[j] -= forced[j]
             NB_dom[j] = FN[j] - NB_fx[j]
+        # la subvention que l'État ne paie pas, la STEG ne la paie pas non plus à son fournisseur de gaz pour une part
+        # qf_ar (impayés : crédit commercial du reste du monde) ; le reste passe par le crédit bancaire
+        dAR = 0.0
+        if cal and QF > 0 and NB_dom[E] > 0:
+            dAR = min(P["qf_ar"] * QF, NB_dom[E])
+            NB_dom[E] -= dAR
+        elif cal and QF == 0 and s.get("AR_E", 0.0) > 0:   # coûts réintégrés au budget : arriérés apurés en un an,
+            dAR = -s["AR_E"]                              # refinancés par le crédit bancaire
+            NB_dom[E] -= dAR
         # (Moore) crédit de gestion : suit le chiffre d'affaires nominal ; le crédit nouveau se retrouve en dépôts
         dCG = P["beta_cg"] * (P["cg"] * s["p"] * Y - s["CG"]) if (cal and "cg" in P) else np.zeros(NB)
         NB_dom = NB_dom + dCG
@@ -2711,7 +2736,7 @@ class MosaicK:
         FX2_T = P["phi_fx2"] * YD[1] / e
         CONV = 0.5 * max(0.0, s["FX2"] - FX2_T)          # ventes de devises au système bancaire
         dFX2 = Rem_inf - M_inf - S_par_F - CONV
-        FIN_in = NFX_G + CONC + NB_fx.sum() + FDI + dDepRoW - e * dFX2 - PURCH - INC_FSW   # achats du fonds souverain
+        FIN_in = NFX_G + CONC + NB_fx.sum() + FDI + dDepRoW - e * dFX2 - PURCH - INC_FSW + dAR   # fonds souverain, impayés
         dRes_d = CA + FIN_in                             # variation des réserves (en dinars)
         # financement exceptionnel : si les réserves passent sous le plancher, l'État emprunte
         # auprès d'un prêteur officiel (type FMI) le montant nécessaire
@@ -2839,7 +2864,8 @@ class MosaicK:
             lamF=lamF, lam_eff=lam_eff, remit2=remit2, remit1=remit1, GDP=GDP, GDP_inc=GDP_inc,
             GDPr=GDPr, M_cif=M_cif, M_total=M_total, TB=TB, CA=CA, CAR=CARv, extd=extd,
             debt_pub=debt_pub, fsw=e * s["FSW"] / max(GDPp, 1e-9), qf=QF,
-            dette_ep=float(P["theta_pub"] @ (s["L"] + e * s["LFX"])) / max(GDPp, 1e-9), DE_TWh=Dm[E] / P["uE"], capE_TWh=capE_TWh, wbar=wbar, Xr=Xr,
+            dette_ep=(float(P["theta_pub"] @ (s["L"] + e * s["LFX"])) + s.get("AR_E", 0.0)) / max(GDPp, 1e-9),
+            ar_E=s.get("AR_E", 0.0), s_ar=s_ar, dAR=dAR, DE_TWh=Dm[E] / P["uE"], capE_TWh=capE_TWh, wbar=wbar, Xr=Xr,
             u_util=np.where(cap < 1e8, Y / np.maximum(cap, 1e-9), P["u0"]),
             shortA=Dm[A] / max(Y[A], 1e-9), capA=capA, water_gap=water_gap, OD=OD,
             Wsup=Wsup, WA=WA, need=need, WA_base=WA_base, VAprod=VAprod, margin=margin,
@@ -2932,6 +2958,17 @@ class MosaicK:
         s["FXG"] = s["FXG"] + dt * (gross_fx - P["aG"] * e * s["FXG"]) / e   # nouveaux emprunts (net)
         s["FXC"] = s["FXC"] + dt * CONC / e
         s["FSW"] = s["FSW"] + dt * (PURCH + INC_FSW) / e
+        # impayés de la STEG ; au-delà de ar_bail, l'État reprend ses dettes bancaires (en obligations) et ses impayés
+        # (en dette extérieure) : reclassement de passifs, sans flux de l'exercice
+        s["AR_E"] = s.get("AR_E", 0.0) + dt * dAR
+        REPRISE = 0.0
+        if cal and s["AR_E"] / max(GDPp, 1e-9) > P["ar_bail"]:
+            REPRISE = s["L"][E] + s["AR_E"]
+            s["B"] = s["B"] + s["L"][E]
+            s["FXG"] = s["FXG"] + s["AR_E"] / e
+            s["L"][E] = 0.0
+            s["AR_E"] = 0.0
+        s["ep_ratio"] = (float(P["theta_pub"] @ (s["L"] + e * s["LFX"])) + s["AR_E"]) / max(GDPp, 1e-9)
         s["FXL"] = s["FXL"] - dt * P_leg
         # reste du monde
         s["DepRoW"] = s["DepRoW"] + dt * dDepRoW

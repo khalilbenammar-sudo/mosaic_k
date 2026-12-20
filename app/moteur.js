@@ -614,7 +614,8 @@
       spreadL = Math.max(0.005, spreadL);
       const iL = s.iL + dt / P.mat_L * (i_cb + spreadL - s.iL);
       const iD = Math.max(0, s.iD + dt / P.mat_D * (Math.max(0, i_cb - P.mD) - s.iD));
-      const iB = s.iB + dt / P.mat_B * (i_cb + P.sB0 + P.sB1 * Math.max(0, lag.debt - P.dB0) - s.iB);
+      const iB = s.iB + dt / P.mat_B * (i_cb + P.sB0 + P.sB1 * Math.max(0, lag.debt - P.dB0)
+        + P.s_ep * Math.max(0, (s.ep_ratio !== undefined ? s.ep_ratio : 0) - (P.ep0 !== undefined ? P.ep0 : 1)) - s.iB);   // risque des entreprises publiques
       const risk = P.rk0 + xget("risk_add", 0) + P.rk1 * Math.max(0, lag.extd - P.xd0) ** 2 + P.rk2 * Math.max(0, 1 - cover / 3.0);
       // attractivité des IDE (scénario « Réformes »)
       let attract = 1.0;
@@ -719,6 +720,8 @@
       const s_en = 1 - (1 - P.s_en_min) * clip((P.cov_en - lag.cover) / (P.cov_en - P.cov_min), 0, 1);
       cap = cap.map((c, j) => c * (1 - P.theta_carb[j] * (1 - s_en)));
       capE = capE * (1 - s_imp * lag.gas_share * (1 - s_en));
+      const s_ar = P.ar_cut * clip(((s.AR_E || 0) / Math.max(lag.GDP, 1e-9) - P.ar_lo) / (P.ar_hi - P.ar_lo), 0, 1);   // impayés au fournisseur de gaz
+      capE = capE * (1 - s_imp * lag.gas_share * s_ar);
       cap[E] = 1e9;
 
       // 6a. Transferts des émigrés
@@ -1086,6 +1089,10 @@
         NB_fx[j] -= forced[j];
         NB_dom[j] = FN[j] - NB_fx[j];
       }
+      // part du coût non payé par l'État reportée en impayés au fournisseur de gaz (voir modele.py)
+      let dAR = 0;
+      if (QF > 0 && NB_dom[E] > 0) { dAR = Math.min(P.qf_ar * QF, NB_dom[E]); NB_dom[E] -= dAR; }
+      else if (QF === 0 && (s.AR_E || 0) > 0) { dAR = -s.AR_E; NB_dom[E] -= dAR; }   // arriérés apurés en un an
       // (Moore) crédit de gestion : suit le chiffre d'affaires nominal ; le crédit nouveau se retrouve en dépôts
       const dCG = P.cg ? Y.map((y, j) => P.beta_cg * (P.cg[j] * s.p[j] * y - s.CG[j])) : z();
       for (let j = 0; j < NB; j++) { NB_dom[j] += dCG[j]; extra_dep[j] += dCG[j]; }
@@ -1170,7 +1177,7 @@
       const FX2_T = P.phi_fx2 * YD[1] / e;
       const CONV = 0.5 * Math.max(0, s.FX2 - FX2_T);
       const dFX2 = Rem_inf - M_inf - S_par_F - CONV;
-      let FIN_in = NFX_G + CONC + sum(NB_fx) + FDI + dDepRoW - e * dFX2 - PURCH - INC_FSW;
+      let FIN_in = NFX_G + CONC + sum(NB_fx) + FDI + dDepRoW - e * dFX2 - PURCH - INC_FSW + dAR;
       let dRes_d = CA + FIN_in;
       const Res_min = P.cov_min * (M_total / e) / 12;
       const Res_proj = s.Res + Math.max(dt, 0.25) * dRes_d / e;
@@ -1320,6 +1327,16 @@
       s.FXG += dt * (gross_fx - P.aG * e * s.FXG) / e;
       s.FXC += dt * CONC / e;
       s.FSW = (s.FSW || 0) + dt * (PURCH + INC_FSW) / e;
+      // impayés de la STEG et reprise de ses dettes par l'État au-delà de ar_bail (voir modele.py)
+      s.AR_E = (s.AR_E || 0) + dt * dAR;
+      let REPRISE = 0;
+      const GDPp_ = lag.GDP;
+      if (P.ar_bail !== undefined && s.AR_E / Math.max(GDPp_, 1e-9) > P.ar_bail) {
+        REPRISE = s.L[E] + s.AR_E;
+        s.B += s.L[E]; s.FXG += s.AR_E / e; s.L[E] = 0; s.AR_E = 0;
+      }
+      this._reprise = REPRISE;
+      s.ep_ratio = (P.theta_pub.reduce((a_, t, j) => a_ + t * (s.L[j] + e * s.LFX[j]), 0) + s.AR_E) / Math.max(GDPp_, 1e-9);
       s.FXL = s.FXL.map((v, k) => v - dt * P_leg[k]);
       s.DepRoW += dt * dDepRoW;
       s.Res += dt * dRes;
@@ -1426,7 +1443,7 @@
         M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
         mon_credit: sum(s.L) + s.Mort + s.CS + s.CC1, mon_etat: s.B - s.B1, mon_ext: e * s.Res,
         mon_autres: -(s.Eq_b + s.NWcb + s.DepRoW + P.part_dep1_hors_m3 * s.Dep1),
-        Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, fsw: e * (s.FSW || 0) / Math.max(GDPp, 1e-9), qf: QF, dette_ep: P.theta_pub.reduce((a, t, j) => a + t * (s.L[j] + e * s.LFX[j]), 0) / Math.max(GDPp, 1e-9), extd_now: lag.extd, CAR_now: lag.CAR,
+        Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, fsw: e * (s.FSW || 0) / Math.max(GDPp, 1e-9), qf: QF, dette_ep: (P.theta_pub.reduce((a, t, j) => a + t * (s.L[j] + e * s.LFX[j]), 0) + (s.AR_E || 0)) / Math.max(GDPp, 1e-9), ar_E: s.AR_E || 0, s_ar, dAR, extd_now: lag.extd, CAR_now: lag.CAR,
         M_rat, cum_rat: e * s.cum_rat, cover_sr, cover_net, s_pen,
         fe_K: s.fe_K !== undefined ? s.fe_K : 1, fe_s: fe.s, fe_d: fe.d, fe_marge: fe.marge, fe_prime: fe.prime,
         carb_part: c_f, carb_val: c_f * (P.cf_phi || 0) * spendE0, carb_rente: (1 - (P.cf_kfx || 0)) * c_f * (P.cf_phi || 0) * spendE0,
