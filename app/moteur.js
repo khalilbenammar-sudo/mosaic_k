@@ -1132,11 +1132,11 @@
       const YDv = [YD1, YD2];
 
       // 13. État
-      const CB_prof = iB * s.Bcb + adv_rate * s.Adv + x.r_w * e * s.Res;
+      const CB_prof = P.i_bcb * s.Bcb + adv_rate * s.Adv + x.r_w * e * s.Res;
       const REV = VAT + TARIF + tw * (sum(WB) + WG + OCb) + sum(SCv) + sum(Tc) + Tb + CB_prof
         + Math.max(-subsidy, 0) + OTHr + sum(Div_pub) + Divb_pub;
       const INT_new = iFXG * e * s.FXG + P.i_conc * e * s.FXC + P.i_imf * e * s.FXI;
-      const INT_G = iB * s.B + INT_new + INT_L;
+      const INT_G = iB * (s.B - s.Bcb) + P.i_bcb * s.Bcb + INT_new + INT_L;
       const EXP = WG + Gpur_nom + SB + SS + Math.max(subsidy, 0) + INT_G + INVG + INV_des + INV_irr + RECAP + GAR;
       const DEF = EXP - REV;
       // fonds souverain à la norvégienne (voir modele.py)

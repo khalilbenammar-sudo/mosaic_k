@@ -348,6 +348,7 @@ def parametres():
         # taux directeur : décidé par la BCT, exogène (pas de règle de Taylor) ; (date d'effet, taux)
         taux_directeur_bct=[[2024.0, 0.08], [2025.25, 0.075], [2026.0, 0.07]],   # 26/03/2025 : 7,5 % ; 31/12/2025 : 7 %
         sL0=0.020, sL1=0.010, mD=0.010, sB0=0.010, sB1=0.03, dB0=0.75,
+        i_bcb=0.0,          # facilités de la BCT au Trésor : sans intérêt (lois de février 2024, 2025, 2026)
         mat_L=0.5, mat_B=6.0, mat_FX=7.0, mat_D=1.0,   # crédits à taux variable indexés sur le marché monétaire
         rk0=0.035, rk1=0.40, rk2=0.06, xd0=0.65, av0=0.12, av1=25.0,
 
@@ -2641,11 +2642,11 @@ class MosaicK:
 
         NPF_priv = float(np.maximum(NP - Tc, 0.0)[[A, I, C, S]].sum())   # bénéfices nets des entreprises privées
         # -------------------- 13. État
-        CB_prof = iB * s["Bcb"] + (adv_rate * s["Adv"]) + x["r_w"] * e * s["Res"]
+        CB_prof = P["i_bcb"] * s["Bcb"] + (adv_rate * s["Adv"]) + x["r_w"] * e * s["Res"]
         # autres impôts + consolidation (OTH, calculé avec le revenu des ménages)
         REV = (VAT + TARIF + tw * (WB.sum() + WG + OCb) + SCv.sum() + Tc.sum() + Tb + CB_prof
                + max(-subsidy, 0.0) + OTH + Div_pub.sum() + Divb_pub)
-        INT_G = (iB * s["B"] + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"]
+        INT_G = (iB * (s["B"] - s["Bcb"]) + P["i_bcb"] * s["Bcb"] + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"]
                  + INT_L)
         EXP = (WG + Gpur_nom + SB + SS + max(subsidy, 0.0) + INT_G + INVG + INV_des + INV_irr + RECAP + GAR)
         DEF = EXP - REV

@@ -2078,3 +2078,13 @@ Nouveau stock `FSW` (actifs étrangers de l'État, en devises), cohérent stock-
 | Dette publique 2036, brute / nette (% PIB) | 82 / 82 | 83 / 80 | 81 / 81 | 83 / 76 |
 
 Le fonds réduit de moitié environ le syndrome hollandais sans le supprimer : la facture énergétique plus faible gonfle encore les réserves, et le pétrole emploie peu. Les scénarios existants ne changent pas (vérifié). Parité vérifiée ; 36 tests au vert ; article, section 7, tableau 11.
+
+## 70. Intérêts de la dette : facilités de la BCT sans intérêt
+
+Confrontation avec Deep Tunisia (Budget citoyen 2027) et le ministère des Finances : intérêts de la dette publique 6,29 Md (2024), 6,46 Md (2025), 7,21 Md (LF 2026), 7,97 Md (LF 2027). Le modèle donnait 6,95 / 8,17 / 9,42 / 10,80 Md, soit un écart moyen de 26 %.
+
+Correction retenue : les facilités de la BCT au Trésor (7 Md en 2024 et en 2025, 11 Md en 2026) sont sans intérêt (paramètre `i_bcb = 0`), au lieu du taux de la dette intérieure ; le bénéfice de la BCT reversé à l'État baisse d'autant, si bien que le déficit, la dette et toutes les trajectoires sont inchangés. Intérêts simulés : 6,57 / 7,27 / 7,86 / 8,40 Md, écart moyen 7,9 %. Rétro-test inchangé (perte 44,7438), contrôle 2024-2025 inchangé, parité, 36 tests.
+
+Essai rejeté : abaisser la prime de la dette intérieure (`sB0` de +1 % à −1 %) ramène l'écart à 3,9 %, mais dégrade le rétro-test (perte 45,57) ; écarté selon la règle.
+
+Écart restant : le déficit 2025 simulé (12,7 Md) dépasse l'exécution (9,25 Md), et la dette extérieure de l'État (69,9 Md fin 2025) dépasse l'observé (55,5 Md) : le modèle ne reproduit pas le désendettement extérieur de 2025, financé par la BCT et le marché intérieur.
