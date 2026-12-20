@@ -2088,3 +2088,20 @@ Correction retenue : les facilités de la BCT au Trésor (7 Md en 2024 et en 202
 Essai rejeté : abaisser la prime de la dette intérieure (`sB0` de +1 % à −1 %) ramène l'écart à 3,9 %, mais dégrade le rétro-test (perte 45,57) ; écarté selon la règle.
 
 Écart restant : le déficit 2025 simulé (12,7 Md) dépasse l'exécution (9,25 Md), et la dette extérieure de l'État (69,9 Md fin 2025) dépasse l'observé (55,5 Md) : le modèle ne reproduit pas le désendettement extérieur de 2025, financé par la BCT et le marché intérieur.
+
+## 71. Dette cachée des entreprises publiques et financement quasi budgétaire
+
+Les chiffres officiels (et ceux de Deep Tunisia qui les reprennent) ne couvrent que la dette directe de l'État. Dette des entreprises publiques : près de 40 % du PIB (30 grandes entreprises, Banque mondiale), dette garantie 14,3 % du PIB à mi-2023, garanties accordées 5,26 Md en 2025, crédits bancaires aux entreprises publiques +15 % (16,6 Md), dette de 39 entreprises envers l'État 10,0 Md fin 2025 ; STEG : 7,36 Md de dette, 6,06 Md de créances impayées (dont 3,5 Md de clients publics) ; de nombreuses entreprises n'ont plus publié de comptes depuis 2023.
+
+1. **Financement quasi budgétaire** (`x["qf"]`, `modele.QF_REF = {2025: 0.55}`) : depuis 2025, 55 % de la subvention énergétique due n'est pas payée par le budget ; la STEG la porte (recettes moindres, emprunt bancaire et extérieur selon sa règle de financement). Calé pour que le déficit simulé de 2025 (10,1 Md) rejoigne l'exécution (9,25 Md) à l'erreur d'intérêts près. La hausse des tarifs administrés reste calculée sur la subvention due (le report hors budget n'évite pas l'écart de coût). Dans les scénarios de réforme, la restructuration de la STEG réintègre ces coûts au budget en deux ans (2027-2028).
+2. **Indicateurs** : dette bancaire et extérieure des entreprises publiques (modélisée, part publique de chaque branche) ; dette publique élargie = dette de l'État + dette modélisée des entreprises publiques + autres passifs (caisses sociales, fournisseurs, autres entreprises publiques, État) tenus à 31 % du PIB (`PASSIFS_EP_HORS_MODELE`), soit 40 % du PIB au total en 2024 ; coûts laissés à la STEG hors budget (Md). Mesure brute, sans consolidation des créances internes au secteur public.
+3. **Désendettement extérieur 2025-2026** : levier `fx_mult` ajouté (frein aux emprunts extérieurs bruts), laissé à 1 : le freiner ne ramène pas la dette extérieure simulée vers l'observé (55,5 Md fin 2025), parce que l'écart vient surtout de la dépréciation tendancielle du dinar dans le modèle, qui réévalue la dette en devises, alors que le dinar est resté stable en 2024-2025.
+
+| Référence | 2024 | 2025 | 2027 | 2030 | 2036 |
+|---|---|---|---|---|---|
+| Dette de l'État (% PIB) | 82 | 84 | 83 | 83 | 79 |
+| Dette des entreprises publiques modélisée (% PIB) | 9,6 | 10,7 | 13,7 | 20,1 | 34,8 |
+| Dette publique élargie (% PIB) | 123 | 125 | 128 | 134 | 145 |
+| Coûts laissés à la STEG (Md) | 0 | 2,6 | 3,4 | 4,3 | 6,5 |
+
+Programme de réformes, 2036 : dette de l'État 68 %, entreprises publiques 15,6 %, dette élargie 115 %. Contrôle 2024-2025 : déficit 2025 10,1 Md (avant 12,7 ; observé 9,25), dette 2025 152,7 Md (avant 155,3 ; observé 141,7), intérêts 2024-2027 à 5,7 % de l'observé en moyenne ; croissance 2025 0,5 % (avant 0,6), chômage 17,6 % (avant 17,5), inflation 6,7 % (avant 6,8) : dans les marges du test permanent. Rétro-test inchangé (44,7438) ; parité ; 36 tests.

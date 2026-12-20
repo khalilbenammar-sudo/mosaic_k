@@ -605,6 +605,10 @@ def _exo_base(an):
         # (2) financement direct du Trésor par la BCT, Md TND par an : lois de finances 2024 (7), 2025 (7),
         #     2026 (11) et projet 2027 (9,8), maintenu ensuite à 9,8 Md ; + écart en % du PIB (scénario)
         fin_bct={2024: 7.0, 2025: 7.0, 2026: 11.0}.get(an, 9.8), fin_bct_add=0.0,
+        # part de la subvention énergétique laissée à la STEG (impayés, crédit bancaire) hors budget, et frein aux
+        # emprunts extérieurs de l'État (désendettement extérieur 2024-2026, financé par la BCT et le marché intérieur)
+        qf=QF_REF.get(an, QF_REF[max(QF_REF)]) if an >= min(QF_REF) else 0.0,
+        fx_mult=FX_MULT_REF.get(an, 1.0),
         # (1) assouplissement du crédit à la consommation ; (7) politique budgétaire : multiplicateur des
         #     achats publics, écart d'investissement public, intensité de la consolidation, État contracyclique
         cc_relax=0.0, G_mult=1.0, ig_add=0.0, fc_mult=1.0, g_NG_add=0.0, gc_on=0.0, gc_bct=0.0,
@@ -854,6 +858,8 @@ def reformes(d, an, variante="centrale", sans=()):
             d["recap_cible"] = B["recap_cible"]; d["recap_vitesse"] = B["recap_vitesse"]
         if "banques_bct" not in sans:
             d["fin_bct"] = d["fin_bct"] * (B["fin_bct_2027"] if y0 == 2027 else 0.0)
+    if y0 >= 2027 and "energie" not in sans:     # restructuration de la STEG : coûts réintégrés au budget en 2 ans
+        d["qf"] = d.get("qf", 0.0) * max(0.0, 1.0 - 0.5 * (y0 - 2026))
     y = y0 - retard
     if y < 2027:
         return d
@@ -966,6 +972,19 @@ def offshore(d, an, variante="centrale"):
     if 2027 <= an < o["plateau"]:
         d["fdi_mult"] = d["fdi_mult"] + o["ide"]
     return d
+
+
+# Financement quasi budgétaire (décembre 2026) : depuis 2025, une partie du coût de l'énergie n'est plus payée par
+# le budget mais reportée sur la STEG (créances impayées, crédit bancaire aux entreprises publiques). Calée pour que le
+# déficit simulé de 2025 rejoigne l'exécution (9,25 Md) à l'erreur d'intérêts près.
+QF_REF = {2025: 0.55}
+# Désendettement extérieur de l'État observé : emprunts extérieurs bruts réduits en 2024-2026 (dette extérieure de
+# l'État 62,4 Md fin 2024, 55,5 Md fin 2025)
+FX_MULT_REF = {2024: 1.0, 2025: 1.0, 2026: 1.0}
+# Passifs des entreprises publiques non modélisés (caisses sociales, fournisseurs, autres entreprises publiques, État) :
+# dette totale des entreprises publiques ≈ 40 % du PIB (Banque mondiale, 30 grandes entreprises), dont la part bancaire
+# et extérieure est modélisée ; le reste est tenu à une part constante du PIB
+PASSIFS_EP_HORS_MODELE = 0.31
 
 
 def norvege(d, an, variante="haute"):
@@ -2473,13 +2492,16 @@ class MosaicK:
         Y_E_dom = Y[E] - Xr[E]
         sub_need = (p[E] - p_adm) * Y_E_dom
         sub_cap = P["cap_sub"] * GDPp if cal else 1e9
-        subsidy = min(sub_need, sub_cap) if sub_need > 0 else sub_need
+        subsidy_dû = min(sub_need, sub_cap) if sub_need > 0 else sub_need
+        # part laissée à la STEG hors budget (impayés, crédit bancaire) : la STEG s'endette d'autant
+        QF = x.get("qf", 0.0) * max(subsidy_dû, 0.0)
+        subsidy = subsidy_dû - QF
         p_rev = p.copy()
         if Xr[E] > 0:
             p_rev[E] = (p_adm * Y_E_dom + subsidy + p[E] * Xr[E]) / max(Y[E], 1e-9)
         else:
             p_rev[E] = p_adm + subsidy / max(Y[E], 1e-9)
-        sub_gap = max(0.0, sub_need - subsidy) / max(p_adm * Y[E], 1e-9)
+        sub_gap = max(0.0, sub_need - subsidy_dû) / max(p_adm * Y[E], 1e-9)
         VAprod = p_rev * Y - IC - IMint - GASv - PREM_Fv  # VA de production (prix de base)
         VAprod = VAprod + (px - p) * Xr                 # écart entre prix d'exportation et prix domestique
         margin = (p - e * pw * (1 + P["tau_m"])) * res + marge_imp  # marges sur les importations résiduelles et de consommation
@@ -2662,7 +2684,7 @@ class MosaicK:
         cov_T = P["cov_T"] + x.get("cov_T_add", 0.0)     # règle de réserves : cible relevée
         res_gap = P["phiR"] * max(0.0, cov_T - cover) * lag["M_ann"] * e / 12
         need_fx = P["phiG"] * max(0.0, -TB_prev) * max(0.0, 1 - max(0.0, cover - cov_T) / cov_T)
-        gross_fx = (need_fx + P["aG"] * e * s["FXG"] + P["roll_ext"] * AMORT_L + res_gap) * avail
+        gross_fx = (need_fx + P["aG"] * e * s["FXG"] + P["roll_ext"] * AMORT_L + res_gap) * avail * x.get("fx_mult", 1.0)
         repay_fx = P["aG"] * e * s["FXG"] + AMORT_L
         CONC = x["conc"] * GDPp
         NFX_G = gross_fx - repay_fx                       # emprunts nets sur les marchés (dinars)
@@ -2816,7 +2838,8 @@ class MosaicK:
             INV=INV, Hs=Hs, C=Crealized, Cplan=Cplan, YD=YDv, SC=SCv.sum(), unemp=unemp, U=U,
             lamF=lamF, lam_eff=lam_eff, remit2=remit2, remit1=remit1, GDP=GDP, GDP_inc=GDP_inc,
             GDPr=GDPr, M_cif=M_cif, M_total=M_total, TB=TB, CA=CA, CAR=CARv, extd=extd,
-            debt_pub=debt_pub, fsw=e * s["FSW"] / max(GDPp, 1e-9), DE_TWh=Dm[E] / P["uE"], capE_TWh=capE_TWh, wbar=wbar, Xr=Xr,
+            debt_pub=debt_pub, fsw=e * s["FSW"] / max(GDPp, 1e-9), qf=QF,
+            dette_ep=float(P["theta_pub"] @ (s["L"] + e * s["LFX"])) / max(GDPp, 1e-9), DE_TWh=Dm[E] / P["uE"], capE_TWh=capE_TWh, wbar=wbar, Xr=Xr,
             u_util=np.where(cap < 1e8, Y / np.maximum(cap, 1e-9), P["u0"]),
             shortA=Dm[A] / max(Y[A], 1e-9), capA=capA, water_gap=water_gap, OD=OD,
             Wsup=Wsup, WA=WA, need=need, WA_base=WA_base, VAprod=VAprod, margin=margin,

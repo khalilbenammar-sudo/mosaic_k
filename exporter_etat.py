@@ -44,6 +44,8 @@ def etat_initial(variante=None):
         scenarios=(m.SCENARIOS if variante is None else variante.SCENARIOS), scandales=_js(m.SCANDALES), reformes=_js({k: {c: v for c, v in p.items() if c != "libelle"} for k, p in m.REFORMES.items()}), fiscalite_programme=_js(m.FISCALITE_PROGRAMME), pereq_programme=float(getattr(m, "PEREQ_PROGRAMME", 0.0)), fonds_reg_programme=float(getattr(m, "FONDS_REG_PROGRAMME", 0.0)), banques_programme=_js(getattr(m, "BANQUES_PROGRAMME", None)), non_echelonnes=list(m.NON_ECHELONNES), rendement_ig=_js(m.RENDEMENT_IG), k_cash=_js(m.K_CASH), alim_dom=_js(getattr(m, "ALIM_DOM", {"apres": 0.0})),
         categories_dette=m.dx.CATEGORIES, chocs=m.CHOCS,
         jeunes=dict(rapport_cotes=dt.RAPPORT_COTES_JEUNES, obs=[list(o) for o in dt.CHOMAGE_JEUNES_OBS]),
+        qf_ref={str(k): v for k, v in m.QF_REF.items()}, qf_debut=min(m.QF_REF), qf_fin=str(max(m.QF_REF)),
+        fx_mult_ref={str(k): v for k, v in m.FX_MULT_REF.items()}, passifs_ep=m.PASSIFS_EP_HORS_MODELE,
         inegalites=_js(m._dist.pour_simulateur()),
         sexe={k: rst.CLES[k] for k in ("part_femmes", "part_femmes_actifs", "chomage_femmes_2024", "part_hommes_15plus",
                                        "taux_activite_2024", "part_femmes_agri_reelle",

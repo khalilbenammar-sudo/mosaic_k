@@ -225,6 +225,8 @@
       ide_endo: 0.0, logist: 0.0, libye_add: 0.0, libye_int: 0.0, libye_k: -1.0, inv_priv: 0.0, transfo: 0.0, etap_q: 1.0, etap_gaz: 0.0,   // scénario « Réformes »
       // idées de Keen : financement direct BCT (lois de finances), crédit à la conso, politique budgétaire
       fin_bct: ({ 2024: 7.0, 2025: 7.0, 2026: 11.0 })[Math.floor(an)] !== undefined ? ({ 2024: 7.0, 2025: 7.0, 2026: 11.0 })[Math.floor(an)] : 9.8,
+      qf: an >= ET.qf_debut ? (ET.qf_ref[Math.floor(an)] !== undefined ? ET.qf_ref[Math.floor(an)] : ET.qf_ref[ET.qf_fin]) : 0.0,
+      fx_mult: ET.fx_mult_ref[Math.floor(an)] !== undefined ? ET.fx_mult_ref[Math.floor(an)] : 1.0,
       fin_bct_add: 0.0, cc_relax: 0.0, G_mult: 1.0, ig_add: 0.0, fc_mult: 1.0, g_NG_add: 0.0, gc_on: 0.0, gc_bct: 0.0,
       // fiscalité (programme d'ensemble et curseurs) : taux légaux de 2026, pas de taux réduit de cotisations
       tva_n: 0.19, ir_max: 0.36, is_max: 0.37, dcnss: 0.0, cnss_new: 1.0, part_new: 0.0,
@@ -253,6 +255,7 @@
         if (no("banques_recap")) { d.recap_cible = BQ.recap_cible; d.recap_vitesse = BQ.recap_vitesse; }
         if (no("banques_bct")) d.fin_bct = d.fin_bct * (y0 === 2027 ? BQ.fin_bct_2027 : 0.0);
       }
+      if (y0 >= 2027 && !(sans && sans.includes("energie"))) d.qf = (d.qf || 0) * Math.max(0, 1 - 0.5 * (y0 - 2026));   // STEG restructurée
       const y = y0 - retard;
       if (y < 2027) return d;
       const k = Math.min(y - 2027, 9);
@@ -996,10 +999,12 @@
       const Y_E_dom = Y[E] - Xr[E];   // électricité des data centers vendue au prix de revient, hors subvention
       const sub_need = (p[E] - p_adm) * Y_E_dom;
       const sub_cap = P.cap_sub * GDPp;
-      const subsidy = sub_need > 0 ? Math.min(sub_need, sub_cap) : sub_need;
+      const subsidy_du = sub_need > 0 ? Math.min(sub_need, sub_cap) : sub_need;
+      const QF = xget("qf", 0) * Math.max(subsidy_du, 0);   // part laissée à la STEG hors budget
+      const subsidy = subsidy_du - QF;
       const p_rev = [...p];
       p_rev[E] = Xr[E] > 0 ? (p_adm * Y_E_dom + subsidy + p[E] * Xr[E]) / Math.max(Y[E], 1e-9) : p_adm + subsidy / Math.max(Y[E], 1e-9);
-      const sub_gap = Math.max(0, sub_need - subsidy) / Math.max(p_adm * Y[E], 1e-9);
+      const sub_gap = Math.max(0, sub_need - subsidy_du) / Math.max(p_adm * Y[E], 1e-9);
       const VAprod = Y.map((y, j) => p_rev[j] * y - IC[j] - IMint[j] - GASv[j] - PREM_Fv[j] + (px[j] - p[j]) * Xr[j]);
       const margin = res.map((r, j) => (p[j] - e * pw[j] * (1 + P.tau_m)) * r + marge_imp[j]);
       const sig = s.sig;
@@ -1145,7 +1150,7 @@
       const cov_T = P.cov_T + xget("cov_T_add", 0);    // règle de réserves : cible relevée
       const res_gap = P.phiR * Math.max(0, cov_T - cover) * lag.M_ann * e / 12;
       const need_fx = P.phiG * Math.max(0, -lag.TB) * Math.max(0, 1 - Math.max(0, cover - cov_T) / cov_T);
-      const gross_fx = (need_fx + P.aG * e * s.FXG + P.roll_ext * AMORT_L + res_gap) * avail;
+      const gross_fx = (need_fx + P.aG * e * s.FXG + P.roll_ext * AMORT_L + res_gap) * avail * xget("fx_mult", 1);
       const repay_fx = P.aG * e * s.FXG + AMORT_L;
       const CONC = x.conc * GDPp;
       const NFX_G = gross_fx - repay_fx;
@@ -1421,7 +1426,7 @@
         M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
         mon_credit: sum(s.L) + s.Mort + s.CS + s.CC1, mon_etat: s.B - s.B1, mon_ext: e * s.Res,
         mon_autres: -(s.Eq_b + s.NWcb + s.DepRoW + P.part_dep1_hors_m3 * s.Dep1),
-        Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, fsw: e * (s.FSW || 0) / Math.max(GDPp, 1e-9), extd_now: lag.extd, CAR_now: lag.CAR,
+        Eq_b: s.Eq_b, Adv: s.Adv, Cash: s.Cash1 + s.Cash2, debt_pub_now: lag.debt, fsw: e * (s.FSW || 0) / Math.max(GDPp, 1e-9), qf: QF, dette_ep: P.theta_pub.reduce((a, t, j) => a + t * (s.L[j] + e * s.LFX[j]), 0) / Math.max(GDPp, 1e-9), extd_now: lag.extd, CAR_now: lag.CAR,
         M_rat, cum_rat: e * s.cum_rat, cover_sr, cover_net, s_pen,
         fe_K: s.fe_K !== undefined ? s.fe_K : 1, fe_s: fe.s, fe_d: fe.d, fe_marge: fe.marge, fe_prime: fe.prime,
         carb_part: c_f, carb_val: c_f * (P.cf_phi || 0) * spendE0, carb_rente: (1 - (P.cf_kfx || 0)) * c_f * (P.cf_phi || 0) * spendE0,
