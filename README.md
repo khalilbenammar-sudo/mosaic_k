@@ -2139,3 +2139,5 @@ Fichiers régénérés : `resultats_reformes.csv`, `resultats_reformes_contribut
 ## 74. Publication de la version 1.0.0
 
 Dépôt rendu public le 21 décembre 2026 et archivé sur Zenodo à chaque version publiée (métadonnées dans `.zenodo.json` et `CITATION.cff`). Les figures du working paper sont dans `figures_article/` ; les 100 tirages de robustesse du papier (graine 2026) dans `robustesse_tirages.json` et `robustesse_tirages.csv`. Les anciennes figures `robustesse_distributions.png` et `robustesse_sensibilites.png`, produites avec une version antérieure du modèle, sont retirées.
+
+**DOI.** La version 1.0.1 (code identique à la 1.0.0) est archivée sur Zenodo : https://doi.org/10.5281/zenodo.25485043. La 1.0.0 avait été publiée sur GitHub avant l'activation de Zenodo et n'y est pas archivée.
