@@ -2135,3 +2135,7 @@ Indicateurs ajoutés : impayés de la STEG (% PIB), livraisons de gaz réduites 
 - Monte-Carlo (100 tirages, graine 2026) : solvabilité des banques en 2036 sous 10 % dans tous les tirages du programme, au-dessus de 10 % dans tous les tirages de la référence ;
 - rétrotest : sorties `retro_2015.csv`, `retro_2015_resultats.json` et `retro_2015_scores.csv` régénérées (4 critères sur 4 ; surestimation de la dette en 2022 de 4,9 points).
 Fichiers régénérés : `resultats_reformes.csv`, `resultats_reformes_contributions.csv`, `reformes.png`, `robustesse_tirages.json`.
+
+## 74. Publication de la version 1.0.0
+
+Dépôt rendu public le 21 décembre 2026 et archivé sur Zenodo à chaque version publiée (métadonnées dans `.zenodo.json` et `CITATION.cff`). Les figures du working paper sont dans `figures_article/` ; les 100 tirages de robustesse du papier (graine 2026) dans `robustesse_tirages.json` et `robustesse_tirages.csv`. Les anciennes figures `robustesse_distributions.png` et `robustesse_sensibilites.png`, produites avec une version antérieure du modèle, sont retirées.

@@ -1,0 +1,11 @@
+{
+  "title": "MOSAIC-K: a Keen-Minsky stock-flow consistent model of Tunisia",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "MOSAIC-K is a quarterly stock-flow consistent model of the Tunisian economy in the Keen-Minsky tradition, with Kaleckian distribution, a dual formal-informal labour market, a parallel foreign-exchange market and a balance-of-payments constraint. The release contains the Python model, the JavaScript simulators, the data, the automated tests (accounting identities, Python/JavaScript parity, 2015-2024 backtest), the robustness draws and the figures of the accompanying working paper.",
+  "creators": [{"name": "Ben Ammar, Khalil", "affiliation": "Independent researcher, Tunisia"}],
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["stock-flow consistent model", "financial instability", "Minsky", "Keen", "private debt", "informality", "Tunisia"],
+  "access_right": "open",
+  "language": "eng"
+}

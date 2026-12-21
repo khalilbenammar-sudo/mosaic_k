@@ -6,7 +6,7 @@ authors:
   - family-names: "Ben Ammar"
     given-names: "Khalil"
 version: "1.0.0"
-date-released: "2026-12-17"
+date-released: "2026-12-21"
 license: AGPL-3.0-or-later
 # Code sous licence GNU AGPL v3 ou ultérieure ; textes, données compilées et figures sous CC BY 4.0 (voir LICENSE-CC-BY-4.0.md)
 keywords: [stock-flow consistent, Minsky, Keen, Tunisie, macroéconomie, simulation]
