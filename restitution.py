@@ -67,7 +67,8 @@ SECTEURS = [("va_agriculture", "Agriculture et pêche"),
             ("va_industrie", "Industries manufacturières"),
             ("va_energie", "Énergie et mines"),
             ("va_btp", "BTP"),
-            ("va_services", "Services marchands"),
+            ("va_services", "Services marchands (hors banques et assurances)"),
+            ("va_finance", "Banques et assurances"),
             ("va_administration", "Administration publique"),
             ("impots_nets", "Impôts nets des subventions")]
 
@@ -193,7 +194,10 @@ def annualiser_detail(hist):
         l["va_industrie"] = va[I]
         l["va_energie"] = va[E] + va[O] + va[M]          # énergie, pétrole-gaz et mines (phosphate)
         l["va_btp"] = va[C]
-        l["va_services"] = va[S] + moy(lambda x: x["SECT"]["va_fin"] + x["SECT"]["va_commerce_inf"])
+        # banques et assurances : valeur ajoutée au sens des comptes nationaux (produit net bancaire + autres activités
+        # financières), retirée des services marchands ; le total ne change pas
+        l["va_finance"] = moy(lambda x: x["SECT"]["va_finance"])
+        l["va_services"] = va[S] + moy(lambda x: x["SECT"]["va_fin"] + x["SECT"]["va_commerce_inf"]) - l["va_finance"]
         l["va_administration"] = moy(lambda x: x["SECT"]["va_adm"])
         l["impots_nets"] = moy(lambda x: x["SECT"]["impots_nets"])
         l["va_informelle"] = moy(lambda x: x["SECT"]["va_inf"].sum() + x["SECT"]["va_commerce_inf"])

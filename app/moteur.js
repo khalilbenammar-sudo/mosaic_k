@@ -1235,6 +1235,10 @@
 
       const GDP_exp = Crealized[0] + Crealized[1] + OCb + WG + Gpur_nom + INV_tot + X_nom - M_total;
       const GDP_inc = sum(VAprod) + sum(margin) + WG + OCb + VAT + vat_ev + TARIF + cb_margin + PREM_F - subsidy;
+      // valeur ajoutée des banques et des autres activités financières (comptes nationaux), retirée des services
+      // marchands à l'affichage ; aucun effet sur les calculs
+      SECT.va_banques = OCb + Pb + WOt;
+      SECT.va_finance = SECT.va_banques + (P.fin_autres || 0) * GDP_exp;
       // onglet Réconciliation : le PIB vu par la production (valeur ajoutée des branches, impôts nets sur les produits)
       // et par le revenu (salaires, revenu mixte informel, excédent des entreprises, impôts nets) ; même total GDP_inc
       const VAb = (j) => VAprod[j] + margin[j];
@@ -1242,8 +1246,8 @@
       // marges sur les importations agricoles vont au commerce (intermédiaires, circuits parallèles, importateurs)
       const rentA = Math.min(Math.max(0, (p_rev[A] - pA_ref) * Y[A]), Math.max(VAprod[A], 0));
       const PY_out = {
-        prod: [VAprod[A] - rentA, VAb(I), VAb(E), VAb(C), VAb(S) + OCb, VAb(O) + VAb(M), WG, cb_margin + PREM_F + rentA + margin[A], VAT + vat_ev + TARIF - subsidy],
-        rev: [sum(WB) + sum(SCv) + OCb, WG, sum(VAinf) + vat_ev + cb_margin + PREM_F, sum(GOS), VAT + TARIF - subsidy],
+        prod: [VAprod[A] - rentA, VAb(I), VAb(E), VAb(C), VAb(S) + OCb - SECT.va_finance, SECT.va_finance, VAb(O) + VAb(M), WG, cb_margin + PREM_F + rentA + margin[A], VAT + vat_ev + TARIF - subsidy],
+        rev: [sum(WB) + sum(SCv) + OCb, WG, sum(VAinf) + vat_ev + cb_margin + PREM_F, sum(GOS) - (SECT.va_finance - OCb), SECT.va_finance - OCb, VAT + TARIF - subsidy],
       };
       const GDPr = (P.GDPr_scale || 1) * (dot(P.va0, Y) + NG * this.ET.D0_WG / P.NG0);
       const X_vol = sum(Xr);

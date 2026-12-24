@@ -402,7 +402,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
           <h2>Production et revenu <span class="cr-note">deux lectures du même PIB, moyenne de l'année, Md TND courants</span></h2>
           <div class="charts" id="rc-py"></div>
           <div class="tablewrap" id="rc-py-table"></div>
-          <p class="note">La production (P) additionne la valeur ajoutée de chaque branche, au prix de marché (marges commerciales comprises), et les impôts nets sur les produits. L'agriculture est comptée au prix des producteurs : la prime de pénurie sur les produits alimentaires et les marges sur les importations agricoles vont au commerce (intermédiaires, circuits parallèles, importateurs). Le revenu (Y) répartit la même valeur entre ceux qui la reçoivent : salariés, travailleurs et commerçants informels, entreprises (excédent brut avant intérêts, impôts et amortissement) et État (impôts nets des subventions). L'écart P − Y est nul à chaque trimestre.</p>
+          <p class="note">La production (P) additionne la valeur ajoutée de chaque branche, au prix de marché (marges commerciales comprises), et les impôts nets sur les produits. L'agriculture est comptée au prix des producteurs : la prime de pénurie sur les produits alimentaires et les marges sur les importations agricoles vont au commerce (intermédiaires, circuits parallèles, importateurs). Le revenu (Y) répartit la même valeur entre ceux qui la reçoivent : salariés, travailleurs et commerçants informels, entreprises (excédent brut avant intérêts, impôts et amortissement) et État (impôts nets des subventions). Banques et assurances : valeur ajoutée au sens des comptes nationaux (INS), soit le produit net bancaire du modèle (marge d'intérêts et commissions : salaires bancaires, bénéfice avant impôt et provisions) plus les autres activités financières (assurances, leasing, microfinance), calées sur 4,1 % du PIB en 2024 ; elle est retirée des services marchands et de l'excédent des entreprises non financières, car les intérêts payés par les entreprises et les ménages rémunèrent en partie un service bancaire. Le PIB total ne change pas. Le principal des crédits nouveaux n'entre ni dans P ni dans Y : il passe par les bilans (prêts et dépôts) et ne compte dans le PIB qu'à travers la dépense qu'il finance. L'écart P − Y est nul à chaque trimestre.</p>
         </div>
         <div class="card cr-card">
           <h2>Capacités (+) et besoins (−) de financement <span class="cr-note">moyenne de l'année, Md TND par an</span></h2>
@@ -766,7 +766,8 @@ const IND = [
     ["va_petrole", "Pétrole brut", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[5]) / mean(q, h => h.GDP) * 100],
     ["va_mines", "Mines (phosphate)", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[6]) / mean(q, h => h.GDP) * 100],
     ["va_btp", "BTP", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[3]) / mean(q, h => h.GDP) * 100],
-    ["va_serv", "Services marchands", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[4] + h.SECT.va_fin + h.SECT.va_commerce_inf) / mean(q, h => h.GDP) * 100],
+    ["va_serv", "Services marchands (hors banques et assurances)", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va[4] + h.SECT.va_fin + h.SECT.va_commerce_inf - h.SECT.va_finance) / mean(q, h => h.GDP) * 100],
+    ["va_banq", "Banques et assurances (activités financières)", "% PIB", 2, 0, (q) => mean(q, h => h.SECT.va_finance) / mean(q, h => h.GDP) * 100],
     ["va_adm", "Administration publique", "% PIB", 1, 0, (q) => mean(q, h => h.SECT.va_adm) / mean(q, h => h.GDP) * 100],
   ]],
   ["Contraintes physiques", [
@@ -1789,6 +1790,29 @@ function rendreHeat() {
 }
 
 // diagramme de phase : x et y par trimestre
+// courbe d'une grandeur au fil du temps, au format des diagrammes de phase (abscisse : années)
+function courbesTemps(cont, titre, sous, ly, courbes) {
+  const W = 300, Hh = 220, l = 44, r = 18, t = 8, b = 34;
+  const tous = courbes.flatMap((k) => k.pts);
+  if (!tous.length) return;
+  const xs = tous.map((p) => p[0]), ysv = tous.map((p) => p[1]);
+  const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs));
+  const ty = niceTicks(Math.min(...ysv), Math.max(...ysv)), y0 = ty[0], y1 = ty[ty.length - 1];
+  const X = (v) => l + (v - x0) / Math.max(x1 - x0, 1e-9) * (W - l - r), Y = (v) => t + (1 - (v - y0) / Math.max(y1 - y0, 1e-9)) * (Hh - t - b);
+  const s = sv("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${titre} : ${ly} selon les années` });
+  for (const v of ty) { s.append(sv("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: "var(--rule2)" })); s.append(sv("text", { x: l - 5, y: Y(v) + 3.5, "text-anchor": "end", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, fr(v, Math.abs(y1 - y0) < 5 ? 1 : 0))); }
+  const pas = Math.max(1, Math.ceil((x1 - x0) / 5));
+  for (let a = x0; a <= x1; a += pas) s.append(sv("text", { x: X(a), y: Hh - b + 13, "text-anchor": "middle", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, String(a)));
+  s.append(sv("text", { x: 11, y: (t + Hh - b) / 2, "text-anchor": "middle", "font-size": 10.5, fill: "var(--ink2)", transform: `rotate(-90 11 ${(t + Hh - b) / 2})` }, ly));
+  for (const k of courbes) {
+    if (k.pts.length < 2) continue;
+    const att = { points: k.pts.map(([a, v]) => `${X(a)},${Y(v)}`).join(" "), fill: "none", stroke: k.col, "stroke-width": k.w || 1.5, "stroke-linejoin": "round" };
+    if (k.dash) att["stroke-dasharray"] = k.dash;
+    s.append(sv("polyline", att));
+    if (k.lib) { const [a, v] = k.pts[k.pts.length - 1]; s.append(sv("text", { x: X(a) - 2, y: Y(v) - 5, "text-anchor": "end", "font-size": 10, fill: k.col, "font-weight": 600 }, k.lib)); }
+  }
+  cont.append(el("figure", {}, el("figcaption", {}, titre, el("span", {}, sous)), s));
+}
 function phase(cont, titre, sous, lx, ly, fx, fy, series, zones = []) {
   const W = 300, Hh = 220, l = 44, r = 18, t = 8, b = 34;
   const pts = series.map((se) => se.H.filter((h) => h.an > 2024.2).map((h) => [fx(h), fy(h), h.an]));
@@ -1832,6 +1856,17 @@ function rendrePhases() {
     "Taux d'emploi (%)", "Part des salaires (%)", (h) => 100 * h.cr_lam, (h) => 100 * h.cr_omega, S);
   phase(c, "Diagramme de Keen", "La dette privée monte quand les profits sont élevés ; si elle s'emballe, ils s'effondrent.",
     "Crédit au secteur privé (% du PIB)", "Part des profits nets (%)", (h) => 100 * h.cr_dette, (h) => 100 * h.cr_pi, S);
+  // compléments du diagramme de Keen : la dette privée en % du PIB au fil du temps, et sa répartition par emprunteur
+  courbesTemps(c, "Dette privée dans le temps", "Crédit au secteur privé, en % du PIB, par trimestre.", "Dette privée (% du PIB)",
+    S.map((se) => ({ col: se.col, w: se.w, pts: se.H.filter((h) => h.an > 2024.2).map((h) => [h.an, 100 * h.cr_dette]) })));
+  const Hp = RES.perso.H.filter((h) => h.an > 2024.2), Hr = RES.reference.H.filter((h) => h.an > 2024.2);
+  const ent = (h) => 100 * (h.L + h.LFX) / h.GDP, men = (h) => 100 * (h.Mort + h.CC1 + (h.CS || 0)) / h.GDP;
+  courbesTemps(c, "Dette privée par emprunteur", "Votre scénario, en % du PIB ; pointillés : la référence.", "Dette privée (% du PIB)", [
+    { col: "var(--ref)", w: 1.2, dash: "4 3", pts: Hr.map((h) => [h.an, ent(h)]) },
+    { col: "var(--good)", w: 1.2, dash: "4 3", pts: Hr.map((h) => [h.an, men(h)]) },
+    { col: "var(--ref)", w: 2, pts: Hp.map((h) => [h.an, ent(h)]), lib: "Entreprises" },
+    { col: "var(--good)", w: 2, pts: Hp.map((h) => [h.an, men(h)]), lib: "Ménages" },
+  ]);
   phase(c, "Contrainte extérieure", "Zone rouge : moins de 3 mois de réserves ou prime parallèle au-delà de 25 %.",
     "Réserves (mois d'importations)", "Prime du marché parallèle (%)", (h) => h.cover, (h) => 100 * h.prem, S,
     [{ x1: 3 }, { y0: 25 }]);
@@ -2001,10 +2036,10 @@ function carteEmpilee(box, titre, unite, AN, noms, vals, tot, libTot, cols) {
   for (const [x, yy, y, v] of pts) { const d = sv("circle", { cx: x, cy: yy, r: 3.5, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 1.5 }); d.append(sv("title", {}, `${y} · ${libTot} : ${fr(v, 1)}`)); sx.append(d); }
   c.append(sx);
 }
-const PY_PROD = ["Agriculture et pêche", "Industrie", "Énergie (électricité, gaz, raffinage)", "Bâtiment et travaux publics", "Services marchands (banques comprises)",
+const PY_PROD = ["Agriculture et pêche", "Industrie", "Énergie (électricité, gaz, raffinage)", "Bâtiment et travaux publics", "Services marchands (hors banques et assurances)", "Banques et assurances (activités financières)",
   "Pétrole brut et mines", "Administrations publiques", "Commerce : pénuries, contrebande, change parallèle, importations agricoles", "Impôts nets sur les produits (TVA, droits − subventions)"];
 const PY_REV = ["Salaires et cotisations du secteur privé formel", "Salaires de la fonction publique", "Revenu mixte de l'informel (travail, commerce, contrebande, change)",
-  "Excédent brut des entreprises (profits, intérêts, amortissement)", "Impôts nets sur les produits (TVA, droits − subventions)"];
+  "Excédent brut des entreprises non financières (profits, intérêts, amortissement)", "Excédent brut des banques et assurances (marge d'intérêts et commissions, hors salaires)", "Impôts nets sur les produits (TVA, droits − subventions)"];
 function rendreProdRevenu(H) {
   const ans = [...new Set(H.filter((h) => h.PY).map((h) => Math.floor(h.an - 1e-9)))].filter((y) => y >= 2024 && y <= FIN).sort((a, b) => a - b);
   const trims = (y) => H.filter((h) => h.PY && Math.floor(h.an - 1e-9) === y);
@@ -2015,7 +2050,7 @@ function rendreProdRevenu(H) {
   const TP = tot(Pm), TY = tot(Ym), PIB = ans.map((y) => moy(y, (h) => h.GDP));
   const box = $("#rc-py"); box.replaceChildren();
   carteEmpilee(box, "Production (P) : valeur ajoutée par branche", "Md TND courants ; le point noir donne le PIB", ans, PY_PROD, Pm, TP, "PIB (production)");
-  carteEmpilee(box, "Revenu (Y) : partage de la valeur ajoutée", "Md TND courants ; le point noir donne le PIB", ans, PY_REV, Ym, TY, "PIB (revenu)", [GV_COL[0], GV_COL[6], GV_COL[2], GV_COL[3], GV_COL[8]]);
+  carteEmpilee(box, "Revenu (Y) : partage de la valeur ajoutée", "Md TND courants ; le point noir donne le PIB", ans, PY_REV, Ym, TY, "PIB (revenu)", [GV_COL[0], GV_COL[6], GV_COL[2], GV_COL[3], GV_COL[5], GV_COL[8]]);
   const f1 = (v) => (isFinite(v) ? fr(v, 1) : "–"), f0 = (v) => (Math.abs(v) < 1e-6 ? "0" : fr(v, 6)), pc = (v) => fr(v, 1) + " %";
   const tr = (nom, v, cls, fmt) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", {}, (fmt || f1)(x))));
   const grp = (nom) => el("tr", { class: "grp" }, el("th", {}, nom), ...ans.map(() => el("td", {}, "")));
@@ -2026,7 +2061,8 @@ function rendreProdRevenu(H) {
       grp("Contrôles"), tr("Écart P − Y", TP.map((v, i) => v - TY[i]), "", f0), tr("Écart P − PIB (dépenses)", TP.map((v, i) => v - PIB[i]), "", f0),
       tr("Part des salaires (privé, public) dans le PIB", ans.map((_, i) => 100 * (Ym[i][0] + Ym[i][1]) / TY[i]), "", pc),
       tr("Part de l'informel dans le PIB", ans.map((_, i) => 100 * Ym[i][2] / TY[i]), "", pc),
-      tr("Part de l'excédent des entreprises dans le PIB", ans.map((_, i) => 100 * Ym[i][3] / TY[i]), "", pc)));
+      tr("Part de l'excédent des entreprises dans le PIB (banques comprises)", ans.map((_, i) => 100 * (Ym[i][3] + Ym[i][4]) / TY[i]), "", pc),
+      tr("Part des banques et assurances dans le PIB (valeur ajoutée)", ans.map((_, i) => 100 * Pm[i][5] / TP[i]), "", pc)));
   $("#rc-py-table").replaceChildren(t);
 }
 function rendreGouvernement() {

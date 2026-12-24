@@ -195,6 +195,12 @@ def parametres():
         # les commissions et revenus hors intérêts (fee_b, en part des crédits, calé) sont imputés aux ménages
         # salariés, faute de répartition entre ménages et entreprises
         benef_b0=1.576, fee_b=0.0,
+        # valeur ajoutée des activités financières au sens des comptes nationaux (affichage seulement) : produit net
+        # bancaire du modèle (marge d'intérêts + commissions = salaires bancaires + bénéfice avant impôt + provisions)
+        # plus les autres activités financières (assurances, leasing, microfinance), en part du PIB, calées pour que le
+        # total fasse 4,11 % du PIB en 2024 (INS, comptes de la nation 2020-2024 : « activités financières et
+        # d'assurances », 6 564,8 MD sur 159 760,6 MD). Retirée des services marchands : le PIB total ne change pas.
+        fin_autres=0.0079,
         # réforme foncière (programme) : part des logements titrés 11 % en 2024 (environ 480 000 sur 4,27 millions,
         # Africa Housing Finance Yearbook 2024 et RGPH 2024) ; par point de part titrée en plus (tit_add) :
         # nouveaux crédits immobiliers × (1 + tit_k·tit_add), pertes sur créances × (1 − tit_lgd·tit_add) (garanties
@@ -2829,6 +2835,10 @@ class MosaicK:
         GDP_inc = (VAprod.sum() + margin.sum() + WG + OCb + VAT + vat_ev + TARIF + cb_margin + PREM_F
                    - subsidy)
         GDPr = P.get("GDPr_scale", 1.0) * (float(P["va0"] @ Y) + NG * self.D0["WG"] / P["NG0"])
+        # valeur ajoutée des banques et des autres activités financières (comptes nationaux), retirée des services
+        # marchands à l'affichage ; aucun effet sur les calculs
+        SECT["va_banques"] = float(OCb + Pb + WOt)
+        SECT["va_finance"] = SECT["va_banques"] + P.get("fin_autres", 0.0) * float(GDP_exp)
 
         # -------------------- 15b. Prix et volumes du commerce extérieur
         X_vol = float(Xr.sum())                          # volumes exportés aux prix de base (prix 2024 = 1)

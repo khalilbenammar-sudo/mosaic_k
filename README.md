@@ -2141,3 +2141,15 @@ Fichiers régénérés : `resultats_reformes.csv`, `resultats_reformes_contribut
 Dépôt rendu public le 21 décembre 2026 et archivé sur Zenodo à chaque version publiée (métadonnées dans `.zenodo.json` et `CITATION.cff`). Les figures du working paper sont dans `figures_article/` ; les 100 tirages de robustesse du papier (graine 2026) dans `robustesse_tirages.json` et `robustesse_tirages.csv`. Les anciennes figures `robustesse_distributions.png` et `robustesse_sensibilites.png`, produites avec une version antérieure du modèle, sont retirées.
 
 **DOI.** La version 1.0.1 (code identique à la 1.0.0) est archivée sur Zenodo : https://doi.org/10.5281/zenodo.25485043. La 1.0.0 avait été publiée sur GitHub avant l'activation de Zenodo et n'y est pas archivée.
+
+## 75. Banques et assurances dans le PIB ; dette privée en % du PIB à côté du diagramme de Keen
+
+**Valeur ajoutée financière.** Les services marchands sont désormais présentés hors banques et assurances. La valeur ajoutée des activités financières est mesurée comme dans les comptes nationaux : produit net bancaire du modèle (marge d'intérêts et commissions, soit salaires bancaires + bénéfice avant impôt + provisions) plus les autres activités financières (assurances, leasing, microfinance), en part du PIB (`fin_autres` = 0,79 %), calée pour que le total fasse 4,11 % du PIB en 2024 (INS, *Comptes de la nation 2020-2024* : activités financières et d'assurances, 6 564,8 MD sur 159 760,6 MD). Elle est retirée des services marchands (optique production) et de l'excédent des entreprises non financières (optique revenu), car les intérêts payés par les entreprises et les ménages rémunèrent en partie un service bancaire (SIFIM). Le PIB total, l'égalité P = Y et tous les calculs du modèle sont inchangés : c'est une lecture plus fine. Le principal des crédits nouveaux n'entre ni dans la production ni dans le revenu ; il passe par les bilans (prêts et dépôts) et ne compte dans le PIB qu'à travers la dépense qu'il finance.
+
+Référence : 4,1 % du PIB en 2024, 3,6 % en 2025, 3,3 % en 2030, 3,2 % en 2036 (la marge d'intérêts croît moins vite que le PIB nominal). Variables `SECT["va_banques"]` et `SECT["va_finance"]` (Python et JavaScript, parité vérifiée), colonne « Banques et assurances » de `restitution_pib_secteurs.csv` et de `pib_secteurs.png`, ligne nouvelle du tableau de bord (Production par secteur) et de l'onglet Réconciliation (P et Y).
+
+**Dette privée.** Dans l'onglet Crises, le diagramme de Keen est conservé et complété par deux courbes : la dette privée en % du PIB au fil du temps (votre scénario, le scénario de comparaison et la référence) et sa répartition entre entreprises (dinars et devises) et ménages (habitat, consommation, crédit de substitution).
+
+Contrôles : rétrotest 2015-2024 inchangé (perte 44,7436, 4 critères sur 4), contrôle 2024-2025 identique, 36 tests réussis.
+
+**Version 1.0.2** (24 décembre 2026) : banques et assurances séparées des services marchands, dette privée en % du PIB à côté du diagramme de Keen (section 75). Le DOI de cette version sera attribué par Zenodo à la publication de la *release* GitHub.
