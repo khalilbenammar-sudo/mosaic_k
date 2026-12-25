@@ -1287,6 +1287,9 @@
       const PRIV = [A, I, C, S];
       const MK = { CF: PRIV.map(j => GOS[j] - Tc[j] + INTD[j]), INT: PRIV.map(j => INTL[j] + INTFX[j]), D: PRIV.map(j => s.L[j] + e * s.LFX[j]) };
       const cr_ratio = (sum(s.L) + e * sum(s.LFX) + s.Mort + s.CS + s.CC1) / Math.max(GDP, 1e-9);
+      // part des entreprises publiques dans ce crédit (affichage : classée dans la dette publique élargie ; le
+      // ratio total reste celui des calculs)
+      const cr_ep = P.theta_pub.reduce((a, t, j) => a + t * (s.L[j] + e * s.LFX[j]), 0) / Math.max(GDP, 1e-9);
       const besoin_chq = D.credit_cheque_menages * lag.GDP / (P.GDP0 !== undefined ? P.GDP0 : lag.GDP);
 
       // 17. Mise à jour des stocks
@@ -1442,7 +1445,7 @@
         fl.VER = this.verif[this.verif.length - 1];
       }
       Object.assign(fl, {
-        Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
+        Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), L_EP: P.theta_pub.reduce((a, t, j) => a + t * s.L[j], 0), LFX_EP: e * P.theta_pub.reduce((a, t, j) => a + t * s.LFX[j], 0), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
         CC1: s.CC1, p_land: s.p_land, accM: s.accM,
         TC_H: s.TC_H, CS: s.CS, chq_non_couvert: besoin_chq - s.TC_H - s.CS,
         M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
@@ -1461,7 +1464,7 @@
       const VAFt = Math.max(sum(VAF), 1e-9);
       Object.assign(fl, {
         cr_lam: lam_eff, cr_omega: (sum(WB) + sum(SCv)) / VAFt, cr_pi: sum(NP) / VAFt,
-        cr_dette: cr_ratio, cr_tendance: s.cr_tr, cr_gap: cr_ratio - s.cr_tr,
+        cr_dette: cr_ratio, cr_dette_prive: cr_ratio - cr_ep, cr_tendance: s.cr_tr, cr_gap: cr_ratio - s.cr_tr,
         mk_hedge: hed, mk_spec: spe, mk_ponzi: pon, cr_iB: iB, cr_gland: lag.g_land - lag.infl,
         cr_recap: RECAP, recap_prog: REC_P, titre_part: P.titre0 + xget("tit_add", 0), cr_ccyb: s.ccyb, cr_jubile: xget("jub_comp", 0),
         // rentabilité des banques : marge entre taux des crédits et des dépôts, rentabilité des fonds propres

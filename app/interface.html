@@ -275,7 +275,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
       <nav class="tabs" role="tablist">
         <button role="tab" id="t-pivot" aria-selected="true" type="button">Tableau croisé</button>
         <button role="tab" id="t-graph" aria-selected="false" type="button">Tableau de bord</button>
-        <button role="tab" id="t-dette" aria-selected="false" type="button">Dette extérieure</button>
+        <button role="tab" id="t-dette" aria-selected="false" type="button">Dette publique</button>
         <button role="tab" id="t-dpriv" aria-selected="false" type="button">Dette privée</button>
         <button role="tab" id="t-equa" aria-selected="false" type="button">Équations et paramètres</button>
         <button role="tab" id="t-para" aria-selected="false" type="button">Paradigme</button>
@@ -325,11 +325,12 @@ table.mat th { color: var(--ink3); font-weight: 400; }
       <section id="v-dette" hidden>
         <p class="lead" id="dette-lead"></p>
         <div class="card chart" id="dette-chart"></div>
+        <div class="charts" id="dette-elargie"></div>
         <p class="note"><span class="fin-horizon">2025-2036</span>. Barres : remboursements contractuels de la dette extérieure existante de l'État, par prêteur, et intérêts. Ligne : nouveaux emprunts extérieurs (refinancements et besoins nouveaux), endogènes dans le modèle. Taux de change du scénario.</p>
       </section>
 
       <section id="v-dpriv" hidden>
-        <p class="lead"><strong>Dette privée.</strong> Les crédits font les dépôts (Moore) et le crédit nouveau s'ajoute à la dépense (Keen) : la dette des entreprises et des ménages porte la croissance quand elle monte, et la freine quand son service pèse trop sur les revenus. Minsky classe les emprunteurs : couverts quand leur trésorerie paie intérêts et capital, spéculatifs quand elle ne paie que les intérêts, Ponzi quand elle ne paie même pas les intérêts. Attention : quand l'inflation est forte, le ratio dette / PIB baisse même si personne ne rembourse ; le tableau en bas de page sépare ce qui revient au crédit, à la croissance réelle et aux prix. Les graphiques empilés montrent le scénario que vous avez composé ; les courbes le comparent à la référence.</p>
+        <p class="lead"><strong>Dette privée.</strong> Les crédits font les dépôts (Moore) et le crédit nouveau s'ajoute à la dépense (Keen) : la dette des entreprises et des ménages porte la croissance quand elle monte, et la freine quand son service pèse trop sur les revenus. Minsky classe les emprunteurs : couverts quand leur trésorerie paie intérêts et capital, spéculatifs quand elle ne paie que les intérêts, Ponzi quand elle ne paie même pas les intérêts. Les entreprises publiques (STEG, Office des céréales, Tunisair…) sont exclues : leur dette, crédits bancaires et extérieurs comme dettes envers les caisses sociales, est classée dans la dette publique élargie (onglet Dette publique, et tableau de bord, Finances publiques). Attention : quand l'inflation est forte, le ratio dette / PIB baisse même si personne ne rembourse ; le tableau en bas de page sépare ce qui revient au crédit, à la croissance réelle et aux prix. Les graphiques empilés montrent le scénario que vous avez composé ; les courbes le comparent à la référence.</p>
         <div class="charts" id="dp-charts"></div>
         <div class="card cr-card">
           <h2>Comptes de la dette privée <span class="cr-note">Md TND courants, encours de fin d'année ; flux de l'année</span></h2>
@@ -611,7 +612,8 @@ const IND = [
     ["fonds_souverain", "Fonds souverain pétrolier (actifs à l'étranger)", "% PIB", 1, 1, (q) => fin(q, h => h.fsw || 0) * 100],
     ["dette_nette", "Dette publique nette du fonds souverain", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now - (h.fsw || 0)) * 100],
     ["dette_ep", "Dette bancaire et extérieure des entreprises publiques (modélisée)", "% PIB", 1, -1, (q) => fin(q, h => h.dette_ep || 0) * 100],
-    ["dette_elargie", "Dette publique élargie : État + entreprises publiques (brute, estimation)", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now + (h.dette_ep || 0) + ET.passifs_ep) * 100],
+    ["dette_ep_tot", "Dette totale des entreprises publiques (banques, extérieur, caisses sociales, fournisseurs ; estimation)", "% PIB", 1, -1, (q) => fin(q, h => (h.dette_ep || 0) + ET.passifs_ep) * 100],
+    ["dette_elargie", "Dette publique élargie : État + entreprises publiques, caisses sociales comprises (brute, estimation)", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now + (h.dette_ep || 0) + ET.passifs_ep) * 100],
     ["quasi_budget", "Coûts de l'énergie laissés à la STEG hors budget", "Md TND", 2, -1, (q) => mean(q, h => h.qf || 0)],
     ["impayes_steg", "Impayés de la STEG à son fournisseur de gaz", "% PIB", 2, -1, (q) => fin(q, h => (h.ar_E || 0) / h.GDP) * 100],
     ["coupure_gaz", "Livraisons de gaz réduites pour impayés (part du gaz importé)", "%", 1, -1, (q) => mean(q, h => h.s_ar || 0) * 100],
@@ -721,20 +723,20 @@ const IND = [
     ["bv_effet_richesse", "Effet richesse sur la consommation (écart à fin 2023)", "Md TND", 2, 0, (q) => mean(q, h => h.bv_effet_richesse)],
   ]],
   ["Dette privée", [
-    ["dp_ent", "Dette des entreprises (dinars et devises)", "% PIB", 1, 0, (q) => fin(q, h => (h.L + h.LFX) / h.GDP) * 100],
+    ["dp_ent", "Dette des entreprises privées (dinars et devises ; hors entreprises publiques)", "% PIB", 1, 0, (q) => fin(q, h => (h.L - h.L_EP + h.LFX - h.LFX_EP) / h.GDP) * 100],
     ["dp_men", "Dette des ménages (habitat, consommation, crédit de substitution)", "% PIB", 1, 0, (q) => fin(q, h => (h.Mort + h.CC1 + (h.CS || 0)) / h.GDP) * 100],
-    ["dp_fx", "Dette en devises des entreprises", "% PIB", 1, -1, (q) => fin(q, h => h.LFX / h.GDP) * 100],
+    ["dp_fx", "Dette en devises des entreprises privées", "% PIB", 1, -1, (q) => fin(q, h => (h.LFX - h.LFX_EP) / h.GDP) * 100],
     ["dp_charge_ent", "Intérêts des entreprises privées", "% de leur trésorerie", 1, -1, (q) => mean(q, h => h.dp_int_ent) / Math.max(mean(q, h => h.dp_cf_ent), 1e-9) * 100],
     ["dp_charge_men", "Intérêts des ménages", "% du revenu disponible des salariés", 1, -1, (q) => mean(q, h => h.dp_int_men) / Math.max(mean(q, h => h.dp_yd1), 1e-9) * 100],
-    ["dp_flux", "Crédit nouveau net au secteur privé", "% PIB", 1, 0, (q) => mean(q, h => h.credit_flux) / mean(q, h => h.GDP) * 100],
+    ["dp_flux", "Crédit nouveau net aux entreprises et aux ménages (entreprises publiques comprises)", "% PIB", 1, 0, (q) => mean(q, h => h.credit_flux) / mean(q, h => h.GDP) * 100],
     ["dp_pertes", "Pertes des banques sur crédits", "% de l'encours", 2, -1, (q) => mean(q, h => h.wo) / Math.max(mean(q, h => h.L + h.Mort + h.CC1 + (h.CS || 0)), 1e-9) * 100],
   ]],
   ["Crises et vulnérabilités", [
     ["cr_indice", "Indice de vulnérabilité (0 à 100)", "", 0, -1, (q) => fin(q, h => vulnerabilite(h).indice)],
     ["cr_ponzi", "Dette des entreprises en profil Ponzi (Minsky)", "%", 1, -1, (q) => fin(q, h => h.mk_ponzi) * 100],
     ["cr_spec", "Dette des entreprises en profil spéculatif", "%", 1, -1, (q) => fin(q, h => h.mk_spec) * 100],
-    ["cr_gap", "Écart du crédit privé à sa tendance", "pts PIB", 1, -1, (q) => fin(q, h => h.cr_gap) * 100],
-    ["cr_dette_privee", "Crédit au secteur privé", "% PIB", 1, 0, (q) => fin(q, h => h.cr_dette) * 100],
+    ["cr_gap", "Écart du crédit à sa tendance (entreprises publiques comprises)", "pts PIB", 1, -1, (q) => fin(q, h => h.cr_gap) * 100],
+    ["cr_dette_privee", "Crédit au secteur privé (hors entreprises publiques)", "% PIB", 1, 0, (q) => fin(q, h => h.cr_dette_prive) * 100],
     ["cr_car", "Fonds propres des banques", "% des crédits", 1, 1, (q) => fin(q, h => h.CAR_now) * 100],
     ["cr_recap", "Recapitalisation publique des banques", "Md TND", 2, -1, (q) => mean(q, h => h.cr_recap)],
     ["cr_omega", "Part des salaires dans la valeur ajoutée formelle (Goodwin)", "%", 1, 0, (q) => mean(q, h => h.cr_omega) * 100],
@@ -1467,6 +1469,15 @@ function rendreDette() {
   s.append(sv("text", { x: X(ANNEES.length - 1) + bw / 2 - 4, y: Y(R[FIN].dx_new) - 9, "text-anchor": "end", "font-size": 11, fill: "var(--accent)" }, "Nouveaux emprunts"));
   s.append(sv("line", { x1: l, x2: W - r, y1: Y(0), y2: Y(0), stroke: "var(--ink3)" }));
   box.append(s);
+  // dette publique élargie : État + entreprises publiques (crédits bancaires et extérieurs) + autres passifs des
+  // entreprises publiques (caisses sociales, fournisseurs, autres entreprises publiques ; estimation, part constante du PIB)
+  const Hd = RES.perso.H, finA = finAnnee(Hd);
+  const AN = Object.keys(finA).map(Number).filter((y) => y >= 2024 && y <= FIN).sort((a, b) => a - b);
+  const V = AN.map((y) => { const h = finA[y]; return [100 * h.debt_pub_now, 100 * (h.dette_ep || 0), 100 * ET.passifs_ep]; });
+  const be = $("#dette-elargie"); be.replaceChildren();
+  carteEmpilee(be, "Dette publique élargie", "% du PIB, fin d'année : l'État, puis les entreprises publiques (retirées de la dette privée), caisses sociales comprises",
+    AN, ["État (dette intérieure et extérieure)", "Entreprises publiques : crédits bancaires et extérieurs", "Entreprises publiques : dettes envers les caisses sociales, les fournisseurs et l'État (estimation)"],
+    V, V.map((v) => v[0] + v[1] + v[2]), "dette publique élargie", ["var(--ref)", "var(--bad)", "color-mix(in srgb, var(--bad) 40%, var(--panel))"]);
 }
 
 // ------------------------------------------------------------------ équations et paramètres
@@ -1855,16 +1866,16 @@ function rendrePhases() {
   phase(c, "Cycle de Goodwin", "L'emploi monte, la part des salaires suit, les profits reculent, puis l'inverse.",
     "Taux d'emploi (%)", "Part des salaires (%)", (h) => 100 * h.cr_lam, (h) => 100 * h.cr_omega, S);
   phase(c, "Diagramme de Keen", "La dette privée monte quand les profits sont élevés ; si elle s'emballe, ils s'effondrent.",
-    "Crédit au secteur privé (% du PIB)", "Part des profits nets (%)", (h) => 100 * h.cr_dette, (h) => 100 * h.cr_pi, S);
+    "Crédit au secteur privé hors entreprises publiques (% du PIB)", "Part des profits nets (%)", (h) => 100 * h.cr_dette_prive, (h) => 100 * h.cr_pi, S);
   // compléments du diagramme de Keen : la dette privée en % du PIB au fil du temps, et sa répartition par emprunteur
-  courbesTemps(c, "Dette privée dans le temps", "Crédit au secteur privé, en % du PIB, par trimestre.", "Dette privée (% du PIB)",
-    S.map((se) => ({ col: se.col, w: se.w, pts: se.H.filter((h) => h.an > 2024.2).map((h) => [h.an, 100 * h.cr_dette]) })));
+  courbesTemps(c, "Dette privée dans le temps", "Crédit au secteur privé hors entreprises publiques, en % du PIB, par trimestre.", "Dette privée (% du PIB)",
+    S.map((se) => ({ col: se.col, w: se.w, pts: se.H.filter((h) => h.an > 2024.2).map((h) => [h.an, 100 * h.cr_dette_prive]) })));
   const Hp = RES.perso.H.filter((h) => h.an > 2024.2), Hr = RES.reference.H.filter((h) => h.an > 2024.2);
-  const ent = (h) => 100 * (h.L + h.LFX) / h.GDP, men = (h) => 100 * (h.Mort + h.CC1 + (h.CS || 0)) / h.GDP;
-  courbesTemps(c, "Dette privée par emprunteur", "Votre scénario, en % du PIB ; pointillés : la référence.", "Dette privée (% du PIB)", [
+  const ent = (h) => 100 * (h.L - h.L_EP + h.LFX - h.LFX_EP) / h.GDP, men = (h) => 100 * (h.Mort + h.CC1 + (h.CS || 0)) / h.GDP;
+  courbesTemps(c, "Dette privée par emprunteur", "Votre scénario, en % du PIB, hors entreprises publiques ; pointillés : la référence.", "Dette privée (% du PIB)", [
     { col: "var(--ref)", w: 1.2, dash: "4 3", pts: Hr.map((h) => [h.an, ent(h)]) },
     { col: "var(--good)", w: 1.2, dash: "4 3", pts: Hr.map((h) => [h.an, men(h)]) },
-    { col: "var(--ref)", w: 2, pts: Hp.map((h) => [h.an, ent(h)]), lib: "Entreprises" },
+    { col: "var(--ref)", w: 2, pts: Hp.map((h) => [h.an, ent(h)]), lib: "Entreprises privées" },
     { col: "var(--good)", w: 2, pts: Hp.map((h) => [h.an, men(h)]), lib: "Ménages" },
   ]);
   phase(c, "Contrainte extérieure", "Zone rouge : moins de 3 mois de réserves ou prime parallèle au-delà de 25 %.",
@@ -2102,7 +2113,7 @@ function rendreGouvernement() {
   $("#gv-table").replaceChildren(el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Poste"), ...AN.map((y) => el("th", {}, String(y))))), el("tbody", {}, ...rows)));
 }
 // onglet Dette privée : encours par emprunteur, profils de Minsky, charge de la dette, impulsion du crédit (Keen)
-const DP_STOCK = ["Entreprises, en dinars", "Entreprises, en devises", "Ménages : crédit à l'habitat", "Ménages : crédit à la consommation", "Ménages modestes : crédit de substitution"];
+const DP_STOCK = ["Entreprises privées, en dinars", "Entreprises privées, en devises", "Ménages : crédit à l'habitat", "Ménages : crédit à la consommation", "Ménages modestes : crédit de substitution"];
 const DP_COL = ["var(--ref)", "color-mix(in srgb, var(--ref) 45%, var(--panel))", "var(--good)", "var(--warn)", "color-mix(in srgb, var(--warn) 45%, var(--panel))"];
 function rendreDettePrivee() {
   const H = RES.perso && RES.perso.H;
@@ -2111,15 +2122,19 @@ function rendreDettePrivee() {
   const trims = (y) => H.filter((h) => Math.floor(h.an - 1e-9) === y);
   const AN = Object.keys(finA).map(Number).filter((y) => y >= 2024 && y <= FIN && trims(y).length).sort((a, b) => a - b);
   const moy = (y, f) => { const q = trims(y); return q.reduce((a, h) => a + f(h), 0) / Math.max(q.length, 1); };
-  const stock = (h) => [h.L, h.LFX, h.Mort, h.CC1, h.CS || 0];
+  // entreprises publiques exclues : leur dette est classée dans la dette publique élargie (onglet Finances publiques)
+  const stock = (h) => [h.L - h.L_EP, h.LFX - h.LFX_EP, h.Mort, h.CC1, h.CS || 0];
   const S = AN.map((y) => stock(finA[y])), pib = AN.map((y) => moy(y, (h) => h.GDP)), tot = S.map((v) => v.reduce((a, x) => a + x, 0));
   const box = $("#dp-charts"); box.replaceChildren();
-  carteEmpilee(box, "Dette privée par emprunteur", "% du PIB, fin d'année ; le point noir donne le total", AN, DP_STOCK, S.map((v, i) => v.map((x) => 100 * x / pib[i])), tot.map((v, i) => 100 * v / pib[i]), "dette privée totale", DP_COL);
+  carteEmpilee(box, "Dette privée par emprunteur", "% du PIB, fin d'année, hors entreprises publiques (classées dans la dette publique) ; le point noir donne le total", AN, DP_STOCK, S.map((v, i) => v.map((x) => 100 * x / pib[i])), tot.map((v, i) => 100 * v / pib[i]), "dette privée totale", DP_COL);
   const MK = AN.map((y) => { const h = finA[y]; return [100 * h.mk_hedge, 100 * h.mk_spec, 100 * h.mk_ponzi]; });
   carteEmpilee(box, "Dette des entreprises privées selon les profils de Minsky", "% de la dette des entreprises privées, fin d'année", AN, ["Couverte (trésorerie ≥ intérêts + capital)", "Spéculative (trésorerie ≥ intérêts seulement)", "Ponzi (trésorerie < intérêts)"], MK, MK.map(() => 100), "total", ["var(--good)", "var(--warn)", "var(--bad)"]);
   ["dp_charge_ent", "dp_charge_men", "dp_flux", "cr_gap", "dp_pertes", "cr_car", "dp_fx", "cr_ponzi"].forEach((id) => carteGraphique(box, id));
   // tableau annuel
-  const flux = AN.map((y) => moy(y, (h) => h.credit_flux)), pertes = AN.map((y) => moy(y, (h) => h.wo));
+  // crédit nouveau net aux agents privés : on retire la variation de la dette en dinars des entreprises publiques
+  const fluxTot = AN.map((y) => moy(y, (h) => h.credit_flux)), pertes = AN.map((y) => moy(y, (h) => h.wo));
+  const lep = AN.map((y) => finA[y].L_EP), ldn = AN.map((y) => finA[y].L);
+  const flux = fluxTot.map((v, i) => (i > 0 ? v - (lep[i] - lep[i - 1]) : v * (1 - lep[0] / Math.max(ldn[0], 1e-9))));
   const fluxPrec = (i) => (i > 0 ? flux[i - 1] / pib[i - 1] : NaN);
   // décomposition de la variation du ratio dette privée / PIB (points de PIB) :
   // Δd = F/Y − d(−1)·n/(1+n) + résidu, l'effet du PIB nominal étant partagé entre croissance réelle et prix au prorata des logarithmes

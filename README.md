@@ -2153,3 +2153,12 @@ Référence : 4,1 % du PIB en 2024, 3,6 % en 2025, 3,3 % en 2030, 3,2 % en 2036 
 Contrôles : rétrotest 2015-2024 inchangé (perte 44,7436, 4 critères sur 4), contrôle 2024-2025 identique, 36 tests réussis.
 
 **Version 1.0.2** (24 décembre 2026) : banques et assurances séparées des services marchands, dette privée en % du PIB à côté du diagramme de Keen (section 75). DOI : https://doi.org/10.5281/zenodo.25610538 (tag GitHub `Version1-0-2`). Les résultats du working paper ont été produits avec la version 1.0.1 (DOI 10.5281/zenodo.25485043), dont les calculs sont identiques.
+
+## 76. Entreprises publiques : retirées de la dette privée, classées dans la dette publique élargie
+
+La dette des entreprises publiques (part `theta_pub` des crédits bancaires et extérieurs aux branches : énergie, mines, une partie des transports, de l'agriculture et des services) n'est plus présentée comme dette privée. Elle figure dans la **dette publique élargie**, avec leurs autres passifs (dettes envers les caisses sociales, les fournisseurs et l'État, estimés à 31 % du PIB, `PASSIFS_EP_HORS_MODELE`).
+
+- Nouveaux champs : `cr_ratio_prive` (Python) et `cr_dette_prive`, `L_EP`, `LFX_EP` (JavaScript), parité vérifiée.
+- Simulateur : onglet Dette privée (entreprises privées seulement, crédit nouveau net corrigé de la variation de la dette des entreprises publiques), diagramme de Keen et courbes de dette privée de l'onglet Crises, indicateurs du tableau de bord ; nouvel indicateur « Dette totale des entreprises publiques » et graphique empilé « Dette publique élargie » (État, entreprises publiques : crédits, entreprises publiques : autres passifs) dans l'onglet Dette publique (anciennement Dette extérieure).
+- Référence : crédit au secteur privé hors entreprises publiques 63,4 % du PIB fin 2024, 57,5 % fin 2026, 54,9 % en 2030, 54,2 % en 2036 (total, entreprises publiques comprises : 72,7 %, 67,5 %, 64,2 %, 67,5 %).
+- Présentation seulement : le ratio total (`cr_ratio`) reste celui des calculs (écart du crédit à sa tendance, crises). Rétrotest inchangé (perte 44,7436), contrôle 2024-2025 identique, 36 tests réussis.

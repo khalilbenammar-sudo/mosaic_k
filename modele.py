@@ -2919,6 +2919,9 @@ class MosaicK:
         fl["IDE"] = dict(attract=attract, fdi_eff=fdi_eff, XFE=XFE, M_FE=M_FE, KFE=s.get("KFE", 0.0))
         fl["MK"] = dict(CF=(GOS - Tc + INTD)[PRIV], INT=(INTL + INTFX)[PRIV], D=(s["L"] + e * s["LFX"])[PRIV])
         fl["cr_ratio"] = (s["L"].sum() + e * s["LFX"].sum() + s["Mort"] + s["CS"] + s["CC1"]) / max(GDP, 1e-9)
+        # crédit au secteur privé hors entreprises publiques (affichage ; leur dette est classée dans la dette publique
+        # élargie) ; cr_ratio total reste celui des calculs
+        fl["cr_ratio_prive"] = fl["cr_ratio"] - float(P["theta_pub"] @ (s["L"] + e * s["LFX"])) / max(GDP, 1e-9)
         if not mise_a_jour:
             return fl
 
