@@ -1001,6 +1001,12 @@ FX_MULT_REF = {2024: 1.0, 2025: 1.0, 2026: 1.0}
 # dette totale des entreprises publiques ≈ 40 % du PIB (Banque mondiale, 30 grandes entreprises), dont la part bancaire
 # et extérieure est modélisée ; le reste est tenu à une part constante du PIB
 PASSIFS_EP_HORS_MODELE = 0.31
+# Répartition (BAD, Perspectives économiques en Afrique du Nord 2021 : sur ≈ 40 % du PIB, ≈ 20 % dus aux banques et
+# aux fournisseurs, le reste aux caisses sociales, à d'autres entreprises publiques et à l'État) : dettes envers des
+# tiers (fournisseurs) = 20 % moins la partie bancaire modélisée (9,5 %) ; dettes internes au secteur public = le reste,
+# qui s'annule dans la dette publique élargie consolidée (État + entreprises publiques + caisses sociales)
+PASSIFS_EP_TIERS = 0.105
+PASSIFS_EP_INTERNES = PASSIFS_EP_HORS_MODELE - PASSIFS_EP_TIERS
 # Change observé (panier 65 % euro, 35 % dollar, moyennes annuelles BCT), indice 1 = fin 2023 (3,27 TND) :
 # 2024 : 3,369 TND/€ et 3,112 TND/$ (−0,2 % sur 2023) ; 2025 : euro quasi stable en moyenne (≈ 3,37), dollar ≈ 2,98
 # (moyenne de janvier à septembre 3,019, puis sous 2,95). Imposé seulement sur les années complètes.

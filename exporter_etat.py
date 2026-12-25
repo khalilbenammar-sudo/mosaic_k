@@ -45,7 +45,7 @@ def etat_initial(variante=None):
         categories_dette=m.dx.CATEGORIES, chocs=m.CHOCS,
         jeunes=dict(rapport_cotes=dt.RAPPORT_COTES_JEUNES, obs=[list(o) for o in dt.CHOMAGE_JEUNES_OBS]),
         qf_ref={str(k): v for k, v in m.QF_REF.items()}, qf_debut=min(m.QF_REF), qf_fin=str(max(m.QF_REF)),
-        fx_mult_ref={str(k): v for k, v in m.FX_MULT_REF.items()}, passifs_ep=m.PASSIFS_EP_HORS_MODELE, e_obs_ref={str(k): v for k, v in m.E_OBS_REF.items()},
+        fx_mult_ref={str(k): v for k, v in m.FX_MULT_REF.items()}, passifs_ep=m.PASSIFS_EP_HORS_MODELE, passifs_ep_tiers=m.PASSIFS_EP_TIERS, e_obs_ref={str(k): v for k, v in m.E_OBS_REF.items()},
         inegalites=_js(m._dist.pour_simulateur()),
         sexe={k: rst.CLES[k] for k in ("part_femmes", "part_femmes_actifs", "chomage_femmes_2024", "part_hommes_15plus",
                                        "taux_activite_2024", "part_femmes_agri_reelle",

@@ -612,8 +612,8 @@ const IND = [
     ["fonds_souverain", "Fonds souverain pétrolier (actifs à l'étranger)", "% PIB", 1, 1, (q) => fin(q, h => h.fsw || 0) * 100],
     ["dette_nette", "Dette publique nette du fonds souverain", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now - (h.fsw || 0)) * 100],
     ["dette_ep", "Dette bancaire et extérieure des entreprises publiques (modélisée)", "% PIB", 1, -1, (q) => fin(q, h => h.dette_ep || 0) * 100],
-    ["dette_ep_tot", "Dette totale des entreprises publiques (banques, extérieur, caisses sociales, fournisseurs ; estimation)", "% PIB", 1, -1, (q) => fin(q, h => (h.dette_ep || 0) + ET.passifs_ep) * 100],
-    ["dette_elargie", "Dette publique élargie : État + entreprises publiques, caisses sociales comprises (brute, estimation)", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now + (h.dette_ep || 0) + ET.passifs_ep) * 100],
+    ["dette_ep_tot", "Dette brute totale des entreprises publiques, non consolidée (banques, extérieur, fournisseurs, État, caisses sociales ; estimation)", "% PIB", 1, -1, (q) => fin(q, h => (h.dette_ep || 0) + ET.passifs_ep) * 100],
+    ["dette_elargie", "Dette publique élargie consolidée : État + entreprises publiques + caisses sociales, dettes internes annulées (estimation)", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now + (h.dette_ep || 0) + ET.passifs_ep_tiers) * 100],
     ["quasi_budget", "Coûts de l'énergie laissés à la STEG hors budget", "Md TND", 2, -1, (q) => mean(q, h => h.qf || 0)],
     ["impayes_steg", "Impayés de la STEG à son fournisseur de gaz", "% PIB", 2, -1, (q) => fin(q, h => (h.ar_E || 0) / h.GDP) * 100],
     ["coupure_gaz", "Livraisons de gaz réduites pour impayés (part du gaz importé)", "%", 1, -1, (q) => mean(q, h => h.s_ar || 0) * 100],
@@ -1473,11 +1473,22 @@ function rendreDette() {
   // entreprises publiques (caisses sociales, fournisseurs, autres entreprises publiques ; estimation, part constante du PIB)
   const Hd = RES.perso.H, finA = finAnnee(Hd);
   const AN = Object.keys(finA).map(Number).filter((y) => y >= 2024 && y <= FIN).sort((a, b) => a - b);
-  const V = AN.map((y) => { const h = finA[y]; return [100 * h.debt_pub_now, 100 * (h.dette_ep || 0), 100 * ET.passifs_ep]; });
+  // part intérieure et extérieure : État (bons du Trésor et autres titres en dinars / emprunts en devises), entreprises
+  // publiques (crédits bancaires en dinars / dette en devises et impayés de gaz au fournisseur étranger)
+  const V = AN.map((y) => {
+    const h = finA[y], sE = h.B / Math.max(h.B + h.FXpub, 1e-9), ep = h.dette_ep || 0;
+    const sP = h.L_EP / Math.max(h.L_EP + h.LFX_EP + (h.ar_E || 0), 1e-9);
+    return [100 * h.debt_pub_now * sE, 100 * h.debt_pub_now * (1 - sE), 100 * ep * sP, 100 * ep * (1 - sP), 100 * ET.passifs_ep_tiers];
+  });
   const be = $("#dette-elargie"); be.replaceChildren();
-  carteEmpilee(be, "Dette publique élargie", "% du PIB, fin d'année : l'État, puis les entreprises publiques (retirées de la dette privée), caisses sociales comprises",
-    AN, ["État (dette intérieure et extérieure)", "Entreprises publiques : crédits bancaires et extérieurs", "Entreprises publiques : dettes envers les caisses sociales, les fournisseurs et l'État (estimation)"],
-    V, V.map((v) => v[0] + v[1] + v[2]), "dette publique élargie", ["var(--ref)", "var(--bad)", "color-mix(in srgb, var(--bad) 40%, var(--panel))"]);
+  carteEmpilee(be, "Dette publique élargie consolidée", `% du PIB, fin d'année : État, entreprises publiques et caisses sociales ; les dettes internes au secteur public (envers l'État, d'autres entreprises publiques et les caisses sociales, ${fr(100 * (ET.passifs_ep - ET.passifs_ep_tiers), 1)} % du PIB) s'annulent`,
+    AN, ["État : dette intérieure", "État : dette extérieure", "Entreprises publiques : crédits bancaires en dinars (intérieure)", "Entreprises publiques : dette en devises et impayés de gaz (extérieure)", "Entreprises publiques : dettes envers les fournisseurs (intérieure, estimation)"],
+    V, V.map((v) => v.reduce((a, x) => a + x, 0)), "dette publique élargie consolidée",
+    ["var(--ref)", "color-mix(in srgb, var(--ref) 45%, var(--panel))", "var(--bad)", "color-mix(in srgb, var(--bad) 45%, var(--panel))", "color-mix(in srgb, var(--bad) 20%, var(--panel))"]);
+  // totaux intérieur / extérieur
+  const fy = AN.indexOf(FIN) >= 0 ? AN.indexOf(FIN) : AN.length - 1;
+  const intd = (i) => V[i][0] + V[i][2] + V[i][4], extd = (i) => V[i][1] + V[i][3];
+  be.append(el("p", { class: "note" }, `Dette intérieure : ${fr(intd(0), 1)} % du PIB en ${AN[0]}, ${fr(intd(fy), 1)} % en ${AN[fy]} ; dette extérieure : ${fr(extd(0), 1)} % puis ${fr(extd(fy), 1)} %. Part extérieure de la dette de l'État : ${fr(100 * V[0][1] / Math.max(V[0][0] + V[0][1], 1e-9), 0)} % en ${AN[0]}, ${fr(100 * V[fy][1] / Math.max(V[fy][0] + V[fy][1], 1e-9), 0)} % en ${AN[fy]}.`));
 }
 
 // ------------------------------------------------------------------ équations et paramètres
