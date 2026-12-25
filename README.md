@@ -2152,4 +2152,4 @@ Référence : 4,1 % du PIB en 2024, 3,6 % en 2025, 3,3 % en 2030, 3,2 % en 2036 
 
 Contrôles : rétrotest 2015-2024 inchangé (perte 44,7436, 4 critères sur 4), contrôle 2024-2025 identique, 36 tests réussis.
 
-**Version 1.0.2** (24 décembre 2026) : banques et assurances séparées des services marchands, dette privée en % du PIB à côté du diagramme de Keen (section 75). Le DOI de cette version sera attribué par Zenodo à la publication de la *release* GitHub.
+**Version 1.0.2** (24 décembre 2026) : banques et assurances séparées des services marchands, dette privée en % du PIB à côté du diagramme de Keen (section 75). DOI : https://doi.org/10.5281/zenodo.25610538 (tag GitHub `Version1-0-2`). Les résultats du working paper ont été produits avec la version 1.0.1 (DOI 10.5281/zenodo.25485043), dont les calculs sont identiques.
