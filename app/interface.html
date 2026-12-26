@@ -286,6 +286,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         <button role="tab" id="t-valid" aria-selected="false" type="button">Validation</button>
         <button role="tab" id="t-recon" aria-selected="false" type="button">Réconciliation</button>
         <button role="tab" id="t-gouv" aria-selected="false" type="button">Gouvernement</button>
+        <button role="tab" id="t-epar" aria-selected="false" type="button">Épargne</button>
       </nav>
 
       <section id="v-pivot">
@@ -391,6 +392,15 @@ table.mat th { color: var(--ink3); font-weight: 400; }
           <h2>Réconciliation des comptes de l'État <span class="cr-note">Md TND courants, flux de l'année et dette de fin d'année</span></h2>
           <div class="tablewrap" id="gv-table"></div>
           <p class="note">Les lignes « écart » doivent être nulles : somme des postes = total, solde + financement = 0. L'effet de change est la part de la variation de la dette qui ne vient pas d'un financement : la réévaluation de la dette en devises quand le dinar varie.</p>
+        </div>
+      </section>
+      <section id="v-epar" hidden>
+        <p class="lead"><strong>Épargne publique et privée.</strong> L'épargne d'un secteur est la part de son revenu qu'il ne consomme pas : pour l'État, les recettes moins les dépenses courantes ; pour les entreprises, les bénéfices non distribués et l'amortissement ; pour les ménages, le revenu disponible moins la consommation. Dans la tradition de Kalecki et de Keen, ce n'est pas l'épargne qui finance l'investissement : c'est l'investissement, financé à crédit, qui crée les revenus d'où l'épargne sort après coup. Ce qui compte est l'écart entre épargne et investissement de chaque secteur : en Tunisie, le secteur public dépense plus qu'il n'épargne et le secteur privé épargne plus qu'il n'investit ; l'épargne privée finance l'État par les banques, et la somme des deux écarts est le solde courant (identité vérifiée à chaque trimestre). Scénario affiché : celui que vous avez composé ; les courbes le comparent à la référence.</p>
+        <div class="charts" id="ep-charts"></div>
+        <div class="card cr-card">
+          <h2>Épargne, investissement et solde courant <span class="cr-note">Md TND courants, moyenne de l'année</span></h2>
+          <div class="tablewrap" id="ep-table"></div>
+          <p class="note">Épargne publique : administrations, entreprises publiques (STEG, CPG, Tunisair…) et part publique des banques (STB, BNA, BH). Épargne privée : ménages, entreprises privées (secteur informel compris) et banques privées. L'épargne nationale du modèle est plus élevée que celle publiée par l'INS, car le modèle n'a pas de stocks : la baisse des stocks de 2023-2024 y est comptée en consommation (section 10.2 du README). La ligne « écart » doit être nulle.</p>
         </div>
       </section>
       <section id="v-recon" hidden>
@@ -753,6 +763,10 @@ const IND = [
     ["inv_public", "Investissement public (APU + entreprises publiques)", "% PIB", 1, 1, (q) => mean(q, h => h.PP.I_pub) / mean(q, h => h.GDP) * 100],
     ["inv_prive", "Investissement privé", "% PIB", 1, 1, (q) => mean(q, h => h.PP.I_priv) / mean(q, h => h.GDP) * 100],
     ["inv_prive_ent", "dont entreprises privées de l'industrie, du BTP et des services (hors IDE)", "% PIB", 1, 1, (q) => mean(q, h => h.INV_priv) / mean(q, h => h.GDP) * 100],
+    ["epargne_pub", "Épargne publique (État, entreprises et banques publiques)", "% PIB", 1, 1, (q) => mean(q, h => h.PP.S_pub) / mean(q, h => h.GDP) * 100],
+    ["epargne_priv", "Épargne privée (ménages, entreprises et banques privées)", "% PIB", 1, 1, (q) => mean(q, h => h.PP.S_priv) / mean(q, h => h.GDP) * 100],
+    ["epargne_nat", "Épargne nationale", "% PIB", 1, 1, (q) => mean(q, h => h.PP.S_pub + h.PP.S_priv) / mean(q, h => h.GDP) * 100],
+    ["epargne_men", "Taux d'épargne des ménages", "% du revenu disponible", 1, 1, (q) => mean(q, h => (h.PP.S_H1 || 0) + (h.PP.S_H2 || 0)) / mean(q, h => h.PP.YD || 1e-9) * 100],
   ]],
   ["Dette extérieure de l'État", [
     ["dx_amort", "Remboursements de la dette existante", "Md TND", 2, 0, (q) => mean(q, h => h.DEXT.amort_existante)],
@@ -2149,7 +2163,7 @@ function afficherMC() {
   cmp.append(el("div", { class: "mc-wrap" }, t),
     el("p", { class: "note" }, `Chaque règle est appliquée seule à votre scénario (sans les règles cochées), avec les mêmes chocs aléatoires. En rouge : probabilité plus élevée qu'en l'absence de règle. Croissance : moyenne annuelle 2027-${FIN} ; chômage et dette : moyenne des tirages en ${FIN}.`));
 }
-const VUES = { "t-pivot": "v-pivot", "t-graph": "v-graph", "t-dette": "v-dette", "t-dpriv": "v-dpriv", "t-equa": "v-equa", "t-para": "v-para", "t-crises": "v-crises", "t-ineg": "v-ineg", "t-valid": "v-valid", "t-recon": "v-recon", "t-gouv": "v-gouv" };
+const VUES = { "t-pivot": "v-pivot", "t-graph": "v-graph", "t-dette": "v-dette", "t-dpriv": "v-dpriv", "t-equa": "v-equa", "t-para": "v-para", "t-crises": "v-crises", "t-ineg": "v-ineg", "t-valid": "v-valid", "t-recon": "v-recon", "t-gouv": "v-gouv", "t-epar": "v-epar" };
 // onglet Gouvernement : recettes, dépenses, financement du déficit (histogrammes empilés à la Kalecki) et réconciliation
 const GV_REV = ["TVA", "Droits et taxes à l'importation", "Droits de consommation (hors douane)", "Autres impôts indirects (enregistrement, timbre, produits pétroliers)",
   "Impôt sur le revenu", "Autres impôts directs", "Impôt sur les sociétés et les banques", "Cotisations sociales (caisses)", "Bénéfices de la BCT",
@@ -2227,6 +2241,62 @@ function rendreProdRevenu(H) {
       tr("RNDB en % du PIB", ans.map((_, i) => 100 * RNDB[i] / TP[i]), "", pc),
       tr("Transferts des émigrés en % du PIB (formels et informels)", ans.map((_, i) => 100 * (Rm[i][2] + Rm[i][3]) / TP[i]), "", pc)));
   $("#rc-py-table").replaceChildren(t);
+}
+// onglet Épargne : épargne et investissement des secteurs public et privé, écarts et solde courant
+const EP_S = ["État (administrations publiques)", "Entreprises publiques", "Banques publiques", "Ménages salariés", "Ménages modestes et informels", "Entreprises privées (informel compris)", "Banques privées"];
+const EP_SK = ["S_G", "S_EP", "S_BP", "S_H1", "S_H2", "S_FP", "S_BV"];
+const EP_I = ["État (dont eau)", "Entreprises publiques", "Entreprises privées", "Logement des ménages"];
+const EP_IK = ["I_G", "I_EP", "I_FP", "I_H"];
+const EP_COL = ["var(--ref)", "color-mix(in srgb, var(--ref) 55%, var(--panel))", "color-mix(in srgb, var(--ref) 28%, var(--panel))", "var(--good)", "color-mix(in srgb, var(--good) 50%, var(--panel))", "var(--warn)", "color-mix(in srgb, var(--warn) 50%, var(--panel))"];
+function rendreEpargne() {
+  const H = RES.perso && RES.perso.H;
+  if (!H) return;
+  const ans = [...new Set(H.map((h) => Math.floor(h.an - 1e-9)))].filter((y) => y >= 2024 && y <= FIN).sort((a, b) => a - b);
+  const trims = (HH, y) => HH.filter((h) => h.PP && Math.floor(h.an - 1e-9) === y);
+  const moyH = (HH, y, f) => { const q = trims(HH, y); return q.reduce((a, h) => a + f(h), 0) / Math.max(q.length, 1); };
+  const AN = ans.filter((y) => trims(H, y).length);
+  const moy = (y, f) => moyH(H, y, f);
+  const pib = AN.map((y) => moy(y, (h) => h.GDP));
+  const S = AN.map((y) => EP_SK.map((k) => moy(y, (h) => h.PP[k] || 0)));
+  const I = AN.map((y) => EP_IK.map((k) => moy(y, (h) => h.PP[k] || 0)));
+  const Sp = AN.map((y) => moy(y, (h) => h.PP.S_pub)), Sv = AN.map((y) => moy(y, (h) => h.PP.S_priv));
+  const Ip = AN.map((y) => moy(y, (h) => h.PP.I_pub)), Iv = AN.map((y) => moy(y, (h) => h.PP.I_priv));
+  const CA = AN.map((y) => moy(y, (h) => h.CA)), YD = AN.map((y) => moy(y, (h) => h.PP.YD || 0));
+  const pct = (M) => M.map((v, i) => v.map((x) => 100 * x / pib[i]));
+  const box = $("#ep-charts"); box.replaceChildren();
+  carteEmpilee(box, "Épargne par secteur", "% du PIB ; le point noir donne l'épargne nationale", AN, EP_S, pct(S), Sp.map((v, i) => 100 * (v + Sv[i]) / pib[i]), "épargne nationale", EP_COL);
+  carteEmpilee(box, "Investissement par secteur", "% du PIB ; le point noir donne l'investissement total", AN, EP_I, pct(I), Ip.map((v, i) => 100 * (v + Iv[i]) / pib[i]), "investissement total", [EP_COL[0], EP_COL[1], EP_COL[5], EP_COL[3]]);
+  carteEmpilee(box, "Épargne moins investissement : public, privé et solde courant", "% du PIB ; le point noir donne le solde courant (somme des deux écarts)", AN, ["Secteur public (épargne − investissement)", "Secteur privé (épargne − investissement)"],
+    AN.map((_, i) => [100 * (Sp[i] - Ip[i]) / pib[i], 100 * (Sv[i] - Iv[i]) / pib[i]]), CA.map((v, i) => 100 * v / pib[i]), "solde courant", [EP_COL[0], EP_COL[5]]);
+  // courbes : votre scénario et la référence
+  const c = el("div", { class: "cr-phases" }); box.append(el("div", { class: "card cr-card", style: "grid-column: 1 / -1" }, el("h3", {}, "Votre scénario et la référence"), c));
+  const Hr = RES.reference && RES.reference.H ? RES.reference.H : H;
+  const serie = (HH, f) => AN.filter((y) => trims(HH, y).length).map((y) => [y, moyH(HH, y, f)]);
+  const tauxNat = (h) => 100 * (h.PP.S_pub + h.PP.S_priv) / h.GDP, tauxPub = (h) => 100 * h.PP.S_pub / h.GDP, tauxPriv = (h) => 100 * h.PP.S_priv / h.GDP;
+  courbesTemps(c, "Épargne publique et privée", "Votre scénario en trait plein, la référence en pointillés ; % du PIB.", "% du PIB", [
+    { col: "var(--ref)", w: 1.2, dash: "4 3", pts: serie(Hr, tauxPub) }, { col: "var(--warn)", w: 1.2, dash: "4 3", pts: serie(Hr, tauxPriv) },
+    { col: "var(--ref)", w: 2, pts: serie(H, tauxPub), lib: "publique" }, { col: "var(--warn)", w: 2, pts: serie(H, tauxPriv), lib: "privée" },
+  ]);
+  const tauxMen = (h) => 100 * ((h.PP.S_H1 || 0) + (h.PP.S_H2 || 0)) / Math.max(h.PP.YD || 1e-9, 1e-9);
+  courbesTemps(c, "Épargne nationale et taux d'épargne des ménages", "Votre scénario en trait plein, la référence en pointillés ; épargne nationale en % du PIB, ménages en % de leur revenu disponible.", "%", [
+    { col: "var(--ink2)", w: 1.2, dash: "4 3", pts: serie(Hr, tauxNat) }, { col: "var(--good)", w: 1.2, dash: "4 3", pts: serie(Hr, tauxMen) },
+    { col: "var(--ink2)", w: 2, pts: serie(H, tauxNat), lib: "nationale" }, { col: "var(--good)", w: 2, pts: serie(H, tauxMen), lib: "ménages" },
+  ]);
+  // tableau (Md TND)
+  const f1 = (v) => (isFinite(v) ? fr(v, 1) : "–"), f0 = (v) => (Math.abs(v) < 1e-6 ? "0" : fr(v, 6));
+  const tr = (nom, v, cls, fmt) => el("tr", cls ? { class: cls } : {}, el("th", {}, nom), ...v.map((x) => el("td", { class: x < -0.05 && fmt !== f0 ? "neg" : "" }, (fmt || f1)(x))));
+  const grp = (nom) => el("tr", { class: "grp" }, el("th", {}, nom), ...AN.map(() => el("td", {}, "")));
+  const col = (M, k) => M.map((v) => v[k]);
+  const ecart = AN.map((_, i) => Sp[i] + Sv[i] - Ip[i] - Iv[i] - CA[i]);
+  const rows = [
+    grp("Épargne"), ...EP_S.map((n, k) => tr(n, col(S, k))), tr("Épargne publique", Sp, "idx"), tr("Épargne privée", Sv, "idx"), tr("Épargne nationale", Sp.map((v, i) => v + Sv[i]), "idx"),
+    grp("Investissement"), ...EP_I.map((n, k) => tr(n, col(I, k))), tr("Investissement public", Ip, "idx"), tr("Investissement privé", Iv, "idx"),
+    grp("Écarts et solde courant"), tr("Secteur public : épargne − investissement", Sp.map((v, i) => v - Ip[i])), tr("Secteur privé : épargne − investissement", Sv.map((v, i) => v - Iv[i])),
+    tr("Solde courant", CA, "idx"), tr("Écart : (épargne − investissement) − solde courant", ecart, "", f0),
+    grp("Taux"), tr("Épargne nationale, % du PIB", Sp.map((v, i) => 100 * (v + Sv[i]) / pib[i])), tr("Épargne publique, % du PIB", Sp.map((v, i) => 100 * v / pib[i])), tr("Épargne privée, % du PIB", Sv.map((v, i) => 100 * v / pib[i])),
+    tr("Taux d'épargne des ménages, % du revenu disponible", AN.map((_, i) => 100 * (S[i][3] + S[i][4]) / Math.max(YD[i], 1e-9))),
+  ];
+  $("#ep-table").replaceChildren(el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Poste"), ...AN.map((y) => el("th", {}, String(y))))), el("tbody", {}, ...rows)));
 }
 function rendreGouvernement() {
   const H = RES.perso && RES.perso.H;
@@ -2381,12 +2451,13 @@ for (const [b, v] of Object.entries(VUES)) $("#" + b).addEventListener("click", 
   if (b === "t-valid") rendreValidation();
   if (b === "t-recon") rendreReconciliation();
   if (b === "t-gouv") rendreGouvernement();
+  if (b === "t-epar") rendreEpargne();
   if (b === "t-dpriv") rendreDettePrivee();
 });
 let attente = null;
 function maj() {
   if (attente) return;
-  attente = requestAnimationFrame(() => { attente = null; recalculerPerso(); rendreKpis(); rendrePivot(); rendreGraphiques(); rendreDette(); rendreValeursEq(); if (VUES["t-crises"] && !$("#v-crises").hidden) rendreCrises(); if (!$("#v-ineg").hidden) rendreInegalites(); if (!$("#v-recon").hidden) rendreReconciliation(); if (!$("#v-gouv").hidden) rendreGouvernement(); if (!$("#v-dpriv").hidden) rendreDettePrivee(); });
+  attente = requestAnimationFrame(() => { attente = null; recalculerPerso(); rendreKpis(); rendrePivot(); rendreGraphiques(); rendreDette(); rendreValeursEq(); if (VUES["t-crises"] && !$("#v-crises").hidden) rendreCrises(); if (!$("#v-ineg").hidden) rendreInegalites(); if (!$("#v-recon").hidden) rendreReconciliation(); if (!$("#v-gouv").hidden) rendreGouvernement(); if (!$("#v-epar").hidden) rendreEpargne(); if (!$("#v-dpriv").hidden) rendreDettePrivee(); });
 }
 construirePanneau();
 rendrePick();
