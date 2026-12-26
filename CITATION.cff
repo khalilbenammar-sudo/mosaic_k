@@ -5,9 +5,9 @@ type: software
 authors:
   - family-names: "Ben Ammar"
     given-names: "Khalil"
-version: "1.0.2"
-doi: "10.5281/zenodo.25610538"
-date-released: "2026-12-24"
+version: "1.0.3"
+# DOI de la version 1.0.3 à ajouter après son archivage sur Zenodo (version 1.0.2 : 10.5281/zenodo.25610538)
+date-released: "2026-12-26"
 license: AGPL-3.0-or-later
 # Code sous licence GNU AGPL v3 ou ultérieure ; textes, données compilées et figures sous CC BY 4.0 (voir LICENSE-CC-BY-4.0.md)
 keywords: [stock-flow consistent, Minsky, Keen, Tunisie, macroéconomie, simulation]
