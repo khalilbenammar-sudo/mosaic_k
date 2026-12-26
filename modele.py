@@ -366,6 +366,24 @@ def parametres():
         ar_bail=0.02,       # reprise par l'État des dettes de la STEG (banques et fournisseur) au-delà de 2 % du PIB
         mat_L=0.5, mat_B=6.0, mat_FX=7.0, mat_D=1.0,   # crédits à taux variable indexés sur le marché monétaire
         rk0=0.035, rk1=0.40, rk2=0.06, xd0=0.65, av0=0.12, av1=25.0,
+        # mémoire du risque : après une crise, la prime pays ne retombe que lentement (demi-vie rk_hl ans) ; la
+        # réputation se reconstruit lentement (Égypte, Sri Lanka, Liban)
+        # seule une crise de marché (prime au-delà de rk_crise, où l'accès aux marchés se ferme) laisse une trace
+        rk_hl=3.0, rk_crise=0.12,
+        # défaut souverain sur la dette extérieure (tous les scénarios) : déclenché quand l'accès aux marchés tombe
+        # sous def_av et la couverture des réserves sous def_cov mois d'importations (seuil critique ; 3 mois : seuil d'adéquation usuel du FMI) pendant def_q trimestres de suite ; la dette
+        # extérieure commerciale et bilatérale (hors multilatéraux et FMI, créanciers privilégiés) est suspendue
+        # def_susp ans (intérêts capitalisés), puis restructurée avec une décote def_h (moyenne historique 37 % :
+        # Cruces et Trebesch, 2013) et amortie sur def_mat ans ; exclusion des marchés def_excl ans, retour
+        # progressif sur def_reent ans ; perte d'exportations def_x qui s'efface en def_xd ans (crédit commercial,
+        # assurance-crédit : Rose, 2005 ; Borensztein et Panizza, 2009). La dette intérieure n'est pas touchée.
+        def_av=0.2, def_cov=2.0, def_q=2, def_h=0.37, def_susp=2.0, def_mat=10.0, def_excl=3.0, def_reent=2.0,
+        def_x=0.06, def_xd=3.0,
+        # stabilisation après un défaut : un an après (stab_lag), programme avec le FMI et les bailleurs pendant
+        # stab_dur ans : financement concessionnel stab_conc du PIB par an (Sri Lanka 2023, Ghana, Zambie : 3 à 5 %
+        # du PIB sur 3-4 ans, FMI et multilatéraux), hausse du taux directeur stab_i, arrêt du financement
+        # direct du Trésor par la BCT
+        stab_lag=1.0, stab_dur=3.0, stab_conc=0.015, stab_i=0.03,
 
         # ---------- Taux de change
         ke1=0.6, ke2=0.85, ke3=0.10, g_ss=0.03, cov_hi=4.5,   # cov_hi : 6 -> 4,5 mois (décembre 2026)
@@ -1504,6 +1522,10 @@ class MosaicK:
         else:
             self.tranches = dx.tranches(dette_ext)
         s["FXL"] = np.array([t["enc"] for t in self.tranches])
+        # mémoire du risque et défaut souverain : excès de prime retenu, temps écoulé depuis le défaut (−1 : aucun),
+        # trimestres de suite sous les seuils, tranches restructurées, décote appliquée (dinars)
+        s["risk_m"] = 0.0; s["def_t"] = -1.0; s["def_n"] = 0.0
+        s["leg_rs"] = np.zeros(len(self.tranches)); s["def_dec"] = 0.0
         # nouveaux emprunts (endogènes) : refinancements et besoins nouveaux (FXG), prêts concessionnels
         # d'un programme (FXC), financement exceptionnel de type FMI (FXI)
         s["FXG"] = 0.0
@@ -1929,6 +1951,13 @@ class MosaicK:
         x = self.exo(an + 1e-9 if getattr(self.exo, "trimestriel", False) else int(np.floor(an + 1e-9)))
         if mise_a_jour and "cr_tr" in s:
             x = self._regles(dict(x), an)
+        # stabilisation après un défaut : programme avec le FMI et les bailleurs, resserrement monétaire
+        t_def = s.get("def_t", -1.0)
+        if t_def >= P["stab_lag"] and t_def < P["stab_lag"] + P["stab_dur"]:
+            x = dict(x)
+            x["conc"] = x.get("conc", 0.0) + P["stab_conc"]
+            x["i_cb_add"] = x.get("i_cb_add", 0.0) + P["stab_i"]
+            x["fin_bct"] = 0.0; x["fin_bct_add"] = 0.0
         Ad = P["Ad"]
         cal = P.get("calibre", False)
         # fiscalité : taux effectifs à partir des taux légaux (programme d'ensemble, curseurs) ; identiques aux
@@ -2022,16 +2051,45 @@ class MosaicK:
         iB_new = (i_cb + P["sB0"] + P["sB1"] * max(0.0, lag["debt"] - P["dB0"])
                   + P["s_ep"] * max(0.0, s.get("ep_ratio", 0.0) - P.get("ep0", 1.0)))   # risque des entreprises publiques
         iB = s["iB"] + dt / P["mat_B"] * (iB_new - s["iB"])
-        risk = (P["rk0"] + x.get("risk_add", 0.0) + P["rk1"] * max(0.0, lag["extd"] - P["xd0"]) ** 2
-                + P["rk2"] * max(0.0, 1 - cover / 3.0))
+        risk_brut = (P["rk0"] + x.get("risk_add", 0.0) + P["rk1"] * max(0.0, lag["extd"] - P["xd0"]) ** 2
+                     + P["rk2"] * max(0.0, 1 - cover / 3.0))
+        # mémoire du risque : l'excès de prime d'une crise ne s'efface que lentement
+        risk = max(risk_brut, P["rk0"] + s.get("risk_m", 0.0))
         avail = 1.0 / (1.0 + np.exp(min(50.0, P["av1"] * (risk - P["av0"]))))
+        # défaut souverain sur la dette extérieure : marchés fermés et réserves critiques, def_q trimestres de suite
+        DEF_CATS = ("marche", "bil", "afrex")
+        def_t = s.get("def_t", -1.0)
+        if mise_a_jour and def_t < 0 and "leg_rs" in s:
+            s["def_n"] = s["def_n"] + 1 if (avail < P["def_av"] and cover < P["def_cov"]) else 0.0
+            if s["def_n"] >= P["def_q"]:
+                def_t = 0.0
+                s["def_t"] = 0.0
+                dec = 0.0
+                for k, tr_ in enumerate(self.tranches):
+                    if tr_["cat"] in DEF_CATS:
+                        dec += P["def_h"] * s["FXL"][k]
+                        s["FXL"][k] *= 1 - P["def_h"]
+                        s["leg_rs"][k] = 1.0
+                dec += P["def_h"] * s["FXG"]
+                s["FXG"] *= 1 - P["def_h"]
+                s["def_dec"] = e * dec
+        en_defaut = def_t >= 0
+        susp = en_defaut and def_t < P["def_susp"]          # arriérés : service suspendu, intérêts capitalisés
+        if en_defaut:                                         # exclusion des marchés puis retour progressif
+            avail *= float(np.clip((def_t - P["def_excl"]) / P["def_reent"], 0.0, 1.0))
         iFXG = s["iFXG"] + dt / P["mat_FX"] * (x["r_w"] + P["k_risk_new"] * risk - s["iFXG"])
-        # dette extérieure existante : principal contractuel de l'année et intérêts (part variable indexée)
+        # dette extérieure existante : principal contractuel de l'année et intérêts (part variable indexée) ;
+        # tranches restructurées : rien pendant la suspension, puis amortissement linéaire sur def_mat ans
         an_c = int(np.floor(an + 1e-9))
-        P_leg = np.array([min(t["ech"].get(an_c, 0.0), s["FXL"][k] / max(dt, 0.25)) for k, t in enumerate(self.tranches)])
+        leg_rs = s.get("leg_rs", np.zeros(len(self.tranches)))
+        P_leg = np.array([(0.0 if susp else s["FXL"][k] / P["def_mat"]) if leg_rs[k] > 0 else
+                          min(t["ech"].get(an_c, 0.0), s["FXL"][k] / max(dt, 0.25)) for k, t in enumerate(self.tranches)])
         taux_leg = np.array([t["taux"] + t["var"] * (x["r_w"] - 0.040) for t in self.tranches])
+        k_susp = leg_rs * (1.0 if susp else 0.0)              # tranches dont les intérêts sont capitalisés
         AMORT_L = e * float(P_leg.sum())
-        INT_L = e * float(taux_leg @ s["FXL"])
+        INT_L = e * float((taux_leg * (1 - k_susp)) @ s["FXL"])
+        kG = 0.0 if susp else 1.0                             # nouveaux emprunts de marché : même suspension
+        INT_FXG = kG * iFXG * e * s["FXG"]
         iFXF = s["iFXF"] + dt / P["mat_FX"] * (x["r_w"] + risk + 0.01 - s["iFXF"])
         iM = iL + 0.005
 
@@ -2352,6 +2410,9 @@ class MosaicK:
             # (distances courtes : toutes les régions sont à moins de 200 km d'un port)
             gL = 1 / (1 - P["log_c"] * x["logist"])
             XT_I *= gL ** P["eps_x"]; XT_S *= gL ** P["eps_s"]
+        if en_defaut:                                      # crédit commercial et assurance-crédit coupés
+            kx = 1 - P["def_x"] * max(0.0, 1 - def_t / P["def_xd"])
+            XT_I *= kx; XT_S *= kx
         Xprev = lag["X"]
         Xr[I] = Xprev[I] + dt * P["beta_x"] * (XT_I - Xprev[I])
         Xr[S] = Xprev[S] + dt * P["beta_x"] * (XT_S - Xprev[S])
@@ -2713,7 +2774,7 @@ class MosaicK:
         # autres impôts + consolidation (OTH, calculé avec le revenu des ménages)
         REV = (VAT + TARIF + tw * (WB.sum() + WG + OCb) + SCv.sum() + Tc.sum() + Tb + CB_prof
                + max(-subsidy, 0.0) + OTH + Div_pub.sum() + Divb_pub)
-        INT_G = (iB * (s["B"] - s["Bcb"]) + P["i_bcb"] * s["Bcb"] + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"]
+        INT_G = (iB * (s["B"] - s["Bcb"]) + P["i_bcb"] * s["Bcb"] + INT_FXG + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"]
                  + INT_L)
         EXP = (WG + Gpur_nom + SB + SS + max(subsidy, 0.0) + INT_G + INVG + INV_des + INV_irr + RECAP + GAR)
         DEF = EXP - REV
@@ -2729,8 +2790,8 @@ class MosaicK:
         cov_T = P["cov_T"] + x.get("cov_T_add", 0.0)     # règle de réserves : cible relevée
         res_gap = P["phiR"] * max(0.0, cov_T - cover) * lag["M_ann"] * e / 12
         need_fx = P["phiG"] * max(0.0, -TB_prev) * max(0.0, 1 - max(0.0, cover - cov_T) / cov_T)
-        gross_fx = (need_fx + P["aG"] * e * s["FXG"] + P["roll_ext"] * AMORT_L + res_gap) * avail * x.get("fx_mult", 1.0)
-        repay_fx = P["aG"] * e * s["FXG"] + AMORT_L
+        gross_fx = (need_fx + kG * P["aG"] * e * s["FXG"] + P["roll_ext"] * AMORT_L + res_gap) * avail * x.get("fx_mult", 1.0)
+        repay_fx = kG * P["aG"] * e * s["FXG"] + AMORT_L
         CONC = x["conc"] * GDPp
         NFX_G = gross_fx - repay_fx                       # emprunts nets sur les marchés (dinars)
         dB = DEF - NFX_G - CONC + PURCH     # (le financement exceptionnel éventuel est retranché plus bas)
@@ -2745,7 +2806,7 @@ class MosaicK:
         # -------------------- 14. Reste du monde, balance des paiements
         X_nom = float(px @ Xr)
         TB = X_nom - M_total
-        INC_out = INTFX.sum() + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"] + INT_L \
+        INC_out = INTFX.sum() + INT_FXG + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"] + INT_L \
             + Div_row.sum() \
             + iD * s["DepRoW"]
         INC_in = x["r_w"] * e * s["Res"] + INC_FSW
@@ -2792,7 +2853,7 @@ class MosaicK:
             biens_energie=float(X_vec[E] - M_vec[E]),
             biens_industriels=float(X_vec[I] + X_vec[C] - M_vec[I] - M_vec[C]),
             services=float(X_vec[S] - M_vec[S]),
-            interets_dette_ext=-float(INTFX.sum() + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"]
+            interets_dette_ext=-float(INTFX.sum() + INT_FXG + P["i_conc"] * e * s["FXC"]
                                       + P["i_imf"] * e * s["FXI"] + INT_L + iD * s["DepRoW"]),
             dividendes_ide=-float(Div_row.sum()),
             revenus_reserves=float(INC_in),
@@ -2900,13 +2961,14 @@ class MosaicK:
                            subvention=max(subsidy, 0.0), interets=INT_G, invest=INVG + INV_des + INV_irr), Rem=REM, Rem_inf=e * Rem_inf, s_inf=s_inf,
             M_inf=e * M_inf, gap_inf=gap_inf, prem=prem, e=e, cpi=cpi, infl=infl_now,
             i_cb=i_cb, iL=iL, risk=risk, avail=avail, DEF=DEF, REV=REV, EXP=EXP,
+            defaut=1.0 if en_defaut else 0.0, def_t=def_t, def_dec=s.get("def_dec", 0.0), arrieres=1.0 if susp else 0.0,
             subsidy=subsidy, sub_need=sub_need, RECAP=RECAP, wo=WOt, NI=NI.sum(), NF=NF.sum() + NG, NG=NG, LF=LF,
             sum_NL=sum_NL, PP=PP,
             CHQ=dict(besoin=besoin_cheque, cheque=s["TC_H"], formel=s["CS"], non_couvert=besoin_cheque - s["TC_H"] - s["CS"],
                      impulsion=dTC_H + dCS, i_CS=i_CS, pertes=wo_cs, garantie=GAR,
                      credit_F=float(sub_F.sum()), perte_invest_F=float((perte_F - sub_F).sum()) if (x["reforme_cheque"] > 0 and an < 2026) else 0.0), BDP=BDP, SECT=SECT, GAS=GAS,
             DEXT=dict(amort_existante=AMORT_L, interets_existante=INT_L, nouveaux_emprunts=gross_fx,
-                      interets_nouvelle=iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"],
+                      interets_nouvelle=INT_FXG + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"],
                       encours_existante=e * float(s["FXL"].sum()),
                       encours_nouvelle=e * (s["FXG"] + s["FXC"] + s["FXI"]), taux_nouveaux=iFXG,
                       encours_cat={c: e * float(sum(s["FXL"][k] for k, t in enumerate(self.tranches)
@@ -2982,7 +3044,8 @@ class MosaicK:
         s["B"] = s["B"] + dt * (dB - EM)
         s["FXI"] = s["FXI"] + dt * EM / e
         s["Bcb"] = s["Bcb"] + dt * dBcb
-        s["FXG"] = s["FXG"] + dt * (gross_fx - P["aG"] * e * s["FXG"]) / e   # nouveaux emprunts (net)
+        s["FXG"] = s["FXG"] + dt * (gross_fx - kG * P["aG"] * e * s["FXG"]) / e   # nouveaux emprunts (net)
+        s["FXG"] = s["FXG"] + dt * (1 - kG) * iFXG * s["FXG"]                 # intérêts capitalisés (arriérés)
         s["FXC"] = s["FXC"] + dt * CONC / e
         s["FSW"] = s["FSW"] + dt * (PURCH + INC_FSW) / e
         # impayés de la STEG ; au-delà de ar_bail, l'État reprend ses dettes bancaires (en obligations) et ses impayés
@@ -2996,7 +3059,12 @@ class MosaicK:
             s["L"][E] = 0.0
             s["AR_E"] = 0.0
         s["ep_ratio"] = (float(P["theta_pub"] @ (s["L"] + e * s["LFX"])) + s["AR_E"]) / max(GDPp, 1e-9)
-        s["FXL"] = s["FXL"] - dt * P_leg
+        s["FXL"] = s["FXL"] - dt * P_leg + dt * k_susp * taux_leg * s["FXL"]   # intérêts capitalisés (arriérés)
+        # mémoire du risque (demi-vie rk_hl) et horloge du défaut
+        s["risk_m"] = max(risk_brut - P["rk0"] if risk_brut > P["rk_crise"] else 0.0,
+                          s.get("risk_m", 0.0) * float(np.exp(-np.log(2) * dt / P["rk_hl"])))
+        if en_defaut:
+            s["def_t"] = def_t + dt
         # reste du monde
         s["DepRoW"] = s["DepRoW"] + dt * dDepRoW
         s["Res"] = s["Res"] + dt * dRes
@@ -3088,7 +3156,7 @@ class MosaicK:
             s["cum_rat"] = s["cum_rat"] + dt * M_rat / e
         cum_rat = s.get("cum_rat", 0.0)
         cover_sr = (s["Res"] - cum_rat) / max((Mann + M_rat / e) / 12, 1e-9)
-        DS_ext = (AMORT_L + INT_L + iFXG * e * s["FXG"] + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"]) / e
+        DS_ext = (AMORT_L + INT_L + INT_FXG + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"]) / e
         cover_net = (s["Res"] - DS_ext) / max(Mann / 12, 1e-9)
         fl.update(cpi_loy=cpi_loy, loyer=loyer, loyer_ins=loyer_ins, loyer_T=loyer_T, credit_logement_pib=m_r,
                   **self._acces_logement(iM, wbar, p_land_0))

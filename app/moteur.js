@@ -550,6 +550,11 @@
       const dt = P.dt, an = s.t;
       let x = this.exo(this.exo.trimestriel ? an + 1e-9 : Math.floor(an + 1e-9));
       if (s.cr_tr !== undefined) x = this.regles({ ...x }, an);
+      // stabilisation après un défaut : programme avec le FMI et les bailleurs, resserrement monétaire
+      { const t_def = s.def_t !== undefined ? s.def_t : -1;
+        if (t_def >= P.stab_lag && t_def < P.stab_lag + P.stab_dur) {
+          x = { ...x, conc: (x.conc || 0) + P.stab_conc, i_cb_add: (x.i_cb_add || 0) + P.stab_i, fin_bct: 0, fin_bct_add: 0 };
+        } }
       const Ad = P.Ad, cal = true;
       const xget = (k, d) => (x[k] !== undefined ? x[k] : d);
       // fiscalité : taux effectifs à partir des taux légaux (identiques aux taux calibrés avec les taux de 2026)
@@ -617,7 +622,9 @@
       const iD = Math.max(0, s.iD + dt / P.mat_D * (Math.max(0, i_cb - P.mD) - s.iD));
       const iB = s.iB + dt / P.mat_B * (i_cb + P.sB0 + P.sB1 * Math.max(0, lag.debt - P.dB0)
         + P.s_ep * Math.max(0, (s.ep_ratio !== undefined ? s.ep_ratio : 0) - (P.ep0 !== undefined ? P.ep0 : 1)) - s.iB);   // risque des entreprises publiques
-      const risk = P.rk0 + xget("risk_add", 0) + P.rk1 * Math.max(0, lag.extd - P.xd0) ** 2 + P.rk2 * Math.max(0, 1 - cover / 3.0);
+      const risk_brut = P.rk0 + xget("risk_add", 0) + P.rk1 * Math.max(0, lag.extd - P.xd0) ** 2 + P.rk2 * Math.max(0, 1 - cover / 3.0);
+      // mémoire du risque : l'excès de prime d'une crise ne s'efface que lentement
+      const risk = Math.max(risk_brut, P.rk0 + (s.risk_m || 0));
       // attractivité des IDE (scénario « Réformes »)
       let attract = 1.0;
       if ((x.ide_endo || 0) > 0 && s.ide_ref) {
@@ -627,13 +634,33 @@
       }
       const LIB = libyeModele(P, x, an);                  // reconstruction libyenne
       const fdi_eff = xget("fdi_mult", 1.0) + (attract - 1.0) + LIB.fdi;
-      const avail = 1.0 / (1.0 + Math.exp(Math.min(50.0, P.av1 * (risk - P.av0))));
+      let avail = 1.0 / (1.0 + Math.exp(Math.min(50.0, P.av1 * (risk - P.av0))));
+      // défaut souverain sur la dette extérieure : marchés fermés et réserves critiques, def_q trimestres de suite
+      const DEF_CATS = ["marche", "bil", "afrex"];
+      let def_t = s.def_t !== undefined ? s.def_t : -1;
+      if (def_t < 0 && s.leg_rs) {
+        s.def_n = (avail < P.def_av && cover < P.def_cov) ? s.def_n + 1 : 0;
+        if (s.def_n >= P.def_q) {
+          def_t = 0; s.def_t = 0;
+          let dec = 0;
+          this.tranches.forEach((t, k) => { if (DEF_CATS.includes(t.cat)) { dec += P.def_h * s.FXL[k]; s.FXL[k] *= 1 - P.def_h; s.leg_rs[k] = 1; } });
+          dec += P.def_h * s.FXG; s.FXG *= 1 - P.def_h;
+          s.def_dec = e * dec;
+        }
+      }
+      const en_defaut = def_t >= 0;
+      const susp = en_defaut && def_t < P.def_susp;           // arriérés : service suspendu, intérêts capitalisés
+      if (en_defaut) avail *= Math.min(1, Math.max(0, (def_t - P.def_excl) / P.def_reent));
       const iFXG = s.iFXG + dt / P.mat_FX * (x.r_w + P.k_risk_new * risk - s.iFXG);
       const an_c = Math.floor(an + 1e-9);
-      const P_leg = this.tranches.map((t, k) => Math.min(t.ech[an_c] || 0, s.FXL[k] / Math.max(dt, 0.25)));
+      const leg_rs = s.leg_rs || this.tranches.map(() => 0);
+      const P_leg = this.tranches.map((t, k) => (leg_rs[k] > 0 ? (susp ? 0 : s.FXL[k] / P.def_mat) : Math.min(t.ech[an_c] || 0, s.FXL[k] / Math.max(dt, 0.25))));
       const taux_leg = this.tranches.map((t) => t.taux + t.var * (x.r_w - 0.040));
+      const k_susp = leg_rs.map((v) => v * (susp ? 1 : 0));
       const AMORT_L = e * sum(P_leg);
-      const INT_L = e * dot(taux_leg, s.FXL);
+      const INT_L = e * taux_leg.reduce((a, r, k) => a + r * (1 - k_susp[k]) * s.FXL[k], 0);
+      const kG = susp ? 0 : 1;                                 // nouveaux emprunts de marché : même suspension
+      const INT_FXG = kG * iFXG * e * s.FXG;
       const iFXF = s.iFXF + dt / P.mat_FX * (x.r_w + risk + 0.01 - s.iFXF);
       const iM = iL + 0.005;
 
@@ -857,6 +884,10 @@
       if ((x.logist || 0) > 0) {   // logistique : coût de mise sur le marché plus bas pour tous les exportateurs
         const gL = 1 / (1 - P.log_c * x.logist);
         XT_I *= Math.pow(gL, P.eps_x); XT_S *= Math.pow(gL, P.eps_s);
+      }
+      if (en_defaut) {                                         // crédit commercial et assurance-crédit coupés
+        const kx = 1 - P.def_x * Math.max(0, 1 - def_t / P.def_xd);
+        XT_I *= kx; XT_S *= kx;
       }
       const Xr = z();
       Xr[I] = lag.X[I] + dt * P.beta_x * (XT_I - lag.X[I]);
@@ -1148,7 +1179,7 @@
       const CB_prof = P.i_bcb * s.Bcb + adv_rate * s.Adv + x.r_w * e * s.Res;
       const REV = VAT + TARIF + tw * (sum(WB) + WG + OCb) + sum(SCv) + sum(Tc) + Tb + CB_prof
         + Math.max(-subsidy, 0) + OTHr + sum(Div_pub) + Divb_pub;
-      const INT_new = iFXG * e * s.FXG + P.i_conc * e * s.FXC + P.i_imf * e * s.FXI;
+      const INT_new = INT_FXG + P.i_conc * e * s.FXC + P.i_imf * e * s.FXI;
       const INT_G = iB * (s.B - s.Bcb) + P.i_bcb * s.Bcb + INT_new + INT_L;
       const EXP = WG + Gpur_nom + SB + SS + Math.max(subsidy, 0) + INT_G + INVG + INV_des + INV_irr + RECAP + GAR;
       const DEF = EXP - REV;
@@ -1158,8 +1189,8 @@
       const cov_T = P.cov_T + xget("cov_T_add", 0);    // règle de réserves : cible relevée
       const res_gap = P.phiR * Math.max(0, cov_T - cover) * lag.M_ann * e / 12;
       const need_fx = P.phiG * Math.max(0, -lag.TB) * Math.max(0, 1 - Math.max(0, cover - cov_T) / cov_T);
-      const gross_fx = (need_fx + P.aG * e * s.FXG + P.roll_ext * AMORT_L + res_gap) * avail * xget("fx_mult", 1);
-      const repay_fx = P.aG * e * s.FXG + AMORT_L;
+      const gross_fx = (need_fx + kG * P.aG * e * s.FXG + P.roll_ext * AMORT_L + res_gap) * avail * xget("fx_mult", 1);
+      const repay_fx = kG * P.aG * e * s.FXG + AMORT_L;
       const CONC = x.conc * GDPp;
       const NFX_G = gross_fx - repay_fx;
       const dB = DEF - NFX_G - CONC + PURCH;
@@ -1248,6 +1279,9 @@
       const PY_out = {
         prod: [VAprod[A] - rentA, VAb(I), VAb(E), VAb(C), VAb(S) + OCb - SECT.va_finance, SECT.va_finance, VAb(O) + VAb(M), WG, cb_margin + PREM_F + rentA + margin[A], VAT + vat_ev + TARIF - subsidy],
         rev: [sum(WB) + sum(SCv) + OCb, WG, sum(VAinf) + vat_ev + cb_margin + PREM_F, sum(GOS) - (SECT.va_finance - OCb), SECT.va_finance - OCb, VAT + TARIF - subsidy],
+        // du PIB au revenu national disponible brut : revenus reçus et versés à l'étranger, transferts des émigrés
+        // (circuit formel, puis informel) ; leur somme avec le PIB est le RNDB
+        rndb: [INC_in, -INC_out, e * Rem_f, e * Rem_inf],
       };
       const GDPr = (P.GDPr_scale || 1) * (dot(P.va0, Y) + NG * this.ET.D0_WG / P.NG0);
       const X_vol = sum(Xr);
@@ -1264,7 +1298,7 @@
 
       const NBm = Math.min(0.9, P.phi_m * (1 + x.mort_boost) * xget("ltv_mult", 1.0) * (1 + P.tit_k * xget("tit_add", 0))) * Hs[0] - P.am * s.Mort;   // crédit immobilier net
       const fl = {
-        an: an + dt, GDP, GDPr, GDIr: GDPr + gain_TdE, unemp, infl: infl_now, e, prem, cpi, i_cb, iL, risk, avail,
+        an: an + dt, GDP, GDPr, GDIr: GDPr + gain_TdE, unemp, infl: infl_now, e, prem, cpi, i_cb, iL, risk, avail, defaut: en_defaut ? 1 : 0, def_t, def_dec: s.def_dec || 0, arrieres: susp ? 1 : 0, wbar_f: wbar,
         CA, TB, DEF, REV, EXP, subsidy, sub_need, RECAP, EM, Rem: REM, Rem_inf: e * Rem_inf, s_inf,
         NI: sum(NI), NF: sum(NF) + NG, capA, sE, capE_TWh, DE_TWh: Dm[E] / P.uE, water_gap,
         X_vol, M_vol, Px, Pm, ToT, gain_TdE, X_nom, M_total, wo: WOt, INT_G,
@@ -1332,7 +1366,8 @@
       s.B += dt * (dB - EM);
       s.FXI += dt * EM / e;
       s.Bcb += dt * dBcb;
-      s.FXG += dt * (gross_fx - P.aG * e * s.FXG) / e;
+      s.FXG += dt * (gross_fx - kG * P.aG * e * s.FXG) / e;
+      s.FXG += dt * (1 - kG) * iFXG * s.FXG;                   // intérêts capitalisés (arriérés)
       s.FXC += dt * CONC / e;
       s.FSW = (s.FSW || 0) + dt * (PURCH + INC_FSW) / e;
       // impayés de la STEG et reprise de ses dettes par l'État au-delà de ar_bail (voir modele.py)
@@ -1345,7 +1380,10 @@
       }
       this._reprise = REPRISE;
       s.ep_ratio = (P.theta_pub.reduce((a_, t, j) => a_ + t * (s.L[j] + e * s.LFX[j]), 0) + s.AR_E) / Math.max(GDPp_, 1e-9);
-      s.FXL = s.FXL.map((v, k) => v - dt * P_leg[k]);
+      s.FXL = s.FXL.map((v, k) => v - dt * P_leg[k] + dt * k_susp[k] * taux_leg[k] * v);   // intérêts capitalisés
+      // mémoire du risque (demi-vie rk_hl) et horloge du défaut
+      s.risk_m = Math.max(risk_brut > P.rk_crise ? risk_brut - P.rk0 : 0, (s.risk_m || 0) * Math.exp(-Math.log(2) * dt / P.rk_hl));
+      if (en_defaut) s.def_t = def_t + dt;
       s.DepRoW += dt * dDepRoW;
       s.Res += dt * dRes;
       s.Eq_b += dt * (REb + RECAP + GAR);
@@ -1403,7 +1441,7 @@
       if (s.cum_rat === undefined) s.cum_rat = s_pen > 0 ? (P.rat_hist || 0) * M_pen / Math.max(s_pen, 1e-9) / e : 0;
       s.cum_rat += dt * M_rat / e;
       const cover_sr = (s.Res - s.cum_rat) / Math.max((Mann + M_rat / e) / 12, 1e-9);
-      const DS_ext = (AMORT_L + INT_L + iFXG * e * s.FXG + P.i_conc * e * s.FXC + P.i_imf * e * s.FXI) / e;
+      const DS_ext = (AMORT_L + INT_L + INT_FXG + P.i_conc * e * s.FXC + P.i_imf * e * s.FXI) / e;
       const cover_net = (s.Res - DS_ext) / Math.max(Mann / 12, 1e-9);
       histc.push(cpi); histc.shift();
       lag.infl = cpi / histc[0] - 1;

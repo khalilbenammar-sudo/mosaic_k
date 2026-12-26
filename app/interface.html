@@ -403,7 +403,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
           <h2>Production et revenu <span class="cr-note">deux lectures du même PIB, moyenne de l'année, Md TND courants</span></h2>
           <div class="charts" id="rc-py"></div>
           <div class="tablewrap" id="rc-py-table"></div>
-          <p class="note">La production (P) additionne la valeur ajoutée de chaque branche, au prix de marché (marges commerciales comprises), et les impôts nets sur les produits. L'agriculture est comptée au prix des producteurs : la prime de pénurie sur les produits alimentaires et les marges sur les importations agricoles vont au commerce (intermédiaires, circuits parallèles, importateurs). Le revenu (Y) répartit la même valeur entre ceux qui la reçoivent : salariés, travailleurs et commerçants informels, entreprises (excédent brut avant intérêts, impôts et amortissement) et État (impôts nets des subventions). Banques et assurances : valeur ajoutée au sens des comptes nationaux (INS), soit le produit net bancaire du modèle (marge d'intérêts et commissions : salaires bancaires, bénéfice avant impôt et provisions) plus les autres activités financières (assurances, leasing, microfinance), calées sur 4,1 % du PIB en 2024 ; elle est retirée des services marchands et de l'excédent des entreprises non financières, car les intérêts payés par les entreprises et les ménages rémunèrent en partie un service bancaire. Le PIB total ne change pas. Le principal des crédits nouveaux n'entre ni dans P ni dans Y : il passe par les bilans (prêts et dépôts) et ne compte dans le PIB qu'à travers la dépense qu'il finance. L'écart P − Y est nul à chaque trimestre.</p>
+          <p class="note">La production (P) additionne la valeur ajoutée de chaque branche, au prix de marché (marges commerciales comprises), et les impôts nets sur les produits. L'agriculture est comptée au prix des producteurs : la prime de pénurie sur les produits alimentaires et les marges sur les importations agricoles vont au commerce (intermédiaires, circuits parallèles, importateurs). Le revenu (Y) répartit la même valeur entre ceux qui la reçoivent : salariés, travailleurs et commerçants informels, entreprises (excédent brut avant intérêts, impôts et amortissement) et État (impôts nets des subventions). Banques et assurances : valeur ajoutée au sens des comptes nationaux (INS), soit le produit net bancaire du modèle (marge d'intérêts et commissions : salaires bancaires, bénéfice avant impôt et provisions) plus les autres activités financières (assurances, leasing, microfinance), calées sur 4,1 % du PIB en 2024 ; elle est retirée des services marchands et de l'excédent des entreprises non financières, car les intérêts payés par les entreprises et les ménages rémunèrent en partie un service bancaire. Le PIB total ne change pas. Les transferts des émigrés n'entrent pas non plus dans le PIB, qui ne mesure que la production intérieure : avec les revenus reçus et versés à l'étranger, ils font passer du PIB au revenu national disponible brut (dernières lignes du tableau). Le principal des crédits nouveaux n'entre ni dans P ni dans Y : il passe par les bilans (prêts et dépôts) et ne compte dans le PIB qu'à travers la dépense qu'il finance. L'écart P − Y est nul à chaque trimestre.</p>
         </div>
         <div class="card cr-card">
           <h2>Capacités (+) et besoins (−) de financement <span class="cr-note">moyenne de l'année, Md TND par an</span></h2>
@@ -554,6 +554,9 @@ const IND = [
     ["pib_reel", "PIB réel", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.GDPr) / c.b.GDPr * 100],
     ["pib_nominal", "PIB nominal", "Md TND", 1, 0, (q) => mean(q, h => h.GDP)],
     ["rib_reel", "Revenu intérieur brut réel", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.GDIr) / c.b.GDIr * 100],
+    ["croissance_rib", "Croissance du revenu intérieur réel (PIB corrigé des termes de l'échange)", "%", 1, 1, (q, c) => c.prevQ ? (mean(q, h => h.GDIr) / mean(c.prevQ, h => h.GDIr) - 1) * 100 : NaN],
+    ["croissance_conso", "Croissance de la consommation réelle des ménages", "%", 1, 1, (q, c) => c.prevQ ? (mean(q, h => (Array.isArray(h.C) ? h.C[0] + h.C[1] : h.C) / h.cpi) / mean(c.prevQ, h => (Array.isArray(h.C) ? h.C[0] + h.C[1] : h.C) / h.cpi) - 1) * 100 : NaN],
+    ["salaire_reel", "Salaire réel moyen du secteur formel", "2024 = 100", 1, 1, (q, c) => mean(q, h => h.wbar_f / h.cpi) / c.b.wr * 100],
     ["chomage", "Taux de chômage", "%", 1, -1, (q) => mean(q, h => h.unemp) * 100],
     ["chomage_jeunes", "Chômage des jeunes (15-24 ans)", "%", 1, -1, (q) => mean(q, h => chomJeunes(h.unemp)) * 100],
     ["informel", "Emploi informel", "% de l'emploi", 1, -1, (q) => mean(q, h => h.NI / (h.NI + h.NF)) * 100],
@@ -614,6 +617,9 @@ const IND = [
     ["dette_ep", "Dette bancaire et extérieure des entreprises publiques (modélisée)", "% PIB", 1, -1, (q) => fin(q, h => h.dette_ep || 0) * 100],
     ["dette_ep_tot", "Dette brute totale des entreprises publiques, non consolidée (banques, extérieur, fournisseurs, État, caisses sociales ; estimation)", "% PIB", 1, -1, (q) => fin(q, h => (h.dette_ep || 0) + ET.passifs_ep) * 100],
     ["dette_elargie", "Dette publique élargie consolidée : État + entreprises publiques + caisses sociales, dettes internes annulées (estimation)", "% PIB", 1, -1, (q) => fin(q, h => h.debt_pub_now + (h.dette_ep || 0) + ET.passifs_ep_tiers) * 100],
+    ["prime_risque", "Prime de risque pays (les crises de marché laissent une trace : demi-vie de 3 ans)", "%", 1, -1, (q) => mean(q, h => h.risk) * 100],
+    ["acces_marches", "Accès aux marchés extérieurs (1 : normal ; 0 : fermés)", "", 2, 1, (q) => mean(q, h => h.avail)],
+    ["defaut_ext", "Défaut sur la dette extérieure (part de l'année en défaut ou en restructuration)", "", 2, -1, (q) => mean(q, h => h.defaut || 0)],
     ["quasi_budget", "Coûts de l'énergie laissés à la STEG hors budget", "Md TND", 2, -1, (q) => mean(q, h => h.qf || 0)],
     ["impayes_steg", "Impayés de la STEG à son fournisseur de gaz", "% PIB", 2, -1, (q) => fin(q, h => (h.ar_E || 0) / h.GDP) * 100],
     ["coupure_gaz", "Livraisons de gaz réduites pour impayés (part du gaz importé)", "%", 1, -1, (q) => mean(q, h => h.s_ar || 0) * 100],
@@ -834,7 +840,7 @@ function annualiser(H, pmod) {
   const parAn = {};
   for (const h of H) { const an = Math.floor(h.an - 1e-6); (parAn[an] = parAn[an] || []).push(h); }
   const q0 = H.slice(0, 4);
-  const c = { b: { GDPr: mean(q0, h => h.GDPr), GDIr: mean(q0, h => h.GDIr), ToT: mean(q0, h => h.ToT) }, capA0: H[0].capA, prevGDPr: null,
+  const c = { b: { GDPr: mean(q0, h => h.GDPr), GDIr: mean(q0, h => h.GDIr), ToT: mean(q0, h => h.ToT), wr: mean(q0, h => h.wbar_f / h.cpi) }, capA0: H[0].capA, prevGDPr: null,
     pland0: H[3].p_land, prevQ: null, e0: H[0].e,
     sx: sexeCalage(H[0], pmod && pmod.fem_agri !== undefined ? pmod.fem_agri : SX.part_femmes_agri_reelle) };
   const out = {};
@@ -1061,8 +1067,8 @@ function construirePanneau() {
 function toast(t) { const d = el("div", { class: "toast", role: "status" }, t); document.body.append(d); setTimeout(() => d.remove(), 2600); }
 
 // ------------------------------------------------------------------ indicateurs clés
-const KPIS = LOI ? [["croissance", "moy"], ["chomage", FIN], ["conso_modestes", 2027], ["chq_non_couvert", FIN], ["dette_pub", FIN], ["reserves", FIN], ["bv_tunindex", FIN], ["ig_gini", FIN], ["ig_pauv", FIN]]
-  : [["croissance", "moy"], ["chomage", FIN], ["inflation", FIN], ["dette_pub", FIN], ["reserves", FIN], ["change", FIN], ["bv_tunindex", FIN], ["ig_gini", FIN], ["ig_pauv", FIN]];
+const KPIS = LOI ? [["croissance", "moy"], ["croissance_rib", "moy"], ["croissance_conso", "moy"], ["salaire_reel", FIN], ["chomage", FIN], ["conso_modestes", 2027], ["chq_non_couvert", FIN], ["dette_pub", FIN], ["reserves", FIN], ["bv_tunindex", FIN], ["ig_gini", FIN], ["ig_pauv", FIN]]
+  : [["croissance", "moy"], ["croissance_rib", "moy"], ["croissance_conso", "moy"], ["salaire_reel", FIN], ["chomage", FIN], ["inflation", FIN], ["dette_pub", FIN], ["reserves", FIN], ["change", FIN], ["bv_tunindex", FIN], ["ig_gini", FIN], ["ig_pauv", FIN]];
 function rendreKpis() {
   const box = $("#kpis"); box.textContent = "";
   for (const [id, quand] of KPIS) {
@@ -2068,6 +2074,7 @@ function rendreProdRevenu(H) {
   const moy = (y, f) => { const q = trims(y); return q.reduce((a, h) => a + f(h), 0) / Math.max(q.length, 1); };
   const ser = (cle, n) => ans.map((y) => Array.from({ length: n }, (_, k) => moy(y, (h) => h.PY[cle][k])));
   const Pm = ser("prod", PY_PROD.length), Ym = ser("rev", PY_REV.length);
+  const Rm = ser("rndb", 4), RNDB = Pm.map((v, i) => v.reduce((a, x) => a + x, 0) + Rm[i].reduce((a, x) => a + x, 0));
   const tot = (M) => M.map((v) => v.reduce((a, x) => a + x, 0));
   const TP = tot(Pm), TY = tot(Ym), PIB = ans.map((y) => moy(y, (h) => h.GDP));
   const box = $("#rc-py"); box.replaceChildren();
@@ -2084,7 +2091,15 @@ function rendreProdRevenu(H) {
       tr("Part des salaires (privé, public) dans le PIB", ans.map((_, i) => 100 * (Ym[i][0] + Ym[i][1]) / TY[i]), "", pc),
       tr("Part de l'informel dans le PIB", ans.map((_, i) => 100 * Ym[i][2] / TY[i]), "", pc),
       tr("Part de l'excédent des entreprises dans le PIB (banques comprises)", ans.map((_, i) => 100 * (Ym[i][3] + Ym[i][4]) / TY[i]), "", pc),
-      tr("Part des banques et assurances dans le PIB (valeur ajoutée)", ans.map((_, i) => 100 * Pm[i][5] / TP[i]), "", pc)));
+      tr("Part des banques et assurances dans le PIB (valeur ajoutée)", ans.map((_, i) => 100 * Pm[i][5] / TP[i]), "", pc),
+      grp("Du PIB au revenu national disponible brut (RNDB)"), tr("PIB", TP),
+      tr("+ revenus reçus de l'étranger (intérêts des réserves et du fonds souverain)", Rm.map((v) => v[0])),
+      tr("− revenus versés à l'étranger (intérêts de la dette extérieure, dividendes des investisseurs étrangers)", Rm.map((v) => v[1])),
+      tr("+ transferts des émigrés, circuit formel (banques, poste)", Rm.map((v) => v[2])),
+      tr("+ transferts des émigrés, circuit informel (devises changées au marché parallèle)", Rm.map((v) => v[3])),
+      tr("Revenu national disponible brut", RNDB, "idx"),
+      tr("RNDB en % du PIB", ans.map((_, i) => 100 * RNDB[i] / TP[i]), "", pc),
+      tr("Transferts des émigrés en % du PIB (formels et informels)", ans.map((_, i) => 100 * (Rm[i][2] + Rm[i][3]) / TP[i]), "", pc)));
   $("#rc-py-table").replaceChildren(t);
 }
 function rendreGouvernement() {
