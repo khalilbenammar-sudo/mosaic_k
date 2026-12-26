@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: AGPL-3.0-or-later — © 2026 Khalil Ben Ammar
 """Assemble l'application en un seul fichier : simulateur.html (interface + moteur + point de départ calé
-+ équations converties en MathML + police mathématique embarquée).
++ équations converties en MathML + police mathématique embarquée + traduction anglaise de l'interface, i18n_en.json).
 Usage : python exporter_etat.py && python exporter_etat.py --2031 && python app/construire.py   (pandoc requis pour les équations)"""
 import base64
 import json
@@ -41,6 +41,7 @@ for etat, sortie, titre in [("etat_initial.json", "simulateur.html", None),
     page = page.replace("/*__MOTEUR__*/", lire("moteur.js"))
     page = page.replace("<!--__PARADIGME__-->", PARA)
     page = page.replace("/*__ETAT__*/null", lire(etat))
+    page = page.replace("/*__I18N_EN__*/null", json.dumps(json.load(open(os.path.join(ICI, "i18n_en.json"), encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if os.path.exists(os.path.join(ICI, "i18n_en.json")) else "null")
     page = page.replace("/*__EQUATIONS__*/null", json.dumps(eq, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     retro = os.path.join(ICI, "..", "retro_2015_resultats.json")   # test sur le passé (retro_2015.py)
     page = page.replace("/*__VALIDATION__*/null", open(retro, encoding="utf-8").read() if os.path.exists(retro) else "null")
