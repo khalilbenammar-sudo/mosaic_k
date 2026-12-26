@@ -2417,6 +2417,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
       const GDPp_ = lag.GDP;
       if (P.ar_bail !== undefined && s.AR_E / Math.max(GDPp_, 1e-9) > P.ar_bail) {
         REPRISE = s.L[E] + s.AR_E;
+        s.repL_cum = (s.repL_cum || 0) + P.theta_pub[E] * s.L[E];   // dette bancaire reprise par l'État (affichage : flux de crédit privé)
         s.B += s.L[E]; s.FXG += s.AR_E / e; s.L[E] = 0; s.AR_E = 0;
       }
       this._reprise = REPRISE;
@@ -2524,7 +2525,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         fl.VER = this.verif[this.verif.length - 1];
       }
       Object.assign(fl, {
-        Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), L_EP: P.theta_pub.reduce((a, t, j) => a + t * s.L[j], 0), LFX_EP: e * P.theta_pub.reduce((a, t, j) => a + t * s.LFX[j], 0), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
+        Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), L_EP: P.theta_pub.reduce((a, t, j) => a + t * s.L[j], 0), L_EP_rep: s.repL_cum || 0, LFX_EP: e * P.theta_pub.reduce((a, t, j) => a + t * s.LFX[j], 0), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
         CC1: s.CC1, p_land: s.p_land, accM: s.accM,
         TC_H: s.TC_H, CS: s.CS, chq_non_couvert: besoin_chq - s.TC_H - s.CS,
         M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
@@ -5614,9 +5615,10 @@ function rendreDettePrivee() {
   carteEmpilee(box, "Dette des entreprises privées selon les profils de Minsky", "% de la dette des entreprises privées, fin d'année", AN, ["Couverte (trésorerie ≥ intérêts + capital)", "Spéculative (trésorerie ≥ intérêts seulement)", "Ponzi (trésorerie < intérêts)"], MK, MK.map(() => 100), "total", ["var(--good)", "var(--warn)", "var(--bad)"]);
   ["dp_charge_ent", "dp_charge_men", "dp_flux", "cr_gap", "dp_pertes", "cr_car", "dp_fx", "cr_ponzi"].forEach((id) => carteGraphique(box, id));
   // tableau annuel
-  // crédit nouveau net aux agents privés : on retire la variation de la dette en dinars des entreprises publiques
+  // crédit nouveau net aux agents privés : on retire la variation de la dette en dinars des entreprises publiques,
+  // reprises par l'État comprises (une reprise reclasse la dette de la STEG en dette publique : ce n'est pas du crédit)
   const fluxTot = AN.map((y) => moy(y, (h) => h.credit_flux)), pertes = AN.map((y) => moy(y, (h) => h.wo));
-  const lep = AN.map((y) => finA[y].L_EP), ldn = AN.map((y) => finA[y].L);
+  const lep = AN.map((y) => finA[y].L_EP + (finA[y].L_EP_rep || 0)), ldn = AN.map((y) => finA[y].L);
   const flux = fluxTot.map((v, i) => (i > 0 ? v - (lep[i] - lep[i - 1]) : v * (1 - lep[0] / Math.max(ldn[0], 1e-9))));
   const fluxPrec = (i) => (i > 0 ? flux[i - 1] / pib[i - 1] : NaN);
   // décomposition de la variation du ratio dette privée / PIB (points de PIB) :

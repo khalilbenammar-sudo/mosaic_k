@@ -2283,9 +2283,10 @@ function rendreDettePrivee() {
   carteEmpilee(box, "Dette des entreprises privées selon les profils de Minsky", "% de la dette des entreprises privées, fin d'année", AN, ["Couverte (trésorerie ≥ intérêts + capital)", "Spéculative (trésorerie ≥ intérêts seulement)", "Ponzi (trésorerie < intérêts)"], MK, MK.map(() => 100), "total", ["var(--good)", "var(--warn)", "var(--bad)"]);
   ["dp_charge_ent", "dp_charge_men", "dp_flux", "cr_gap", "dp_pertes", "cr_car", "dp_fx", "cr_ponzi"].forEach((id) => carteGraphique(box, id));
   // tableau annuel
-  // crédit nouveau net aux agents privés : on retire la variation de la dette en dinars des entreprises publiques
+  // crédit nouveau net aux agents privés : on retire la variation de la dette en dinars des entreprises publiques,
+  // reprises par l'État comprises (une reprise reclasse la dette de la STEG en dette publique : ce n'est pas du crédit)
   const fluxTot = AN.map((y) => moy(y, (h) => h.credit_flux)), pertes = AN.map((y) => moy(y, (h) => h.wo));
-  const lep = AN.map((y) => finA[y].L_EP), ldn = AN.map((y) => finA[y].L);
+  const lep = AN.map((y) => finA[y].L_EP + (finA[y].L_EP_rep || 0)), ldn = AN.map((y) => finA[y].L);
   const flux = fluxTot.map((v, i) => (i > 0 ? v - (lep[i] - lep[i - 1]) : v * (1 - lep[0] / Math.max(ldn[0], 1e-9))));
   const fluxPrec = (i) => (i > 0 ? flux[i - 1] / pib[i - 1] : NaN);
   // décomposition de la variation du ratio dette privée / PIB (points de PIB) :

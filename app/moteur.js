@@ -1376,6 +1376,7 @@
       const GDPp_ = lag.GDP;
       if (P.ar_bail !== undefined && s.AR_E / Math.max(GDPp_, 1e-9) > P.ar_bail) {
         REPRISE = s.L[E] + s.AR_E;
+        s.repL_cum = (s.repL_cum || 0) + P.theta_pub[E] * s.L[E];   // dette bancaire reprise par l'État (affichage : flux de crédit privé)
         s.B += s.L[E]; s.FXG += s.AR_E / e; s.L[E] = 0; s.AR_E = 0;
       }
       this._reprise = REPRISE;
@@ -1483,7 +1484,7 @@
         fl.VER = this.verif[this.verif.length - 1];
       }
       Object.assign(fl, {
-        Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), L_EP: P.theta_pub.reduce((a, t, j) => a + t * s.L[j], 0), LFX_EP: e * P.theta_pub.reduce((a, t, j) => a + t * s.LFX[j], 0), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
+        Res: s.Res, cover: lag.cover, L: sum(s.L), LFX: e * sum(s.LFX), L_EP: P.theta_pub.reduce((a, t, j) => a + t * s.L[j], 0), L_EP_rep: s.repL_cum || 0, LFX_EP: e * P.theta_pub.reduce((a, t, j) => a + t * s.LFX[j], 0), Mort: s.Mort, B: s.B, FXpub: e * FXtot, FXI: e * s.FXI,
         CC1: s.CC1, p_land: s.p_land, accM: s.accM,
         TC_H: s.TC_H, CS: s.CS, chq_non_couvert: besoin_chq - s.TC_H - s.CS,
         M2: (1 - P.part_dep1_hors_m3) * s.Dep1 + s.Dep2 + sum(s.DepF) + s.Cash1 + s.Cash2, par_devises: e * s.FX2,
