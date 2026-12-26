@@ -2304,6 +2304,8 @@ function rendreEpargne() {
     tr("Solde courant", CA, "idx"), tr("Écart : (épargne − investissement) − solde courant", ecart, "", f0),
     grp("Taux"), tr("Épargne nationale, % du PIB", AN.map((_, i) => 100 * (Sp[i] + Sf[i] + Si[i]) / pib[i])), tr("Épargne publique, % du PIB", Sp.map((v, i) => 100 * v / pib[i])),
     tr("Épargne privée formelle, % du PIB", Sf.map((v, i) => 100 * v / pib[i])), tr("Épargne privée informelle, % du PIB", Si.map((v, i) => 100 * v / pib[i])),
+    tr("Secteur public : épargne − investissement, % du PIB", Sp.map((v, i) => 100 * (v - Ip[i]) / pib[i])), tr("Privé formel : épargne − investissement, % du PIB", Sf.map((v, i) => 100 * (v - If[i]) / pib[i])),
+    tr("Privé informel : épargne − logement, % du PIB", Si.map((v, i) => 100 * (v - Ii[i]) / pib[i])), tr("Solde courant, % du PIB", CA.map((v, i) => 100 * v / pib[i]), "idx"),
     tr("Taux d'épargne des ménages, % du revenu disponible", AN.map((_, i) => 100 * (S[i][3] + S[i][6]) / Math.max(YD[i], 1e-9))),
   ];
   $("#ep-table").replaceChildren(el("table", { class: "pv rc" }, el("thead", {}, el("tr", {}, el("th", { class: "corner" }, "Poste"), ...AN.map((y) => el("th", {}, String(y))))), el("tbody", {}, ...rows)));
