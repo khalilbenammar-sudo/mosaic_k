@@ -1261,7 +1261,7 @@
         VA_pub: dot(th, VAF) + WG + thb * OCb, VA_priv: dot(th.map((t) => 1 - t), VAF) + sum(VAinf) + (1 - thb) * OCb,
       };
       PP.S_pub = PP.S_G + PP.S_EP + PP.S_BP; PP.S_priv = PP.S_H + PP.S_FP + PP.S_BV;
-      PP.S_H1 = YD1 - Crealized[0]; PP.S_H2 = YD2 - Crealized[1]; PP.YD = YD1 + YD2;   // affichage (onglet Épargne)
+      PP.S_H1 = YD1 - Crealized[0]; PP.S_H2 = YD2 - Crealized[1]; PP.YD = YD1 + YD2; PP.I_H1 = Hs[0]; PP.I_H2 = Hs[1];   // affichage (onglet Épargne)
       PP.I_pub = PP.I_G + PP.I_EP; PP.I_priv = PP.I_H + PP.I_FP;
       const ecart_SI = PP.S_pub + PP.S_priv - PP.I_pub - PP.I_priv - CA;
 
