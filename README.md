@@ -2143,4 +2143,4 @@ Private saving is now split into formal and informal. In the model, the income o
 
 **Version 1.0.5** (26 December 2026; DOI: https://doi.org/10.5281/zenodo.25668763, GitHub tag `version1.0.5`): private credit in the Private debt tab corrected (section 82) and Saving tab (section 83). No change to the model's computations: results identical to version 1.0.4.
 
-**Version 1.0.6** (27 December 2026): Saving tab completed (section 84): formal and informal private saving, saving − investment gaps and current account in % of GDP, formal private split into wage-earner households, firms and private banks; orphan cache file removed from the repository. No change to the model's computations: results identical to version 1.0.5.
+**Version 1.0.6** (27 December 2026; DOI: https://doi.org/10.5281/zenodo.25696929, GitHub tag `version1.0.6`): Saving tab completed (section 84): formal and informal private saving, saving − investment gaps and current account in % of GDP, formal private split into wage-earner households, firms and private banks; orphan cache file removed from the repository. No change to the model's computations: results identical to version 1.0.5.

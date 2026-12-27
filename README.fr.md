@@ -2220,4 +2220,4 @@ L'épargne privée est désormais séparée en formelle et informelle. Dans le m
 
 **Version 1.0.5** (26 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25668763, tag GitHub `version1.0.5`) : crédit privé de l'onglet Dette privée corrigé (section 82) et onglet Épargne (section 83). Calculs du modèle inchangés : résultats identiques à la version 1.0.4.
 
-**Version 1.0.6** (27 décembre 2026) : onglet Épargne complété (section 84) : épargne privée formelle et informelle, écarts épargne − investissement et solde courant en % du PIB, privé formel séparé en ménages salariés, entreprises et banques privées ; fichier de cache orphelin retiré du dépôt. Calculs du modèle inchangés : résultats identiques à la version 1.0.5.
+**Version 1.0.6** (27 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25696929, tag GitHub `version1.0.6`) : onglet Épargne complété (section 84) : épargne privée formelle et informelle, écarts épargne − investissement et solde courant en % du PIB, privé formel séparé en ménages salariés, entreprises et banques privées ; fichier de cache orphelin retiré du dépôt. Calculs du modèle inchangés : résultats identiques à la version 1.0.5.
