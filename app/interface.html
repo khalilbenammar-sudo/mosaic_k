@@ -104,6 +104,8 @@ table.pv tbody tr.grp td { background: var(--bg); }
 table.pv td { text-align: right; font: 12.5px var(--f-num); font-variant-numeric: tabular-nums; }
 table.pv td.na { color: var(--ink3); }
 table.pv.rc tr.idx th, table.pv.rc tr.idx td { font-weight: 600; border-top: 1px solid var(--rule); }
+table.pv.rc tr.sub th { padding-left: 1.6em; font-weight: 400; color: var(--ink2); }
+table.pv.rc tr.sub td { color: var(--ink2); }
 table.pv.rc td.neg { color: var(--ink2); }
 table.pv.rc td.obs { border-left: 1px solid var(--rule); }
 table.pv tbody tr:hover th, table.pv tbody tr:hover td { box-shadow: inset 0 -1px 0 var(--ink3); }
@@ -400,7 +402,7 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         <div class="card cr-card">
           <h2>Épargne, investissement et solde courant <span class="cr-note">Md TND courants, moyenne de l'année</span></h2>
           <div class="tablewrap" id="ep-table"></div>
-          <p class="note">Épargne publique : administrations, entreprises publiques (STEG, CPG, Tunisair…) et part publique des banques (STB, BNA, BH). Épargne privée formelle : ménages salariés, entreprises privées formelles et banques privées. Épargne privée informelle : celle des ménages modestes et informels, qui reçoivent le revenu de la production informelle (valeur ajoutée informelle, TVA éludée, contrebande, prime du change parallèle), mais aussi des transferts sociaux et des transferts des émigrés ; leur investissement est le logement, souvent autoconstruit. L'épargne nationale du modèle est plus élevée que celle publiée par l'INS, car le modèle n'a pas de stocks : la baisse des stocks de 2023-2024 y est comptée en consommation (section 10.2 du README). La ligne « écart » doit être nulle.</p>
+          <p class="note">Épargne publique : administrations, entreprises publiques (STEG, CPG, Tunisair…) et part publique des banques (STB, BNA, BH). Épargne privée formelle : ménages salariés, entreprises privées formelles et banques privées. Épargne privée informelle : celle des ménages modestes et informels, qui reçoivent le revenu de la production informelle (valeur ajoutée informelle, TVA éludée, contrebande, prime du change parallèle), mais aussi des transferts sociaux et des transferts des émigrés ; leur investissement est le logement, souvent autoconstruit. Le privé formel additionne des prêteurs et des emprunteurs : les entreprises privées formelles investissent plus qu'elles n'épargnent, et ce sont surtout les ménages salariés, par les banques, qui couvrent leur besoin ; le graphique et les lignes « dont » le montrent séparément. L'épargne nationale du modèle est plus élevée que celle publiée par l'INS, car le modèle n'a pas de stocks : la baisse des stocks de 2023-2024 y est comptée en consommation (section 10.2 du README). La ligne « écart » doit être nulle.</p>
         </div>
       </section>
       <section id="v-recon" hidden>
@@ -2273,9 +2275,11 @@ function rendreEpargne() {
   const box = $("#ep-charts"); box.replaceChildren();
   carteEmpilee(box, "Épargne par secteur", "% du PIB ; le point noir donne l'épargne nationale ; bleu : public, ocre : privé formel, vert : privé informel", AN, EP_S, pct(S), AN.map((_, i) => 100 * (Sp[i] + Sf[i] + Si[i]) / pib[i]), "épargne nationale", EP_COL);
   carteEmpilee(box, "Investissement par secteur", "% du PIB ; le point noir donne l'investissement total", AN, EP_I, pct(I), AN.map((_, i) => 100 * (Ip[i] + If[i] + Ii[i]) / pib[i]), "investissement total", [EP_COL[0], EP_COL[1], EP_COL[4], EP_COL[3], EP_COL[6]]);
-  carteEmpilee(box, "Épargne moins investissement : public, privé formel, privé informel et solde courant", "% du PIB ; le point noir donne le solde courant (somme des trois écarts)", AN,
-    ["Secteur public (épargne − investissement)", "Privé formel (épargne − investissement)", "Privé informel (épargne − logement)"],
-    AN.map((_, i) => [100 * (Sp[i] - Ip[i]) / pib[i], 100 * (Sf[i] - If[i]) / pib[i], 100 * (Si[i] - Ii[i]) / pib[i]]), CA.map((v, i) => 100 * v / pib[i]), "solde courant", [EP_COL[0], EP_COL[3], EP_COL[6]]);
+  // écarts détaillés : les entreprises privées formelles sont emprunteuses, les ménages salariés et les banques privées prêteurs
+  const gH1 = AN.map((_, i) => S[i][3] - I[i][3]), gFP = AN.map((_, i) => S[i][4] - I[i][2]), gBV = AN.map((_, i) => S[i][5]);
+  carteEmpilee(box, "Épargne moins investissement par secteur et solde courant", "% du PIB ; le point noir donne le solde courant (somme des écarts) ; le privé formel est séparé en ménages salariés, entreprises et banques", AN,
+    ["Secteur public (épargne − investissement)", "Ménages salariés (épargne − logement)", "Entreprises privées formelles (épargne − investissement)", "Banques privées (épargne)", "Ménages modestes et informels (épargne − logement)"],
+    AN.map((_, i) => [100 * (Sp[i] - Ip[i]) / pib[i], 100 * gH1[i] / pib[i], 100 * gFP[i] / pib[i], 100 * gBV[i] / pib[i], 100 * (Si[i] - Ii[i]) / pib[i]]), CA.map((v, i) => 100 * v / pib[i]), "solde courant", [EP_COL[0], EP_COL[3], EP_COL[4], EP_COL[5], EP_COL[6]]);
   // courbes : votre scénario et la référence
   const c = el("div", { class: "cr-phases" }); box.append(el("div", { class: "card cr-card", style: "grid-column: 1 / -1" }, el("h3", {}, "Votre scénario et la référence"), c));
   const Hr = RES.reference && RES.reference.H ? RES.reference.H : H;
@@ -2300,11 +2304,12 @@ function rendreEpargne() {
   const rows = [
     grp("Épargne"), ...EP_S.map((n, k) => tr(n, col(S, k))), tr("Épargne publique", Sp, "idx"), tr("Épargne privée formelle", Sf, "idx"), tr("Épargne privée informelle", Si, "idx"), tr("Épargne nationale", AN.map((_, i) => Sp[i] + Sf[i] + Si[i]), "idx"),
     grp("Investissement"), ...EP_I.map((n, k) => tr(n, col(I, k))), tr("Investissement public", Ip, "idx"), tr("Investissement privé formel", If, "idx"), tr("Investissement privé informel (logement)", Ii, "idx"),
-    grp("Écarts et solde courant"), tr("Secteur public : épargne − investissement", Sp.map((v, i) => v - Ip[i])), tr("Privé formel : épargne − investissement", Sf.map((v, i) => v - If[i])), tr("Privé informel : épargne − logement", Si.map((v, i) => v - Ii[i])),
+    grp("Écarts et solde courant"), tr("Secteur public : épargne − investissement", Sp.map((v, i) => v - Ip[i])), tr("Privé formel : épargne − investissement", Sf.map((v, i) => v - If[i])), tr("dont ménages salariés : épargne − logement", gH1, "sub"), tr("dont entreprises : épargne − investissement", gFP, "sub"), tr("dont banques privées : épargne", gBV, "sub"), tr("Privé informel : épargne − logement", Si.map((v, i) => v - Ii[i])),
     tr("Solde courant", CA, "idx"), tr("Écart : (épargne − investissement) − solde courant", ecart, "", f0),
     grp("Taux"), tr("Épargne nationale, % du PIB", AN.map((_, i) => 100 * (Sp[i] + Sf[i] + Si[i]) / pib[i])), tr("Épargne publique, % du PIB", Sp.map((v, i) => 100 * v / pib[i])),
     tr("Épargne privée formelle, % du PIB", Sf.map((v, i) => 100 * v / pib[i])), tr("Épargne privée informelle, % du PIB", Si.map((v, i) => 100 * v / pib[i])),
     tr("Secteur public : épargne − investissement, % du PIB", Sp.map((v, i) => 100 * (v - Ip[i]) / pib[i])), tr("Privé formel : épargne − investissement, % du PIB", Sf.map((v, i) => 100 * (v - If[i]) / pib[i])),
+    tr("dont ménages salariés, % du PIB", gH1.map((v, i) => 100 * v / pib[i]), "sub"), tr("dont entreprises, % du PIB", gFP.map((v, i) => 100 * v / pib[i]), "sub"), tr("dont banques privées, % du PIB", gBV.map((v, i) => 100 * v / pib[i]), "sub"),
     tr("Privé informel : épargne − logement, % du PIB", Si.map((v, i) => 100 * (v - Ii[i]) / pib[i])), tr("Solde courant, % du PIB", CA.map((v, i) => 100 * v / pib[i]), "idx"),
     tr("Taux d'épargne des ménages, % du revenu disponible", AN.map((_, i) => 100 * (S[i][3] + S[i][6]) / Math.max(YD[i], 1e-9))),
   ];
