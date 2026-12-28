@@ -2174,6 +2174,18 @@ The backtest had no exceptional official financing in 2020, whereas the IMF disb
 
 **Projections.** Growth of the scenarios hardly changes (reference 1.25% a year, reforms 4.07%), but the severe monetary shock no longer triggers a sovereign default: reserves fall to 1.9 months in 2029 and public debt peaks at about 91% of GDP, without crossing the default threshold, so the worst year is +0.5% instead of −5.5%. The compound catastrophe still defaults (with the IMF response: −3.6% in 2028).
 
+## 88. Shortages of basic products: the fixed budget envelope
+
+**The mechanism.** The subsidy for basic products (flour, semolina, pasta, sugar, oil, milk) is an envelope voted in dinars. When the world price or the exchange rate rises, the same envelope buys less: subsidised quantity per head = envelope / (world cost in dinars − administered price). The model compares this quantity with that of a reference year (2024 in projections, where the administered price covers 60% of the cost, `fe_couv`; 2020 in the backtest) and reduces supply through the official channel of the regulated chains in proportion. The rest of demand goes outside the official channel, at the free price, which feeds the premium and food inflation. The effect works with a one-year lag (`fe_lag` = 4 quarters): imports are ordered on the previous budget and stocks absorb the shock first. This lag was set before the test for that reason, not for the score.
+
+**Data.** Realised subsidy for basic products, TND bn: 2020: 2.4; 2021: 2.2; 2022: 3.771; 2023: 3.805; 2024: 3.601 (Ministry of Finance). Before 2020 the amounts are incomplete: the block stays neutral.
+
+**Independent test.** No parameter was fitted to the observed shortage. Share of purchases made outside the official channel, observed in December / model (annual average): 2021: 5% / 3%; 2022: 30% / 26%; 2023: 40% / 26%; 2024: 30% / 31%; before the mechanism, the model gave 3, 7, 10 and 10%. The 2023 gap comes mainly from the fact that the world food price rises gradually within each year in the model, while the FAO index changes from one year to the next. Without a lag, the out-of-sample error falls (119) but the model gives a 22% shortage in 2021, which did not happen.
+
+**Backtest.** Four criteria met; 2015-2019 calibration loss unchanged (46.48); out-of-sample 2020-2024 error: 128.8 instead of 128.9. Inflation 2022 / 2023 / 2024: 9.5 / 9.2 / 5.8% (observed 8.3 / 9.3 / 7.2; before: 8.0 / 8.8 / 6.5).
+
+**Projections and 2024-2025 check.** Unchanged: no scenario sets an envelope yet (`fe_enveloppe`), and the block then stays neutral.
+
 **Version 1.0.5** (26 December 2026; DOI: https://doi.org/10.5281/zenodo.25668763, GitHub tag `version1.0.5`): private credit in the Private debt tab corrected (section 82) and Saving tab (section 83). No change to the model's computations: results identical to version 1.0.4.
 
 **Version 1.0.6** (27 December 2026; DOI: https://doi.org/10.5281/zenodo.25696929, GitHub tag `version1.0.6`): Saving tab completed (section 84): formal and informal private saving, saving − investment gaps and current account in % of GDP, formal private split into wage-earner households, firms and private banks; orphan cache file removed from the repository. No change to the model's computations: results identical to version 1.0.5.

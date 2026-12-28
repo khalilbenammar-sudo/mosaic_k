@@ -477,7 +477,20 @@
       const d = d0 + dt * (d_cible - d0);
       const sig = P.fe_sig0 * K * (1 - d) / (1 - P.fe_d0);
       const f0 = 1 - P.pen_cal / (1 - P.fe_sig0);
-      const f = clip((f0 + P.fe_af * (lag.cover - R.cov)) * xg("fe_import", 1), 0, 1);
+      // enveloppe budgétaire fixe (voir modele.py)
+      const a_c = P.fe_couv !== undefined ? P.fe_couv : 0.6;
+      const n_l = P.fe_lag !== undefined ? P.fe_lag : 4;
+      const env = x.fe_enveloppe;
+      const cur = env === undefined || env === null ? null : [env, e * s.pw[A] / (R.e * R.pwA), s.fe_padmC, s.Pop];
+      const h_q = (s.fe_qq || []).concat([cur]);
+      const ref = s.fe_qref || [P.fe_env_ref !== undefined ? P.fe_env_ref : 3.601, 1, 1, P.Pop0];
+      let ic = 1;
+      if (h_q.length > n_l && h_q[h_q.length - 1 - n_l] !== null) {
+        const v = h_q[h_q.length - 1 - n_l];
+        const q = v[0] / Math.max(v[1] - a_c * v[2] * ref[1] / ref[2], 0.05 * ref[1]) / v[3];
+        ic = q / (ref[0] / (ref[1] * (1 - a_c)) / ref[3]);
+      }
+      const f = clip((f0 + P.fe_af * (lag.cover - R.cov)) * xg("fe_import", 1) * ic, 0, 1);
       const s_fe = clip((1 - sig) * (1 - f), 0, 0.9);
       const prime = P.fe_eta * (s_fe - P.pen_cal);
       lag.fe_prime = prime;
@@ -487,7 +500,7 @@
       const g_pol = xg("fe_pol", 0) * P.fe_kpol * Math.max(0, P.fe_m0 - marge);
       const padm_new = s.fe_padm * (1 + dt * (xg("g_padm", 0) + g_pol));
       const padmC_new = s.fe_padmC * (1 + dt * xg("dist_g_enc", P.dist ? P.dist.g_enc : 0.02));
-      return { prime, s: s_fe, d, marge, K_new, padm_new, padmC_new, g_pol };
+      return { prime, s: s_fe, d, marge, K_new, padm_new, padmC_new, g_pol, q: cur, ic };
     }
     accesLogement(iM, wbar, p_land) {
       const R = this.P.loy_ref;
@@ -1450,7 +1463,18 @@
       const lamF0 = P.lamF0 !== undefined ? P.lamF0 : lamF;
       s.sig = sig.map((sg, j) => Math.max(sg - dt * P.sig_vmax, clip(sg + dt * P.beta_sig * (P.sig0[j] * (1 + P.sig1 * (lamF0 - lamF) / lamF0) * x.form - sg), 0, 0.9)));
       s.sig[E] = 0;
-      if (s.fe_K !== undefined) { s.fe_K = fe.K_new; s.fe_padm = fe.padm_new; s.fe_padmC = fe.padmC_new; s.fe_d = fe.d; lag.fe_s = fe.s; }
+      if (s.fe_K !== undefined) {
+        s.fe_K = fe.K_new; s.fe_padm = fe.padm_new; s.fe_padmC = fe.padmC_new; s.fe_d = fe.d; lag.fe_s = fe.s;
+        if (fe.q !== undefined) {
+          const n_l = P.fe_lag !== undefined ? P.fe_lag : 4;
+          s.fe_qq = n_l > 0 ? (s.fe_qq || []).concat([fe.q]).slice(-n_l) : [];
+          if (fe.q !== null && x.fe_an_ref !== undefined && x.fe_an_ref !== null && Math.floor(an + 1e-9) === x.fe_an_ref) {
+            s.fe_qsum = (s.fe_qsum || [0, 0, 0, 0]).map((a, k) => a + fe.q[k]);
+            s.fe_qn = (s.fe_qn || 0) + 1;
+            s.fe_qref = s.fe_qsum.map((v) => v / s.fe_qn);
+          }
+        }
+      }
       if (s.p_impC) s.p_impC = p_impC;
       if (s.loyer !== undefined && Rl) { s.loyer = loyer; s.loyer_ins = loyer_ins; }
       Object.assign(s, { cong_app: cong, div_pub: Div_pub.slice(), p, p_adm, w, wG, a, aI, e, prem, pw, pwx, pw_m, Yw, wEU, i_cb, i_base, iL, iD, iB, iFXG, iFXF, mu_c, t: an + dt, INVp: INVp_new, YDp: YDp_new });

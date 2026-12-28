@@ -1904,7 +1904,21 @@ class MosaicK:
         d = d0 + dt * (d_cible - d0)
         sig = P["fe_sig0"] * K * (1 - d) / (1 - P["fe_d0"])
         f0 = 1 - P["pen_cal"] / (1 - P["fe_sig0"])
-        f = float(np.clip((f0 + P["fe_af"] * (lag["cover"] - R["cov"])) * x.get("fe_import", 1.0), 0.0, 1.0))
+        # enveloppe budgétaire fixe : quantité subventionnée par habitant = enveloppe / (coût mondial en dinars − prix
+        # administré), rapportée à celle d'une année de référence (2024 par défaut, où le prix administré couvre fe_couv
+        # du coût). Elle joue avec fe_lag trimestres de décalage (importations commandées sur le budget précédent, stocks).
+        a_c = P.get("fe_couv", 0.6)
+        n_l = int(P.get("fe_lag", 4))
+        env = x.get("fe_enveloppe")
+        cur = None if env is None else [float(env), float(e * s["pw"][A] / (R["e"] * R["pwA"])), float(s["fe_padmC"]), float(s["Pop"])]
+        h_q = s.get("fe_qq", []) + [cur]
+        ref = s.get("fe_qref") or [P.get("fe_env_ref", 3.601), 1.0, 1.0, P["Pop0"]]
+        ic = 1.0
+        if len(h_q) > n_l and h_q[-1 - n_l] is not None:
+            v = h_q[-1 - n_l]
+            q = v[0] / max(v[1] - a_c * v[2] * ref[1] / ref[2], 0.05 * ref[1]) / v[3]
+            ic = q / (ref[0] / (ref[1] * (1 - a_c)) / ref[3])
+        f = float(np.clip((f0 + P["fe_af"] * (lag["cover"] - R["cov"])) * x.get("fe_import", 1.0) * ic, 0.0, 1.0))
         s_fe = float(np.clip((1 - sig) * (1 - f), 0.0, 0.9))
         prime = P["fe_eta"] * (s_fe - P["pen_cal"])
         lag["fe_prime"] = prime
@@ -1915,7 +1929,8 @@ class MosaicK:
         g_pol = x.get("fe_pol", 0.0) * P["fe_kpol"] * max(0.0, P["fe_m0"] - marge)
         padm_new = s["fe_padm"] * (1 + dt * (x.get("g_padm", 0.0) + g_pol))
         padmC_new = s["fe_padmC"] * (1 + dt * x.get("dist_g_enc", P["dist"]["g_enc"] if "dist" in P else 0.02))
-        return dict(prime=prime, s=s_fe, d=d, marge=marge, K_new=K_new, padm_new=padm_new, padmC_new=padmC_new, g_pol=g_pol)
+        return dict(prime=prime, s=s_fe, d=d, marge=marge, K_new=K_new, padm_new=padm_new, padmC_new=padmC_new, g_pol=g_pol,
+                    q=cur, ic=ic)
 
     def _acces_logement(self, iM, wbar, p_land):
         """Coût d'accès à la propriété (2024 = 1) : prix en années de salaire, mensualité d'un crédit sur 15 ans
@@ -3148,6 +3163,13 @@ class MosaicK:
         if "fe_K" in s:
             s["fe_K"] = fe["K_new"]; s["fe_padm"] = fe["padm_new"]; s["fe_padmC"] = fe["padmC_new"]; s["fe_d"] = fe["d"]
             lag["fe_s"] = fe["s"]
+            if "q" in fe:
+                n_l = int(P.get("fe_lag", 4))
+                s["fe_qq"] = (s.get("fe_qq", []) + [fe["q"]])[-n_l:] if n_l > 0 else []
+                if fe["q"] is not None and x.get("fe_an_ref") is not None and int(np.floor(an + 1e-9)) == x["fe_an_ref"]:
+                    s["fe_qsum"] = [a + b for a, b in zip(s.get("fe_qsum", [0.0] * 4), fe["q"])]
+                    s["fe_qn"] = s.get("fe_qn", 0) + 1
+                    s["fe_qref"] = [v / s["fe_qn"] for v in s["fe_qsum"]]
         s["e"] = e; s["prem"] = prem; s["pw"] = pw; s["pwx"] = pwx; s["pw_m"] = pw_m; s["Yw"] = Yw; s["wEU"] = wEU
         s["i_cb"] = i_cb; s["i_base"] = i_base; s["iL"] = iL; s["iD"] = iD; s["iB"] = iB; s["iFXG"] = iFXG; s["iFXF"] = iFXF
         s["mu_c"] = mu_c

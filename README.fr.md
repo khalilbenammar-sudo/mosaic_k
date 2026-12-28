@@ -2251,6 +2251,18 @@ Le rétrotest ne comptait aucun financement officiel exceptionnel en 2020, alors
 
 **Projections.** La croissance des scénarios bouge à peine (référence 1,25 % par an, réformes 4,07 %), mais le choc monétaire sévère ne déclenche plus de défaut souverain : les réserves tombent à 1,9 mois en 2029 et la dette publique culmine vers 91 % du PIB, sans franchir le seuil de défaut, si bien que la pire année est à +0,5 % au lieu de −5,5 %. La catastrophe combinée fait toujours défaut (avec la réponse FMI : −3,6 % en 2028).
 
+## 88. Pénuries des produits de base : l'enveloppe budgétaire fixe
+
+**Le mécanisme.** La compensation des produits de base (farine, semoule, pâtes, sucre, huile, lait) est une enveloppe votée en dinars. Quand le prix mondial ou le change montent, la même enveloppe achète moins : quantité subventionnée par habitant = enveloppe / (coût mondial en dinars − prix administré). Le modèle rapporte cette quantité à celle d'une année de référence (2024 en projection, où le prix administré couvre 60 % du coût, `fe_couv` ; 2020 dans le rétrotest) et réduit d'autant les approvisionnements du circuit officiel des filières encadrées. Le reste de la demande passe hors circuit, au prix libre, ce qui alimente la prime et l'inflation alimentaire. L'effet joue avec un an de décalage (`fe_lag` = 4 trimestres) : les importations sont commandées sur le budget précédent et les stocks amortissent d'abord le choc. Ce décalage a été fixé avant le test pour cette raison, pas pour le score.
+
+**Données.** Compensation réalisée des produits de base, Md TND : 2020 : 2,4 ; 2021 : 2,2 ; 2022 : 3,771 ; 2023 : 3,805 ; 2024 : 3,601 (ministère des Finances). Avant 2020, les montants sont incomplets : le bloc reste neutre.
+
+**Test indépendant.** Aucun paramètre n'a été ajusté sur la pénurie observée. Part des achats faite hors circuit, observée en décembre / modèle (moyenne annuelle) : 2021 : 5 % / 3 % ; 2022 : 30 % / 26 % ; 2023 : 40 % / 26 % ; 2024 : 30 % / 31 % ; avant le mécanisme, le modèle donnait 3, 7, 10 et 10 %. L'écart de 2023 vient surtout de ce que le prix mondial des denrées monte progressivement dans le modèle au cours de chaque année, alors que l'indice FAO change d'une année à l'autre. Sans décalage, l'erreur hors échantillon baisse (119) mais le modèle donne une pénurie de 22 % en 2021, qui n'a pas eu lieu.
+
+**Rétrotest.** Quatre critères remplis ; perte de recalage 2015-2019 inchangée (46,48) ; erreur hors échantillon 2020-2024 : 128,8 au lieu de 128,9. Inflation 2022 / 2023 / 2024 : 9,5 / 9,2 / 5,8 % (observée 8,3 / 9,3 / 7,2 ; avant : 8,0 / 8,8 / 6,5).
+
+**Projections et contrôle 2024-2025.** Inchangés : aucun scénario ne fixe encore d'enveloppe (`fe_enveloppe`), et le bloc reste alors neutre.
+
 **Version 1.0.5** (26 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25668763, tag GitHub `version1.0.5`) : crédit privé de l'onglet Dette privée corrigé (section 82) et onglet Épargne (section 83). Calculs du modèle inchangés : résultats identiques à la version 1.0.4.
 
 **Version 1.0.6** (27 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25696929, tag GitHub `version1.0.6`) : onglet Épargne complété (section 84) : épargne privée formelle et informelle, écarts épargne − investissement et solde courant en % du PIB, privé formel séparé en ménages salariés, entreprises et banques privées ; fichier de cache orphelin retiré du dépôt. Calculs du modèle inchangés : résultats identiques à la version 1.0.5.

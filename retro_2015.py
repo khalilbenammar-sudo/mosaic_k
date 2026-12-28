@@ -190,6 +190,9 @@ def _interp(serie, t):
     return serie[a] * (1 - w) + serie[a + 1] * w
 
 
+ENV_BASE = {2020: 2.4, 2021: 2.2, 2022: 3.771, 2023: 3.805, 2024: 3.601}
+
+
 def exo_retro(change_impose=True, regl=None):
     """Hypothèses exogènes observées 2015-2024 (trimestrielles pour le change)."""
     regl = regl or {}
@@ -227,6 +230,10 @@ def exo_retro(change_impose=True, regl=None):
             des_add=0.0, ren_GW=0.0, bourse_observee=0.0,
             # financements extérieurs officiels de l'État (FMI, Banque mondiale, BAD, UE), % du PIB : abondants
             # en 2015-2021, presque taris ensuite (pas de programme FMI, marchés fermés) — paramètre recalé
+            # compensation des produits de base réalisée (MDT → milliards ; lois de règlement et rapports sur la
+            # compensation, ministère des Finances) : enveloppe budgétaire fixe des filières encadrées, avec 2020
+            # pour référence (avant 2020 les montants sont incomplets : pas d'enveloppe, le bloc reste neutre)
+            fe_enveloppe=ENV_BASE.get(y), fe_an_ref=(2020 if y >= 2020 else None),
             conc=(regl.get("conc", 0.0) if y <= 2021 else 0.0)
                  # instrument de financement rapide du FMI, avril 2020 : 545,2 M DTS = 745 M$ = 2 159 MDT (FMI, communiqué 20/144)
                  + (2.159 / OBS["pib_nominal"][2020] if y == 2020 else 0.0),
