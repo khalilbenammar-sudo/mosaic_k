@@ -573,7 +573,11 @@
       const Yw = s.Yw * (1 + dt * x.g_w);
       const wEU = s.wEU * (1 + dt * (x.pi_w + 0.01));
       const t_rel = an + dt - P.an0;
-      const pw_gas = x.gas_idx * (1 - xget("gas_disc", 0.0)) * Math.pow(1 + x.pi_w, t_rel);   // gas_disc : GNL à Bizerte
+      // niveau cumulé des prix mondiaux (corrigé en décembre 2026 : (1 + pi_w) ** t_rel appliquait l'inflation mondiale
+      // de l'année en cours à toute la période écoulée, ce qui gonflait la facture de gaz dès que pi_w variait : 2021-2024)
+      const lpw = (s.lpw || 0) + dt * Math.log1p(x.pi_w);
+      s.lpw = lpw;
+      const pw_gas = x.gas_idx * (1 - xget("gas_disc", 0.0)) * Math.exp(lpw);   // gas_disc : GNL à Bizerte
       let s_imp = Math.min(0.95, P.s_imp0 * Math.pow(1 + P.g_sdg, t_rel));
       if ((x.etap_gaz || 0) > 0) s_imp *= 1 - x.etap_gaz;   // relance de l'ETAP : plus de gaz national
 
@@ -685,6 +689,7 @@
       p_T[A] = Math.min(p_T[A], P.pA_plaf * p_par[A]);  // plafond : parité d'importation × pA_plaf
       const pA_ref = Math.min(pA_base, P.pA_plaf * p_par[A]);
       p = p.map((v, j) => v + dt * P.beta_p * (p_T[j] - v));
+      p[E] = p_T[E];          // prix de revient de l'énergie : coût effectif, sans retard (base de la subvention)
       p[O] = e * pwx[O]; p[M] = e * pwx[M];              // ressources : prix mondial
       pu = [...p]; pu[E] = p_adm;
       const cmpf = 1 - P.cmp * Math.max(0, 1 - cover / P.cover_floor);

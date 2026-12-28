@@ -1980,7 +1980,11 @@ class MosaicK:
         Yw = s["Yw"] * (1 + dt * x["g_w"])
         wEU = s["wEU"] * (1 + dt * (x["pi_w"] + 0.01))
         t_rel = an + dt - P["an0"]
-        pw_gas = x["gas_idx"] * (1 - x.get("gas_disc", 0.0)) * (1 + x["pi_w"]) ** t_rel   # gas_disc : GNL à Bizerte
+        # niveau cumulé des prix mondiaux (corrigé en décembre 2026 : (1 + pi_w) ** t_rel appliquait l'inflation mondiale
+        # de l'année en cours à toute la période écoulée, ce qui gonflait la facture de gaz dès que pi_w variait : 2021-2024)
+        lpw = s.get("lpw", 0.0) + dt * float(np.log1p(x["pi_w"]))
+        s["lpw"] = lpw
+        pw_gas = x["gas_idx"] * (1 - x.get("gas_disc", 0.0)) * float(np.exp(lpw))   # gas_disc : GNL à Bizerte
         s_imp = min(0.95, P["s_imp0"] * (1 + P["g_sdg"]) ** t_rel)   # déclin du gaz national
         if x.get("etap_gaz", 0.0) > 0:
             s_imp = s_imp * (1 - x["etap_gaz"])                        # relance de l'ETAP : plus de gaz national
@@ -2118,6 +2122,7 @@ class MosaicK:
         # plafond : au-delà de pA_plaf × la parité d'importation (droits compris), les importations prennent le relais
         p_T[A] = min(p_T[A], P["pA_plaf"] * p_par[A])
         p = p + dt * P["beta_p"] * (p_T - p)
+        p[E] = p_T[E]          # prix de revient de l'énergie : coût effectif, sans retard (base de la subvention)
         p[O] = e * pwx[O]; p[M] = e * pwx[M]            # ressources : prix mondial (preneur de prix)
         pu = p.copy(); pu[E] = p_adm
 
