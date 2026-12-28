@@ -977,8 +977,32 @@
       fd = fd.map((v, j) => v + Xr[j]);
 
       // 8. Production
-      const [Y, Dm, sE] = this.leontief(fd, cap, capE);
-      const res = Dm.map((d, j) => (j === E ? 0 : Math.max(d - Y[j], 0)));
+      let [Y, Dm, sE] = this.leontief(fd, cap, capE);
+      // intrants importés introuvables (devises ni officielles ni parallèles) : la production des branches
+      // qui en dépendent est plafonnée, et la demande non servie n'est pas importée (pas de devises)
+      // en défaut seulement : crédit fournisseur et crédits documentaires coupés, les entreprises rationnées
+      // ne peuvent plus contourner la pénurie de devises (en 2015-2024 elles l'ont fait, sans perte de production)
+      const g_in = cal && en_defaut ? (P.kap_int || 0) * (lag.gap_int || 0) : 0;
+      let res_in = z();
+      const f_prev = s.f_in !== undefined ? s.f_in : 1;
+      const f_in = Math.min(1 - g_in, f_prev + (P.rho_int !== undefined ? P.rho_int : 0.5) * dt * (1 - f_prev));   // chute immédiate, reprise lente
+      s.f_in = f_in;
+      if (f_in < 1 - 1e-12) {
+        const msk = Y.map((_, j) => (j === A || j === E ? 0 : 1));
+        const cap_in = cap.map((c, j) => (msk[j] > 0 ? Math.min(c, f_in * Y[j]) : c));
+        [Y, Dm, sE] = this.leontief(fd, cap_in, capE);
+        const capeff0 = cap.map((c, j) => c * (1 - P.theta_E[j] * (1 - sE)));
+        res_in = Dm.map((d, j) => msk[j] * Math.max(Math.min(d, capeff0[j]) - Y[j], 0));
+      }
+      const base_in = Xr.map((xv, j) => cons_dom_real[0][j] + cons_dom_real[1][j] + Gdom_real[j] + xv);
+      res_in = res_in.map((r, j) => Math.min(r, Math.max(base_in[j], 0)));
+      const c_in = base_in.map((b, j) => (b > 0 ? res_in[j] / Math.max(b, 1e-12) : 0));
+      const res = Dm.map((d, j) => (j === E ? 0 : Math.max(d - Y[j], 0)) - res_in[j]);   // seule la pénurie de capacité est importée
+      const spend_IN_cut = [0, 1].map((h) => dot(sp_dom[h], c_in));
+      for (let j = 0; j < NB; j++) vat_dom[j] *= 1 - c_in[j];
+      Gpur_nom -= dot(Gdom_real.map((g, j) => g * c_in[j]), pu);
+      for (let j = 0; j < NB; j++) Xr[j] *= 1 - c_in[j];
+      const rupt_in = dot(res_in, pu);
       const shortE = Dm[E] - Y[E];
       const fdE_hh = cons_dom_real[0][E] + cons_dom_real[1][E];
       const cut_hh = Math.min(shortE, fdE_hh);
@@ -987,7 +1011,7 @@
       const spend_E_cut = [sp_dom[0][E] * (1 - ratio_hh), sp_dom[1][E] * (1 - ratio_hh)];
       vat_dom[E] *= ratio_hh;
       Gpur_nom -= cut_g * pu[E];
-      const Crealized = [Cspend[0] - spend_E_cut[0] - spend_A_cut[0], Cspend[1] - spend_E_cut[1] - spend_A_cut[1]];
+      const Crealized = [Cspend[0] - spend_E_cut[0] - spend_A_cut[0] - spend_IN_cut[0], Cspend[1] - spend_E_cut[1] - spend_A_cut[1] - spend_IN_cut[1]];
       const M_res = dot(res, pw.map((v) => e * v));
       M_vol += dot(res, pw0);
       M_cif += M_res;
@@ -1007,6 +1031,7 @@
       const r_FX = P.k_rat * clip((P.cov_rat - lag.cover) / (P.cov_rat - P.cov_min), 0, 1);
       const D_par_F = r_FX * mY * pw_m;
       const S_par_F = Math.min(D_par_F, Math.max(0, cb_av_fx - M_inf));
+      const gap_int = Math.max(0, D_par_F - S_par_F) / Math.max(mY * pw_m, 1e-12);   // intrants importés introuvables
       const PREM_F = prem * e * S_par_F;
       const PREM_Fv = Y.map((y, j) => PREM_F * P.m_int[j] * y / Math.max(mY, 1e-12));
       const dem_par = cb_plan_fx + D_par_F;
@@ -1311,7 +1336,7 @@
         fiat: dBcb, s_en, SB_cc, i_CC,
         par_transferts: e * Rem_inf, par_valise: cb_real_spend, par_conversions: e * CONV,
         par_fuite: e * (Rem_inf - CONV), par_non_servi: gap_inf,
-        par_rat_F: r_FX, par_achats_F: e * S_par_F, par_demande_F: e * D_par_F, par_surcout_F: PREM_F,
+        gap_int, rupt_in, par_rat_F: r_FX, par_achats_F: e * S_par_F, par_demande_F: e * D_par_F, par_surcout_F: PREM_F,
         cpi_dom: (1 - w_l) * dot(cpi_w, mu_c.map((m, j) => (1 - m) * pu[j] * (1 + tv))),
         cpi_imp: (1 - w_l) * dot(cpi_w, mu_c.map((m, j) => m * p_impC[j] * (1 + tv))),
         cpi_loy, loyer, loyer_ins, loyer_T, credit_logement_pib: m_r, ...this.accesLogement(iM, wbar, p_land_0),
@@ -1435,7 +1460,7 @@
         extd: (e * (FXtot + sum(s.LFX)) + s.DepRoW) / Math.max(GDP, 1e-9),
         debt: (s.B + e * FXtot) / Math.max(GDP, 1e-9),
         DE_TWh: Dm[E] / P.uE, wbar, X: Xr_tend, Y: [...Y], u_util, shortA: Dm[A] / Math.max(Y[A], 1e-9), dRes, gap_inf,
-        g_land, C: Crealized, gas_share, avail, sub_gap, part_par_F: S_par_F / Math.max(mY * pw_m, 1e-12),
+        g_land, C: Crealized, gas_share, avail, sub_gap, part_par_F: S_par_F / Math.max(mY * pw_m, 1e-12), gap_int,
       });
       lag.cover = s.Res / Math.max(Mann / 12, 1e-9);
       // réserves sans pénuries (importations rationnées cumulées depuis 2022) et nettes du service de la dette

@@ -245,6 +245,9 @@ def parametres():
         # rationne les devises des importateurs ; une part (jusqu'à k_rat au plancher) de leurs intrants importés
         # doit être payée en devises achetées au marché parallèle, au prix e·(1 + prime)
         cov_rat=3.0, k_rat=0.30,
+        kap_int=0.5,   # part des intrants importés non substituables à court terme : faute de devises, la production manque
+        rho_int=0.5,   # vitesse de reprise de la production après les ruptures (par an) : faillites, chaînes à reconstituer
+
         # pénuries de produits encadrés (céréales, sucre, huile, café ; achats de l'État par l'OCT et l'ODC) : à
         # court de devises, l'État importe moins ; la part s des achats non trouvée (bloc distributif) n'est pas
         # dépensée (épargne forcée). part_imp_enc : part des produits encadrés dans la dépense alimentaire des
@@ -2522,8 +2525,32 @@ class MosaicK:
 
         # -------------------- 8. Production : Leontief sous contraintes
         Y, Dm, sE = self._leontief(fd, cap, capE)
+        # intrants importés introuvables (devises ni officielles ni parallèles) : la production des branches
+        # qui en dépendent est plafonnée, et la demande non servie n'est pas importée (pas de devises)
+        # en défaut seulement : crédit fournisseur et crédits documentaires coupés, les entreprises rationnées
+        # ne peuvent plus contourner la pénurie de devises (en 2015-2024 elles l'ont fait, sans perte de production)
+        g_in = P.get("kap_int", 0.0) * lag.get("gap_int", 0.0) if (cal and en_defaut) else 0.0
+        res_in = np.zeros(NB)
+        f_prev = s.get("f_in", 1.0)
+        f_in = min(1.0 - g_in, f_prev + P.get("rho_int", 0.5) * dt * (1.0 - f_prev))   # chute immédiate, reprise lente
+        s["f_in"] = f_in
+        if f_in < 1.0 - 1e-12:
+            msk = np.array([0.0 if j in (A, E) else 1.0 for j in range(NB)])
+            cap_in = np.where(msk > 0, np.minimum(cap, f_in * Y), cap)
+            Y, Dm, sE = self._leontief(fd, cap_in, capE)
+            capeff0 = cap * (1 - P["theta_E"] * (1 - sE))
+            res_in = msk * np.maximum(np.minimum(Dm, capeff0) - Y, 0.0)
         res = np.maximum(Dm - Y, 0.0)
         res[E] = 0.0
+        base_in = cons_dom_real.sum(axis=0) + Gdom_real + Xr
+        res_in = np.minimum(res_in, np.maximum(base_in, 0.0))
+        c_in = np.where(base_in > 0, res_in / np.maximum(base_in, 1e-12), 0.0)
+        res = res - res_in                                             # seule la pénurie de capacité est importée
+        spend_IN_cut = sp_dom @ c_in
+        vat_dom = vat_dom * (1 - c_in)
+        Gpur_nom -= float(Gdom_real * c_in @ pu)
+        Xr = Xr * (1 - c_in)
+        rupt_in = float(res_in @ pu)
         shortE = Dm[E] - Y[E]
         # le délestage est supporté d'abord par la consommation finale d'électricité
         fdE_hh = cons_dom_real[:, E].sum()
@@ -2533,7 +2560,7 @@ class MosaicK:
         spend_E_cut = sp_dom[:, E] * (1 - ratio_hh)
         vat_dom[E] *= ratio_hh
         Gpur_nom -= cut_g * pu[E]
-        Crealized = Cspend - spend_E_cut - spend_A_cut   # consommation effectivement réalisée
+        Crealized = Cspend - spend_E_cut - spend_A_cut - spend_IN_cut   # consommation effectivement réalisée
         # importations résiduelles (y compris pénurie alimentaire)
         M_res = float(res @ (e * pw))
         M_vol += float(res @ pw0)
@@ -2557,6 +2584,7 @@ class MosaicK:
                 if cal else 0.0)
         D_par_F = r_FX * float(P["m_int"] @ Y) * pw_m                 # demande de devises (en devises)
         S_par_F = min(D_par_F, max(0.0, cb_av_fx - M_inf))            # servie par l'offre parallèle restante
+        gap_int = max(0.0, D_par_F - S_par_F) / max(float(P["m_int"] @ Y) * pw_m, 1e-12)   # intrants importés introuvables
         PREM_F = prem * e * S_par_F                                    # surcoût payé aux détenteurs de devises (H2)
         PREM_Fv = PREM_F * P["m_int"] * Y / max(float(P["m_int"] @ Y), 1e-12)
         dem_par = cb_plan_fx + D_par_F
@@ -3125,6 +3153,7 @@ class MosaicK:
         s["t"] = an + dt
         # contreparties de la masse monétaire (fin de période, identité exacte du bilan consolidé banques + BCT) :
         # M2 = crédit au secteur privé + créances sur l'État + avoirs extérieurs nets − fonds propres et autres
+        fl["gap_int"] = gap_int; fl["rupt_in"] = rupt_in
         fl["MON"] = dict(M2=(1 - P["part_dep1_hors_m3"]) * s["Dep1"] + s["Dep2"] + s["DepF"].sum() + s["Cash1"] + s["Cash2"],
                          credit_prive=s["L"].sum() + s["Mort"] + s["CS"] + s["CC1"],
                          creances_etat=s["B"] - s["B1"], avoirs_ext=e * s["Res"],
@@ -3146,7 +3175,7 @@ class MosaicK:
                    DE_TWh=Dm[E] / P["uE"], wbar=wbar, X=Xr_tend if imposer is None else Xr, Y=Y.copy(),
                    u_util=fl["u_util"], shortA=fl["shortA"], dRes=dRes, gap_inf=gap_inf,
                    g_land=g_land, C=Crealized, gas_share=gas_share, avail=avail, sub_gap=sub_gap,
-                   part_par_F=S_par_F / max(float(P["m_int"] @ Y) * pw_m, 1e-12))
+                   part_par_F=S_par_F / max(float(P["m_int"] @ Y) * pw_m, 1e-12), gap_int=gap_int)
         lag["cover"] = s["Res"] / max(Mann / 12, 1e-9)
         # réserves sans pénuries : importations rationnées (alimentation encadrée, énergie) cumulées depuis 2022
         M_rat = M_pen + GAS * (1 - s_en) / max(s_en, 0.2)
