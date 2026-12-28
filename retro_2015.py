@@ -227,7 +227,9 @@ def exo_retro(change_impose=True, regl=None):
             des_add=0.0, ren_GW=0.0, bourse_observee=0.0,
             # financements extérieurs officiels de l'État (FMI, Banque mondiale, BAD, UE), % du PIB : abondants
             # en 2015-2021, presque taris ensuite (pas de programme FMI, marchés fermés) — paramètre recalé
-            conc=regl.get("conc", 0.0) if y <= 2021 else 0.0,
+            conc=(regl.get("conc", 0.0) if y <= 2021 else 0.0)
+                 # instrument de financement rapide du FMI, avril 2020 : 545,2 M DTS = 745 M$ = 2 159 MDT (FMI, communiqué 20/144)
+                 + (2.159 / OBS["pib_nominal"][2020] if y == 2020 else 0.0),
             # politique de change : glissement piloté par la BCT pendant le programme du FMI (mai 2016 -
             # avril 2020 : « flexibilité accrue du dinar »), stabilisation ensuite — paramètre estimé
             glissement=regl.get("glissement", 0.0) if 2016 <= y <= 2019 else 0.0,
