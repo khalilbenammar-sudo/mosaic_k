@@ -578,7 +578,9 @@ def choc_scandales(d, an, cas):
 
 
 # ratio cible billets et pièces / PIB annualisé (calé sur les données de la BCT, voir donnees_tunisie.py)
-K_CASH = {2024: 0.1414, 2025: 0.159, "apres": 0.167}
+# (avant décembre 2026 : 2025 0,159 et ensuite 0,167, calés sur les observations ; désormais, la hausse due à la
+# réforme du chèque est calculée par le modèle, voir k_cheq)
+K_CASH = {2024: 0.1414, "apres": 0.1414}
 # choc d'offre alimentaire intérieure (viandes, volailles, fruits : cheptel réduit par la sécheresse, marges des
 # intermédiaires) : prime sur le prix cible des produits agricoles, en niveau, par rapport à 2024. Calée sur le
 # groupe « Alimentation » de l'IPC tel que le bloc distributif le mesure (INS : +6,2 % de décembre 2024 à décembre
@@ -1787,6 +1789,11 @@ class MosaicK:
         lag["C"] = D0["C"].copy()
         self.s["C"] = D0["C"].copy()
         self.P["GDP0"] = lag["GDP"]
+        # billets qui remplacent le crédit par chèque post-daté après la réforme (loi 41-2024) : le crédit fournisseur
+        # que les entreprises ne perdent pas (1 − tc_F_net) et le crédit aux ménages non remplacé par un autre crédit
+        # (1 − tc_repl) doivent désormais être préfinancés en liquide ; en part du PIB de 2024
+        self.P["k_cheq"] = (dv("credit_cheque_entreprises") * (1 - P["tc_F_net"])
+                            + dv("credit_cheque_menages") * (1 - P["tc_repl"])) / lag["GDP"]
         P["va0"] = (fl["VAprod"] + fl["margin"]) / np.maximum(fl["Y"], 1e-9)
         self.P["GDPr_scale"] = lag["GDP"] / (float(P["va0"] @ lag["Y"]) + s["NG"] * s["wG"])
         self.P["calibre"] = True
@@ -3077,7 +3084,7 @@ class MosaicK:
         s["CC1"] = s["CC1"] + dt * (dCC1 - wo_cc)
         s["B1"] = s["B1"] + dt * dB1
         # retraits en billets : les ménages convertissent une partie de leurs dépôts en monnaie fiduciaire
-        cash_T = x["k_cash"] * GDP
+        cash_T = (x["k_cash"] + x.get("reforme_cheque", 0.0) * P.get("k_cheq", 0.0)) * GDP
         dCash1 = P["beta_cash"] * (P["part_cash_H1"] * cash_T - s["Cash1"])
         dCash2 = P["beta_cash"] * ((1 - P["part_cash_H1"]) * cash_T - s["Cash2"])
         s["Cash1"] = s["Cash1"] + dt * dCash1

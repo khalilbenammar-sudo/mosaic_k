@@ -2263,6 +2263,14 @@ Le rétrotest ne comptait aucun financement officiel exceptionnel en 2020, alors
 
 **Projections et contrôle 2024-2025.** Inchangés : aucun scénario ne fixe encore d'enveloppe (`fe_enveloppe`), et le bloc reste alors neutre.
 
+## 89. Billets en circulation : la réforme du chèque calculée par le modèle
+
+**Le mécanisme.** La loi sur le chèque (loi 41-2024, en vigueur le 2 février 2025) a mis fin au chèque post-daté qui servait de crédit. La part de ce crédit qui n'est ni perdue ni remplacée par un autre crédit doit désormais être préfinancée en liquide : le crédit fournisseur que les entreprises conservent (3,1 Md × (1 − `tc_F_net` = 0,5)) et le crédit aux ménages non remplacé (1,5 Md × (1 − `tc_repl` = 0,25)), soit environ 2,7 Md, 1,7 % du PIB de 2024 (`k_cheq`). La demande de billets passe de 14,14 % du PIB à 14,14 % + `k_cheq` dès l'entrée en vigueur de la réforme. Auparavant, les ratios de 2025 (15,9 %) et des années suivantes (16,7 %) étaient calés sur les observations de la BCT ; aucun paramètre n'a été ajusté pour ce mécanisme.
+
+**Test.** Billets et pièces en circulation, Md TND, observé (BCT) / ancienne version calée / mécanisme : fin 2025 : 26,9 / 28,3 / 28,2 ; fin septembre 2026 : 30,0 (21 août) / 31,5 / 30,0. L'excès de fin 2025, commun aux deux versions, vient du point de départ (23,6 Md fin 2024 dans le modèle, 22,6 observés).
+
+**Vérifications.** Contrôle 2024-2025 inchangé (écart absolu moyen 3,7 %) ; rétrotest inchangé (la réforme n'existe pas avant 2025) ; parité des deux moteurs. Le paramètre `tc_F_net` reste une hypothèse centrale : la croissance de 2025 ne permet pas de le caler (0,9 % à 0,2 % de croissance 2025 entre 0 et 1, contre 2,5 % observés ; l'écart vient d'ailleurs).
+
 **Version 1.0.5** (26 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25668763, tag GitHub `version1.0.5`) : crédit privé de l'onglet Dette privée corrigé (section 82) et onglet Épargne (section 83). Calculs du modèle inchangés : résultats identiques à la version 1.0.4.
 
 **Version 1.0.6** (27 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25696929, tag GitHub `version1.0.6`) : onglet Épargne complété (section 84) : épargne privée formelle et informelle, écarts épargne − investissement et solde courant en % du PIB, privé formel séparé en ménages salariés, entreprises et banques privées ; fichier de cache orphelin retiré du dépôt. Calculs du modèle inchangés : résultats identiques à la version 1.0.5.

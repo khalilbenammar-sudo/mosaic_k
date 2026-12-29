@@ -2186,6 +2186,14 @@ The backtest had no exceptional official financing in 2020, whereas the IMF disb
 
 **Projections and 2024-2025 check.** Unchanged: no scenario sets an envelope yet (`fe_enveloppe`), and the block then stays neutral.
 
+## 89. Cash in circulation: the cheque reform computed by the model
+
+**The mechanism.** The cheque law (law 41-2024, in force on 2 February 2025) ended the post-dated cheque used as credit. The part of that credit that is neither lost nor replaced by other credit must now be pre-financed in cash: the supplier credit that firms keep (TND 3.1 bn × (1 − `tc_F_net` = 0.5)) and household credit not replaced (TND 1.5 bn × (1 − `tc_repl` = 0.25)), about TND 2.7 bn, 1.7% of 2024 GDP (`k_cheq`). Cash demand rises from 14.14% of GDP to 14.14% + `k_cheq` as soon as the reform comes into force. Before, the ratios for 2025 (15.9%) and later years (16.7%) were fitted to BCT observations; no parameter was fitted for this mechanism.
+
+**Test.** Notes and coins in circulation, TND bn, observed (BCT) / old fitted version / mechanism: end 2025: 26.9 / 28.3 / 28.2; end September 2026: 30.0 (21 August) / 31.5 / 30.0. The excess at end 2025, common to both versions, comes from the starting point (23.6 bn at end 2024 in the model, 22.6 observed).
+
+**Checks.** 2024-2025 check unchanged (mean absolute gap 3.7%); backtest unchanged (the reform does not exist before 2025); parity of the two engines. The parameter `tc_F_net` remains a central assumption: 2025 growth cannot pin it down (2025 growth from 0.9% to 0.2% between 0 and 1, against 2.5% observed; the gap comes from elsewhere).
+
 **Version 1.0.5** (26 December 2026; DOI: https://doi.org/10.5281/zenodo.25668763, GitHub tag `version1.0.5`): private credit in the Private debt tab corrected (section 82) and Saving tab (section 83). No change to the model's computations: results identical to version 1.0.4.
 
 **Version 1.0.6** (27 December 2026; DOI: https://doi.org/10.5281/zenodo.25696929, GitHub tag `version1.0.6`): Saving tab completed (section 84): formal and informal private saving, saving − investment gaps and current account in % of GDP, formal private split into wage-earner households, firms and private banks; orphan cache file removed from the repository. No change to the model's computations: results identical to version 1.0.5.

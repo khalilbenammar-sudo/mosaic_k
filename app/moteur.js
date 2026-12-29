@@ -1397,7 +1397,7 @@
       if (s.CG) s.CG = s.CG.map((v, j) => v + dt * dCG[j]);
       s.CC1 += dt * (dCC1 - wo_cc);
       s.B1 += dt * dB1;
-      const cash_T = x.k_cash * GDP;
+      const cash_T = (x.k_cash + (x.reforme_cheque || 0) * (P.k_cheq || 0)) * GDP;   // billets : réforme du chèque (voir modele.py)
       const dCash1 = P.beta_cash * (P.part_cash_H1 * cash_T - s.Cash1);
       const dCash2 = P.beta_cash * ((1 - P.part_cash_H1) * cash_T - s.Cash2);
       s.Cash1 += dt * dCash1; s.Cash2 += dt * dCash2;
