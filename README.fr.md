@@ -2295,6 +2295,25 @@ Le rétrotest ne comptait aucun financement officiel exceptionnel en 2020, alors
 
 **Effet sur les scénarios.** Les réserves de départ de 2027 sont plus basses (2,9 mois au lieu de 3,6) : les chocs portent davantage. Croissance moyenne 2025-2036 et pire année : référence 0,88 % (−1,2 % en 2027) ; programme d'ensemble 3,87 % (+2,0 % en 2027) ; choc énergétique seul 0,86 % (−1,25 %) ; double choc énergétique et monétaire 1,17 % (−1,9 %, deux années de recul) ; choc monétaire sévère 1,01 % (−9,2 % en 2028) ; catastrophe 1,24 % (−8,7 % en 2028).
 
+## 92. Catastrophe : ce que la réponse du FMI peut et ne peut pas faire (essais du 30 décembre 2026)
+
+Essais sur le scénario catastrophe, sans modification du modèle (variations annuelles du PIB en volume, 2027 / 2028 / 2029).
+
+| Réponse | PIB 2027 / 2028 / 2029 | Défaut | Réserves au plus bas |
+|---|---|---|---|
+| Aucune | −6,7 / −8,7 / +4,6 | T1 2028 | 1,5 mois |
+| Programme FMI (1,5 % du PIB par an en 2027-2029, tarifs de l'énergie +7 % par an) | −4,6 / −9,8 / +3,1 | T2 2028 | 1,5 mois |
+| Financement seul | −4,6 / −9,8 / +3,1 | T2 2028 | 1,5 mois |
+| Hausse des tarifs seule | −6,7 / −8,7 / +4,5 | T1 2028 | 1,5 mois |
+| FMI + contrôle de 40 % des importations de biens de consommation non essentiels | −4,0 / −9,3 / +3,4 | T2 2028 | 1,5 mois |
+| FMI + gel des retraits de dépôts de la diaspora | −4,4 / −7,0 / −0,3 | T3 2028 | 1,5 mois |
+| Financement doublé (3 % du PIB par an) | −4,4 / −7,6 / +4,2 | T2 2028 | 1,8 mois |
+| Financement doublé + gel des retraits | −4,3 / −2,4 / −1,9 | T1 2029 | 1,9 mois |
+
+**Lecture.** La hausse des tarifs ne pèse presque pas. Le financement amortit 2027 mais retarde seulement le défaut d'un trimestre : les devises prêtées financent des importations (+3,3 % en 2027 au lieu de +1,4 %) au lieu de reconstituer les réserves, et le défaut arrive avec une dette plus lourde, d'où un 2028 plus dur et une reprise plus lente ; la perte cumulée sur 2027-2029 est la même (≈ −11 %). L'année du défaut, la consommation chute de 14 à 15 % (fin du financement par la BCT, consolidation, inflation de 14 %), tandis que l'investissement et les importations suivent la dépréciation du dinar (−17 % en 2028) et la hausse des taux (de 7,4 % à 13 %). Le contrôle des importations non essentielles aide peu : ces importations pèsent peu dans la fuite de devises, dominée par les retraits de la diaspora, l'arrêt des investissements étrangers et la facture énergétique. Aucune réponse essayée n'évite le défaut ; la meilleure combinaison (financement doublé et gel des retraits) ramène la récession de 2028 de −9,8 % à −2,4 % et repousse le défaut à 2029. Ces variantes ne sont pas des scénarios du simulateur.
+
 **Version 1.0.5** (26 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25668763, tag GitHub `version1.0.5`) : crédit privé de l'onglet Dette privée corrigé (section 82) et onglet Épargne (section 83). Calculs du modèle inchangés : résultats identiques à la version 1.0.4.
 
 **Version 1.0.6** (27 décembre 2026 ; DOI : https://doi.org/10.5281/zenodo.25696929, tag GitHub `version1.0.6`) : onglet Épargne complété (section 84) : épargne privée formelle et informelle, écarts épargne − investissement et solde courant en % du PIB, privé formel séparé en ménages salariés, entreprises et banques privées ; fichier de cache orphelin retiré du dépôt. Calculs du modèle inchangés : résultats identiques à la version 1.0.5.
+
+**Version 1.0.7** (30 décembre 2026, tag GitHub `version1.0.7`) : intrants importés en défaut souverain (section 85) ; prêt d'urgence du FMI de 2020 dans le rétrotest (section 86) ; erreur du prix du gaz corrigée et prix de revient de l'énergie sans retard (section 87) ; pénuries des produits de base par l'enveloppe budgétaire fixe (section 88) ; billets en circulation calculés à partir de la réforme du chèque (section 89) ; énergie importée indexée sur le gasoil dans le rétrotest et sorties du rétrotest régénérées (section 90) ; années 2025-2026 calées sur les observations, chocs et réformes à partir de 2027, contrôle étendu à 2026 (section 91) ; essais de réponse à la catastrophe (section 92). Ces changements modifient les résultats : perte de recalage 2015-2019 41,93 (46,48 en 1.0.6) ; croissance moyenne 2025-2036 de la référence 0,88 % (1,25 % en 1.0.6), avec une récession en 2027 due au retour au climat de 2024 ; le double choc énergétique et monétaire fait désormais reculer le PIB. Les résultats du working paper restent ceux de la version 1.0.1 (DOI 10.5281/zenodo.25485043).

@@ -2218,6 +2218,25 @@ The backtest had no exceptional official financing in 2020, whereas the IMF disb
 
 **Effect on the scenarios.** Starting reserves in 2027 are lower (2.9 months instead of 3.6): shocks bite harder. Average growth 2025-2036 and worst year: reference 0.88% (−1.2% in 2027); comprehensive programme 3.87% (+2.0% in 2027); energy shock alone 0.86% (−1.25%); double energy and monetary shock 1.17% (−1.9%, two years of decline); severe monetary shock 1.01% (−9.2% in 2028); catastrophe 1.24% (−8.7% in 2028).
 
+## 92. Catastrophe: what the IMF response can and cannot do (tests of 30 December 2026)
+
+Tests on the catastrophe scenario, with no change to the model (annual real GDP changes, 2027 / 2028 / 2029).
+
+| Response | GDP 2027 / 2028 / 2029 | Default | Lowest reserves |
+|---|---|---|---|
+| None | −6.7 / −8.7 / +4.6 | Q1 2028 | 1.5 months |
+| IMF programme (1.5% of GDP a year in 2027-2029, energy tariffs +7% a year) | −4.6 / −9.8 / +3.1 | Q2 2028 | 1.5 months |
+| Financing only | −4.6 / −9.8 / +3.1 | Q2 2028 | 1.5 months |
+| Tariff increase only | −6.7 / −8.7 / +4.5 | Q1 2028 | 1.5 months |
+| IMF + 40% control of non-essential consumer goods imports | −4.0 / −9.3 / +3.4 | Q2 2028 | 1.5 months |
+| IMF + freeze on withdrawals of diaspora deposits | −4.4 / −7.0 / −0.3 | Q3 2028 | 1.5 months |
+| Doubled financing (3% of GDP a year) | −4.4 / −7.6 / +4.2 | Q2 2028 | 1.8 months |
+| Doubled financing + withdrawal freeze | −4.3 / −2.4 / −1.9 | Q1 2029 | 1.9 months |
+
+**Reading.** The tariff increase barely matters. Financing cushions 2027 but only delays default by one quarter: the borrowed foreign currency pays for imports (+3.3% in 2027 instead of +1.4%) instead of rebuilding reserves, and default comes with a heavier debt, hence a harsher 2028 and a slower recovery; the cumulative loss over 2027-2029 is the same (≈ −11%). In the default year consumption falls by 14 to 15% (end of BCT financing, consolidation, 14% inflation), while investment and imports follow the depreciation of the dinar (−17% in 2028) and the rise in interest rates (from 7.4% to 13%). Controlling non-essential imports helps little: these imports weigh little in the foreign-currency drain, which is dominated by diaspora withdrawals, the halt of foreign investment and the energy bill. No tested response avoids default; the best combination (doubled financing and a withdrawal freeze) reduces the 2028 recession from −9.8% to −2.4% and pushes default back to 2029. These variants are not simulator scenarios.
+
 **Version 1.0.5** (26 December 2026; DOI: https://doi.org/10.5281/zenodo.25668763, GitHub tag `version1.0.5`): private credit in the Private debt tab corrected (section 82) and Saving tab (section 83). No change to the model's computations: results identical to version 1.0.4.
 
 **Version 1.0.6** (27 December 2026; DOI: https://doi.org/10.5281/zenodo.25696929, GitHub tag `version1.0.6`): Saving tab completed (section 84): formal and informal private saving, saving − investment gaps and current account in % of GDP, formal private split into wage-earner households, firms and private banks; orphan cache file removed from the repository. No change to the model's computations: results identical to version 1.0.5.
+
+**Version 1.0.7** (30 December 2026, GitHub tag `version1.0.7`): imported inputs in sovereign default (section 85); 2020 IMF emergency loan in the backtest (section 86); gas price error corrected and energy cost price without delay (section 87); shortages of basic products through the fixed budget envelope (section 88); cash in circulation computed from the cheque reform (section 89); imported energy indexed on diesel in the backtest and backtest outputs regenerated (section 90); years 2025-2026 aligned on observations, shocks and reforms from 2027, check extended to 2026 (section 91); tests of responses to the catastrophe (section 92). These changes modify the results: 2015-2019 calibration loss 41.93 (46.48 in 1.0.6); average 2025-2036 growth of the reference 0.88% (1.25% in 1.0.6), with a recession in 2027 due to the return to the 2024 climate; the double energy and monetary shock now makes GDP fall. The working paper results remain those of version 1.0.1 (DOI 10.5281/zenodo.25485043).
