@@ -190,6 +190,12 @@ def _interp(serie, t):
     return serie[a] * (1 - w) + serie[a + 1] * w
 
 
+# part des produits raffinés dans la valeur des importations d'énergie (ONEM : 3,9 Mt de produits importés en
+# 2024, contre 2,7 Mtep de gaz algérien acheté) : fixée avant le test, non ajustée
+W_PROD = 0.65
+# gasoil, port de New York (ULSD), moyenne annuelle en $/gallon (EIA, EER_EPD2DXL0_PF4_RGC_DPG)
+GASOIL = {2013: 2.966, 2014: 2.707, 2015: 1.575, 2016: 1.321, 2017: 1.620, 2018: 2.047, 2019: 1.884, 2020: 1.195,
+          2021: 2.017, 2022: 3.509, 2023: 2.734, 2024: 2.365, 2025: 2.222}
 ENV_BASE = {2020: 2.4, 2021: 2.2, 2022: 3.771, 2023: 3.805, 2024: 3.601}
 
 
@@ -218,7 +224,10 @@ def exo_retro(change_impose=True, regl=None):
             oil_g=(np.log(o["brent"][y] / o["brent"][y - 1]) - o["pi_w"][y]),
             food_prem=np.log(o["fao"][y] / o["fao"][y - 1]) - o["pi_w"][y],
             xprem=np.array([0.45 * (np.log(o["olive"][y] / o["olive"][y - 1]) - o["pi_w"][y]), 0, 0, 0, 0, 0, 0]),
-            gas_idx=(0.5 * (o["brent"][y] + o["brent"][y - 1]) / gas0 / hicp[y - 1]),
+            # énergie importée : gaz (contrats indexés sur le pétrole avec retard : moyenne du Brent de l'année et de
+            # l'année précédente) et produits raffinés (gasoil, essence : prix de l'année), part w_prod en valeur
+            gas_idx=((1 - regl.get("w_prod", W_PROD)) * 0.5 * (o["brent"][y] + o["brent"][y - 1]) / gas0
+                     + regl.get("w_prod", W_PROD) * GASOIL[y] / GASOIL[2014]) / hicp[y - 1],
             # récoltes : céréales et olives font environ 35 % de la production agricole
             rain=1 + regl.get("rain_el", 0.35) * (rec[y] / rec14 - 1),
             # tourisme : 45 % des exportations de services (Banque mondiale WITS 2013-2014)

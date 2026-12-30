@@ -10,8 +10,9 @@ import retro_2015 as r
 # perte de la version validée, plus une marge d'arrondi. Relevée le 28 décembre 2026 de 44,74 à 46,48 : correction
 # d'une erreur du prix du gaz importé ((1 + pi_w) ** t_rel au lieu du niveau cumulé des prix mondiaux) et prix de
 # revient de l'énergie sans retard. L'ancienne perte avait été obtenue avec l'erreur ; quatre critères remplis,
-# erreur hors échantillon 2020-2024 réduite de 181 à 129 (README, section 87).
-PERTE_MAX = 46.48 + 0.05
+# erreur hors échantillon 2020-2024 réduite de 181 à 129 (README, section 87). Abaissée le 30 décembre 2026 à 41,93 :
+# énergie importée indexée à 65 % sur le prix du gasoil de l'année (README, section 90).
+PERTE_MAX = 41.93 + 0.05
 
 
 @pytest.fixture(scope="module")

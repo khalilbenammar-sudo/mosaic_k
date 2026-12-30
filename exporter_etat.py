@@ -41,7 +41,7 @@ def etat_initial(variante=None):
                      credit_cheque_entreprises=dt.v("credit_cheque_entreprises"),
                      transferts_bdp=dt.v("transferts_bdp"), TND_USD_2024=dt.TND_USD_2024,
                      pib_2024=dt.v("pib")),
-        scenarios=(m.SCENARIOS if variante is None else variante.SCENARIOS), scandales=_js(m.SCANDALES), reformes=_js({k: {c: v for c, v in p.items() if c != "libelle"} for k, p in m.REFORMES.items()}), fiscalite_programme=_js(m.FISCALITE_PROGRAMME), pereq_programme=float(getattr(m, "PEREQ_PROGRAMME", 0.0)), fonds_reg_programme=float(getattr(m, "FONDS_REG_PROGRAMME", 0.0)), banques_programme=_js(getattr(m, "BANQUES_PROGRAMME", None)), non_echelonnes=list(m.NON_ECHELONNES), rendement_ig=_js(m.RENDEMENT_IG), k_cash=_js(m.K_CASH), alim_dom=_js(getattr(m, "ALIM_DOM", {"apres": 0.0})),
+        scenarios=(m.SCENARIOS if variante is None else variante.SCENARIOS), scandales=_js(m.SCANDALES), reformes=_js({k: {c: v for c, v in p.items() if c != "libelle"} for k, p in m.REFORMES.items()}), fiscalite_programme=_js(m.FISCALITE_PROGRAMME), pereq_programme=float(getattr(m, "PEREQ_PROGRAMME", 0.0)), fonds_reg_programme=float(getattr(m, "FONDS_REG_PROGRAMME", 0.0)), banques_programme=_js(getattr(m, "BANQUES_PROGRAMME", None)), non_echelonnes=list(m.NON_ECHELONNES), rendement_ig=_js(m.RENDEMENT_IG), k_cash=_js(m.K_CASH), calage_2526=_js(m.CALAGE_2526), alim_dom=_js(getattr(m, "ALIM_DOM", {"apres": 0.0})),
         categories_dette=m.dx.CATEGORIES, chocs=m.CHOCS,
         jeunes=dict(rapport_cotes=dt.RAPPORT_COTES_JEUNES, obs=[list(o) for o in dt.CHOMAGE_JEUNES_OBS]),
         qf_ref={str(k): v for k, v in m.QF_REF.items()}, qf_debut=min(m.QF_REF), qf_fin=str(max(m.QF_REF)),

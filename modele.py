@@ -577,6 +577,30 @@ def choc_scandales(d, an, cas):
     return d
 
 
+# Calage des années 2025 et 2026, devenues historiques (décembre 2026). Le point de départ reste fin 2024 ; ces
+# hypothèses observées remplacent celles de la référence, et tous les chocs et réformes des scénarios commencent en 2027.
+# - inflation de la zone euro : 2,1 % en 2025, ≈ 2,6 % en 2026 (Eurostat, Banque de France) ; demande mondiale :
+#   0,7 × zone euro (1,5 % en 2025, ≈ 1,0 % en 2026 ; OFCE, Commission) + 0,3 × monde (3,2 % ; ≈ 2,9 %) ;
+#   taux mondial : bons du Trésor américain à 10 ans ≈ 4,3 %
+# - énergie importée : 35 % gaz (Brent moyen de l'année et de la précédente) + 65 % gasoil de l'année (EIA : Brent
+#   69,14 $ en 2025, ≈ 96,2 $ en 2026 avec la crise d'Ormuz ; gasoil 2,222 et ≈ 3,741 $/gallon contre 2,365 en 2024),
+#   2024 = 1, hors inflation mondiale ; produits pétroliers exportés : variation du Brent ; en 2027, retour au niveau
+#   réel de 2024 (hypothèse de la référence, qui suppose l'énergie au niveau réel de 2024)
+# - prix alimentaires mondiaux : indice FAO 122,0 (2024), 127,2 (2025), ≈ 130 (2026)
+# - tourisme : recettes en devises hors effet de la demande européenne (BCT : +6,3 % en dinars en 2025, +2,5 % en 2026)
+# - récoltes : pluviométrie calée sur la croissance agricole de l'INS (+7 à +12 % par trimestre en 2025, +6,8 % au
+#   T1 2026 ; céréales ≈ 1,45 Mt en 2025 contre 0,5 en 2024) ; à partir de 2027, retour au climat de 2024 (choix du
+#   30 décembre 2026), d'où un recul de l'agriculture en 2027
+# - tarifs de l'énergie inchangés en 2025-2026 ; change observé (panier 65 % euro, 35 % dollar, 1 = fin 2023) ;
+#   désendettement extérieur de l'État (dette extérieure 62,5 Md fin 2024, ≈ 57 fin 2025, ≈ 31 % de la dette publique
+#   fin 2026 ; réserves 25,2 Md début janvier 2026, ≈ 23 Md mi-décembre 2026) : emprunts extérieurs bruts réduits
+CALAGE_2526 = {
+    2025: dict(pi_w=0.021, g_w=0.0201, r_w=0.043, gas_idx=0.932, oil_g=-0.1734, food_prem=0.0207, tour=1.014,
+               rain=1.15, g_adm=0.0, e_obs=0.989, fx_mult=0.6),
+    2026: dict(pi_w=0.026, g_w=0.0157, r_w=0.043, gas_idx=1.355, oil_g=0.3043, food_prem=-0.0042, tour=1.012,
+               rain=1.18, g_adm=0.0, e_obs=0.994, fx_mult=0.45),
+    2027: dict(oil_g=-0.1309),
+}
 # ratio cible billets et pièces / PIB annualisé (calé sur les données de la BCT, voir donnees_tunisie.py)
 # (avant décembre 2026 : 2025 0,159 et ensuite 0,167, calés sur les observations ; désormais, la hausse due à la
 # réforme du chèque est calculée par le modèle, voir k_cheq)
@@ -604,7 +628,7 @@ def taux_bct(P, an):
 
 
 def _exo_base(an):
-    return dict(
+    d = dict(
         i_cb_add=0.0,   # écart du taux directeur aux décisions de la BCT (hypothèse de scénario)
         pi_w=0.025, g_w=0.028, r_w=0.040,
         food_prem=0.0, gas_idx=1.0,
@@ -672,6 +696,8 @@ def _exo_base(an):
         # audit de décembre 2026 : décote du gaz importé (GNL à Bizerte), prime de prix agricole, part locale
         gas_disc=0.0, pxA_add=0.0, lam_add=0.0, app_change=0.0,
     )
+    d.update(CALAGE_2526.get(int(np.floor(an + 1e-9)), {}))   # 2025-2026 : années observées
+    return d
 
 
 # -------------------------------------------------------------------------------------
@@ -1063,31 +1089,32 @@ def scenario(nom):
     """Renvoie une fonction an -> dict d'hypothèses exogènes."""
     def choc_climat(d, an):
         d = dict(d)
+        if an < 2027:
+            return d                                # 2025-2026 : années observées (calage, CALAGE_2526)
         d["rain"] = (1 - 0.008) ** (an - 2024)
-        if 2026 <= an < 2028:
+        if 2027 <= an < 2029:
             d["rain"] *= 0.80                       # sécheresse de deux ans
-        if an >= 2026:
-            d["gas_idx"] = 1.7 if an < 2028 else 1.4  # flambée puis plateau du prix du gaz
-        if 2026 <= an < 2036:
+        d["gas_idx"] = 1.7 if an < 2029 else 1.4    # flambée puis plateau du prix du gaz
+        if an < 2037:
             d["food_prem"] = 0.025                  # inflation alimentaire mondiale supérieure
         return d
 
     def adaptation(d, an):
         d = dict(d)
-        if an >= 2026:
+        if an >= 2027:
             d["ren_GW"] = 0.70                      # programme solaire et éolien
             d["des_add"] = 60.0                     # dessalement supplémentaire (Mm3/an par an)
-            d["irr_eff"] = min(0.35, 0.02 * (an - 2026))  # baisse de l'eau par unité agricole
+            d["irr_eff"] = min(0.35, 0.02 * (an - 2027))  # baisse de l'eau par unité agricole
             d["irr_inv"] = 0.004                    # investissement d'efficience (part du PIB)
-            d["conc"] = 0.012 if an < 2036 else 0.0   # prêts concessionnels (part du PIB), 2026-2035
+            d["conc"] = 0.012 if an < 2037 else 0.0   # prêts concessionnels (part du PIB), 2027-2036
             d["g_adm"] = 0.07                       # réforme progressive des tarifs de l'énergie
         return d
 
     def boom_credit(d, an):
         d = dict(d)
-        if 2025 <= an < 2031:
+        if 2027 <= an < 2033:
             d["credit_relax"] = -0.020              # baisse des marges de crédit
-            d["psi0"] = 0.010 + 0.005 * (an - 2025)  # spéculation foncière croissante (part du PIB)
+            d["psi0"] = 0.010 + 0.005 * (an - 2027)  # spéculation foncière croissante (part du PIB)
             d["kslope_mult"] = 1.8                  # euphorie : investissement plus réactif
             d["kshift"] = 0.50                      # esprits animaux : +50 % d'investissement désiré
             d["mort_boost"] = 0.40                  # boom du crédit immobilier aux ménages
@@ -1121,19 +1148,19 @@ def scenario(nom):
 
     def tdech_favorables(d, an):
         d = dict(d)
-        if 2026 <= an < 2036:
+        if 2027 <= an < 2037:
             # envolée des prix mondiaux de l'huile d'olive, des dérivés du phosphate et du tourisme
             d["xprem"] = np.array([0.04, 0.012, 0.0, 0.0, 0.010, 0.0, 0.012])
-        if an >= 2026:
+        if an >= 2027:
             d["gas_idx"] = 0.75                     # gaz moins cher
         return d
 
     def choc_monetaire(d, an, severe=False):
-        """Resserrement monétaire mondial à partir du T4 2026 (an est trimestriel ici).
+        """Resserrement monétaire mondial à partir du T1 2027 (an est trimestriel ici).
         Version centrale : prime pays +800 pb ; version sévère : +1 500 pb, fuite des dépôts de la diaspora
         deux fois plus forte et IDE divisés par 5 (arrêt brutal comparable à 2022 pour les émetteurs frontières)."""
         d = dict(d)
-        t = an - 2026.75
+        t = an - 2027.0
         if t < 0:
             return d
         # taux mondiaux : +350 pb pendant 6 trimestres, puis décrue jusqu'à +50 pb en 2031
@@ -1151,10 +1178,10 @@ def scenario(nom):
         return d
 
     def choc_energie(d, an):
-        """Flambée de l'énergie à partir du T4 2026 : gaz ×1,7 pendant un an puis ×1,4 ; produits pétroliers
+        """Flambée de l'énergie à partir du T1 2027 : gaz ×1,7 pendant un an puis ×1,4 ; produits pétroliers
         +50 % en un an, puis repli de 10 %/an pendant deux ans (plateau ≈ +30 %)."""
         d = dict(d)
-        t = an - 2026.75
+        t = an - 2027.0
         if t < 0:
             return d
         d["gas_idx"] = 1.7 if t < 1.0 else 1.4
@@ -1270,7 +1297,7 @@ SCENARIOS = {
     "choc": "Double choc climatique et énergétique (sécheresse, gaz, alimentation)",
     "choc_fmi": "Double choc climatique et énergétique + programme FMI",
     "double": "Double choc monétaire et énergétique",
-    "triple": "Catastrophe : choc climatique, pétrolier et monétaire sévère ensemble (fin 2026)",
+    "triple": "Catastrophe : choc climatique, pétrolier et monétaire sévère ensemble (2027)",
     "triple_fmi": "Catastrophe + programme FMI (1,5 % du PIB par an en 2027-2029, tarifs de l'énergie)",
     "triple_austerite": "Catastrophe + austérité (dépenses −3 %/an, investissement public −1 point, fin du financement BCT)",
     "triple_contracyclique": "Catastrophe + politique contracyclique (transferts liés au chômage, financés par la BCT)",

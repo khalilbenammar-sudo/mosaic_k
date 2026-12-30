@@ -25,6 +25,11 @@ const r = {
   inflation_2025: moy(2025, (h) => h.infl), chomage_2025: moy(2025, (h) => h.unemp),
   menages_2025: fin(2025).Mort + fin(2025).CC1,
   observe: { inflation_2024: 0.070, croissance_2025: 0.025, inflation_2025: 0.052, chomage_2025: 0.152, menages_2025: 30.464 },
+  // 2026 (décembre 2026, données partielles) : croissance T1-T3 2,6 / 2,3 / 1,9 % (INS), inflation 4,9 % en janvier à
+  // 5,6 % en novembre (INS), chômage 15 % aux T1 et T3 (INS), avoirs nets en devises 23,0 Md au 11 décembre (BCT, 87 jours)
+  croissance_2026: moy(2026, (h) => h.GDPr) / moy(2025, (h) => h.GDPr) - 1, inflation_2026: moy(2026, (h) => h.infl),
+  chomage_2026: moy(2026, (h) => h.unemp), reserves_2026: fin(2026).Res,
+  observe_2026: { croissance_2026: 0.022, inflation_2026: 0.054, chomage_2026: 0.150, reserves_2026: 23.0 },
 };
 if (process.argv.includes("--json")) console.log(JSON.stringify(r));
 else {
@@ -35,4 +40,7 @@ else {
   console.log(`Inflation 2024 ${p(r.inflation_2024)} (obs. ${p(o.inflation_2024)}) ; croissance 2025 ${p(r.croissance_2025)} (obs. ${p(o.croissance_2025)}) ; ` +
     `inflation 2025 ${p(r.inflation_2025)} (obs. ${p(o.inflation_2025)}) ; chômage 2025 ${p(r.chomage_2025)} (obs. ${p(o.chomage_2025)}) ; ` +
     `crédits aux ménages fin 2025 ${r.menages_2025.toFixed(1)} Md (obs. ${o.menages_2025})`);
+  const o6 = r.observe_2026;
+  console.log(`2026 (partiel) : croissance ${p(r.croissance_2026)} (obs. ≈ ${p(o6.croissance_2026)}) ; inflation ${p(r.inflation_2026)} (obs. ≈ ${p(o6.inflation_2026)}) ; ` +
+    `chômage ${p(r.chomage_2026)} (obs. ${p(o6.chomage_2026)}) ; réserves fin 2026 ${r.reserves_2026.toFixed(1)} Md (obs. ≈ ${o6.reserves_2026})`);
 }

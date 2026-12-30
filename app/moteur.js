@@ -208,7 +208,7 @@
       d.CAR_T_add = an >= 2025 && an < 2025 + c.duree ? c.coussin : 0;
       return d;
     };
-    const exo_base = (an) => ({
+    const exo_base0 = (an) => ({
       pi_w: 0.025, g_w: 0.028, r_w: 0.040, food_prem: 0.0, gas_idx: 1.0, xprem: z(),
       rain: Math.pow(1 - 0.004, an - 2024), tour: 1.0, tour_prog: 0.0, reg_loc: 0.0, reg_deconc: 0.0, pereq: 0.0, fonds_reg: 0.0, pole_no_I: 0.0, pole_no_A: 0.0,
       ren_GW: 0.15, des_add: 15.0, irr_eff: 0.0, irr_inv: 0.0, irr_land: 0.0, conc: 0.0, g_adm: 0.04,
@@ -234,6 +234,8 @@
       // audit de décembre 2026 : décote du gaz importé (GNL à Bizerte), prime de prix agricole, part locale
       gas_disc: 0.0, pxA_add: 0.0, lam_add: 0.0, app_change: 0.0,
     });
+    // 2025-2026 : années observées (voir CALAGE_2526 dans modele.py)
+    const exo_base = (an) => Object.assign(exo_base0(an), (ET.calage_2526 || {})[String(Math.floor(an + 1e-9))] || {});
     const exo_reference = (an) => choc_scandales(exo_base(an), an, "central");
     // scénario « Réformes » : programmes des entreprises publiques et d'investissement (table REFORMES du modèle)
     const REF = ET.reformes || {}, VREF = { centrale: [1.0, 0], prudente: [0.5, 2], succes: [1.5, 0] };
@@ -295,24 +297,26 @@
       return d;
     };
     const choc_climat = (d, an) => {
-      d = { ...d }; d.rain = Math.pow(1 - 0.008, an - 2024);
-      if (an >= 2026 && an < 2028) d.rain *= 0.80;
-      if (an >= 2026) d.gas_idx = an < 2028 ? 1.7 : 1.4;
-      if (an >= 2026 && an < 2036) d.food_prem = 0.025;
+      d = { ...d };
+      if (an < 2027) return d;   // 2025-2026 : années observées (calage)
+      d.rain = Math.pow(1 - 0.008, an - 2024);
+      if (an < 2029) d.rain *= 0.80;
+      d.gas_idx = an < 2029 ? 1.7 : 1.4;
+      if (an < 2037) d.food_prem = 0.025;
       return d;
     };
     const adaptation = (d, an) => {
       d = { ...d };
-      if (an >= 2026) {
-        d.ren_GW = 0.70; d.des_add = 60.0; d.irr_eff = Math.min(0.35, 0.02 * (an - 2026)); d.irr_inv = 0.004;
-        d.conc = an < 2036 ? 0.012 : 0.0; d.g_adm = 0.07;
+      if (an >= 2027) {
+        d.ren_GW = 0.70; d.des_add = 60.0; d.irr_eff = Math.min(0.35, 0.02 * (an - 2027)); d.irr_inv = 0.004;
+        d.conc = an < 2037 ? 0.012 : 0.0; d.g_adm = 0.07;
       }
       return d;
     };
     const boom_credit = (d, an) => {
       d = { ...d };
-      if (an >= 2025 && an < 2031) {
-        d.credit_relax = -0.020; d.psi0 = 0.010 + 0.005 * (an - 2025); d.kslope_mult = 1.8; d.kshift = 0.50;
+      if (an >= 2027 && an < 2033) {
+        d.credit_relax = -0.020; d.psi0 = 0.010 + 0.005 * (an - 2027); d.kslope_mult = 1.8; d.kshift = 0.50;
         d.mort_boost = 0.40; d.rationing_off = true; d.cc_relax = 0.30;
       }
       return d;
@@ -330,12 +334,12 @@
     };
     const tdech = (d, an) => {
       d = { ...d };
-      if (an >= 2026 && an < 2036) d.xprem = [0.04, 0.012, 0.0, 0.0, 0.010, 0.0, 0.012];
-      if (an >= 2026) d.gas_idx = 0.75;
+      if (an >= 2027 && an < 2037) d.xprem = [0.04, 0.012, 0.0, 0.0, 0.010, 0.0, 0.012];
+      if (an >= 2027) d.gas_idx = 0.75;
       return d;
     };
     const choc_monetaire = (d, an, severe) => {
-      d = { ...d }; const t = an - 2026.75;
+      d = { ...d }; const t = an - 2027.0;
       if (t < 0) return d;
       d.r_w = 0.040 + (t < 1.5 ? 0.035 : Math.max(0.005, 0.035 - 0.0125 * (t - 1.5)));
       const [pic, duree] = severe ? [0.15, 1.5] : [0.08, 1.0];
@@ -347,7 +351,7 @@
       return d;
     };
     const choc_energie = (d, an) => {
-      d = { ...d }; const t = an - 2026.75;
+      d = { ...d }; const t = an - 2027.0;
       if (t < 0) return d;
       d.gas_idx = t < 1.0 ? 1.7 : 1.4;
       d.oil_g = t < 1.0 ? 0.50 : t < 3.0 ? -0.10 : 0.0;
