@@ -500,7 +500,7 @@
  "Le paradigme sous-jacent.": "The underlying paradigm.",
  "Le système dynamique de MOSAIC-K": "The MOSAIC-K dynamic system",
  "Le tableau de bord, par thème.": "The dashboard, by theme.",
- "Lecture": "Reading",
+ "Lecture": "Play",
  "Les banques doivent détenir jusqu'à 2,5 points de fonds propres de plus quand le crédit dépasse sa tendance de 2 à 10 points de PIB ; le coussin est libéré dès les premiers signes de crise. Les règles prudentielles sont appliquées.": "Banks must hold up to 2.5 extra points of capital when credit exceeds its trend by 2 to 10 points of GDP; the buffer is released at the first signs of crisis. Prudential rules are enforced.",
  "Les cours tendent vers une valeur fondamentale : les bénéfices des sociétés cotées (banques surtout) multipliés par un PER qui baisse quand les taux des bons du Trésor, le chômage ou la prime du marché parallèle montent, et qui monte quand la monnaie croît plus vite que le PIB (Keen : la liquidité gonfle les prix des actifs plutôt que ceux des biens). L'écart observé fin 2026 se résorbe progressivement. La Bourse finance peu l'investissement, mais ses plus-values soutiennent la consommation des épargnants.": "Share prices tend towards a fundamental value: the earnings of listed companies (mainly banks) multiplied by a P/E that falls when Treasury-bill rates, unemployment or the parallel-market premium rise, and rises when money grows faster than GDP (Keen: liquidity inflates asset prices rather than goods prices). The gap observed at end-2026 closes gradually. The stock exchange finances little investment, but its capital gains support savers' consumption.",
  "Les crédits font les dépôts (Moore) : le crédit bancaire et le financement de l'État par la BCT créent la monnaie, au taux directeur fixé par la BCT. Le crédit suit les coûts et les profits (Minsky, Keen), et les prix de l'immobilier suivent son accélération.": "Loans make deposits (Moore): bank credit and BCT financing of the State create money, at the policy rate set by the BCT. Credit follows costs and profits (Minsky, Keen), and property prices follow its acceleration.",
@@ -1131,5 +1131,8 @@
  "− hausse des prix (inflation)": "− rising prices (inflation)",
  "− revenus versés à l'étranger (intérêts de la dette extérieure, dividendes des investisseurs étrangers)": "− income paid abroad (interest on external debt, dividends of foreign investors)",
  "✓ {} : {}": "✓ {}: {}",
- "✗ {} : {}": "✗ {}: {}"
+ "✗ {} : {}": "✗ {}: {}",
+ "Pause": "Pause",
+ "Date affichée": "Displayed date",
+ "Le temps est la troisième dimension des cycles : faites glisser le curseur, ou lancez la lecture, pour suivre en même temps tous les diagrammes. La partie déjà parcourue reste en trait plein, la suite s'estompe ; sur les courbes, un trait vertical marque la date.": "Time is the third dimension of the cycles: drag the slider, or press play, to follow all the diagrams at once. The path already travelled stays solid and the rest fades; on the curves, a vertical line marks the date."
 }

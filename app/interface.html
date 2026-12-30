@@ -171,6 +171,11 @@ table.heat td.v1 { background: var(--warn-soft); }
 table.heat td.v2 { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
 table.heat tr.idx td { background: none; font-weight: 600; }
 table.heat button.plier { border: 0; background: none; padding: 0 4px 0 0; color: var(--ink3); font: inherit; }
+.cr-temps { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+.cr-temps input[type=range] { flex: 1; accent-color: var(--accent); }
+.cr-temps button { font: 600 13px var(--f-ui); min-width: 34px; height: 28px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.cr-temps output { font: 600 13px var(--f-num); color: var(--ink); min-width: 64px; text-align: right; }
+.cr-temps-note { margin-top: 0; }
 .cr-phases { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .cr-phases figure, .cr-minsky figure { margin: 0; }
 .cr-phases figcaption, .cr-minsky figcaption { font: 600 12.5px var(--f-cond); color: var(--ink); margin-bottom: 2px; }
@@ -463,6 +468,8 @@ table.mat th { color: var(--ink3); font-weight: 400; }
         </div>
         <div class="card cr-card">
           <h2>Diagrammes de phase <span class="cr-note">votre scénario en vert, la référence en bleu ; un point par trimestre, la flèche marque la fin</span></h2>
+          <div class="cr-temps"><button type="button" id="cr-play" aria-label="Lecture">▶</button><input type="range" id="cr-t" min="0" max="0" step="1" value="0" aria-label="Date affichée"><output id="cr-t-lib"></output></div>
+          <p class="note cr-temps-note">Le temps est la troisième dimension des cycles : faites glisser le curseur, ou lancez la lecture, pour suivre en même temps tous les diagrammes. La partie déjà parcourue reste en trait plein, la suite s'estompe ; sur les courbes, un trait vertical marque la date.</p>
           <div class="cr-phases" id="cr-phases"></div>
         </div>
         <div class="card cr-card">
@@ -1983,7 +1990,50 @@ function courbesTemps(cont, titre, sous, ly, courbes) {
     s.append(sv("polyline", att));
     if (k.lib) { const [a, v] = k.pts[k.pts.length - 1]; s.append(sv("text", { x: X(a) - 2, y: Y(v) - 5, "text-anchor": "end", "font-size": 10, fill: k.col, "font-weight": 600 }, k.lib)); }
   }
+  const vline = sv("line", { x1: X(x1), x2: X(x1), y1: t, y2: Hh - b, stroke: "var(--ink2)", "stroke-width": 1, "stroke-dasharray": "3 3" });
+  s.append(vline);
+  PH_REG.push({ X, vline });
   cont.append(el("figure", {}, el("figcaption", {}, titre, el("span", {}, sous)), s));
+}
+// curseur de date commun aux diagrammes de phase (le temps, troisième dimension des cycles)
+const PH_REG = [];
+let crT = null, crPlay = null;
+const crTemps = () => RES.perso.H.filter((h) => h.an > 2024.2).map((h) => h.an);
+const crLib = (t) => { const a = Math.floor(t - 1e-9), q = Math.round((t - a) * 4); return `${a} ${LANG === "en" ? "Q" : "T"}${q || 4}`; };
+function majTemps() {
+  const T = crTemps(); if (!T.length) return;
+  const r = document.getElementById("cr-t"); if (!r) return;
+  r.max = T.length - 1;
+  let i = crT === null ? T.length - 1 : T.findIndex((a) => a >= crT - 1e-9);
+  if (i < 0) i = T.length - 1;
+  r.value = i;
+  const t = T[i];
+  document.getElementById("cr-t-lib").textContent = crLib(t);
+  for (const g of PH_REG) {
+    if (g.vline) { g.vline.setAttribute("x1", g.X(t)); g.vline.setAttribute("x2", g.X(t)); continue; }
+    g.items.forEach(({ p, past, mk }) => {
+      const q = p.filter(([, , an]) => an <= t + 1e-9);
+      past.setAttribute("points", q.map(([a, c]) => `${g.X(a)},${g.Y(c)}`).join(" "));
+      if (q.length) { const [a, c] = q[q.length - 1]; mk.setAttribute("cx", g.X(a)); mk.setAttribute("cy", g.Y(c)); mk.setAttribute("visibility", "visible"); }
+      else mk.setAttribute("visibility", "hidden");
+    });
+  }
+}
+function initTemps() {
+  const r = document.getElementById("cr-t"), b = document.getElementById("cr-play");
+  if (!r || r.dataset.ok) return;
+  r.dataset.ok = "1";
+  const arret = () => { if (crPlay) { clearInterval(crPlay); crPlay = null; } b.textContent = "▶"; b.setAttribute("aria-label", i18n.tr("Lecture")); };
+  r.addEventListener("input", () => { arret(); const T = crTemps(); const i = +r.value; crT = i >= T.length - 1 ? null : T[i]; majTemps(); });
+  b.addEventListener("click", () => {
+    if (crPlay) { arret(); return; }
+    const T = crTemps(); let i = +r.value; if (i >= T.length - 1) i = -1;
+    b.textContent = "⏸"; b.setAttribute("aria-label", i18n.tr("Pause"));
+    crPlay = setInterval(() => {
+      i += 1; if (i >= T.length - 1) { crT = null; majTemps(); arret(); return; }
+      crT = T[i]; majTemps();
+    }, 140);
+  });
 }
 function phase(cont, titre, sous, lx, ly, fx, fy, series, zones = []) {
   const W = 300, Hh = 220, l = 44, r = 18, t = 8, b = 34;
@@ -2001,9 +2051,13 @@ function phase(cont, titre, sous, lx, ly, fx, fy, series, zones = []) {
   for (const v of tx) s.append(sv("text", { x: X(v), y: Hh - b + 13, "text-anchor": "middle", "font-size": 10, fill: "var(--ink3)", "font-family": "var(--f-num)" }, fr(v, Math.abs(x1 - x0) < 5 ? 1 : 0)));
   s.append(sv("text", { x: (l + W - r) / 2, y: Hh - 4, "text-anchor": "middle", "font-size": 10.5, fill: "var(--ink2)" }, lx));
   s.append(sv("text", { x: 11, y: (t + Hh - b) / 2, "text-anchor": "middle", "font-size": 10.5, fill: "var(--ink2)", transform: `rotate(-90 11 ${(t + Hh - b) / 2})` }, ly));
+  const reg = { X, Y, items: [] };
   series.forEach((se, k) => {
     const p = pts[k]; if (p.length < 2) return;
-    s.append(sv("polyline", { points: p.map(([a, c]) => `${X(a)},${Y(c)}`).join(" "), fill: "none", stroke: se.col, "stroke-width": se.w, "stroke-linejoin": "round" }));
+    s.append(sv("polyline", { points: p.map(([a, c]) => `${X(a)},${Y(c)}`).join(" "), fill: "none", stroke: se.col, "stroke-width": se.w, "stroke-linejoin": "round", opacity: 0.28 }));
+    const past = sv("polyline", { points: "", fill: "none", stroke: se.col, "stroke-width": se.w, "stroke-linejoin": "round" });
+    s.append(past);
+    reg.items.push({ p, past, mk: null, col: se.col });
     for (const [a, c, an] of p) if (Math.abs(an % 1) < 1e-9) s.append(sv("circle", { cx: X(a), cy: Y(c), r: 2, fill: se.col }));
     const [ax, ay] = p[p.length - 2], [bx, by] = p[p.length - 1];
     const ang = Math.atan2(Y(by) - Y(ay), X(bx) - X(ax)), L = 8;
@@ -2011,6 +2065,8 @@ function phase(cont, titre, sous, lx, ly, fx, fy, series, zones = []) {
     s.append(sv("polygon", { points: [P1, P2, P3].map((q) => q.join(",")).join(" "), fill: se.col }));
     s.append(sv("circle", { cx: X(p[0][0]), cy: Y(p[0][1]), r: 3.2, fill: "var(--panel)", stroke: se.col, "stroke-width": 1.5 }));
   });
+  for (const it of reg.items) { it.mk = sv("circle", { r: 5, fill: it.col, stroke: "var(--panel)", "stroke-width": 2 }); s.append(it.mk); }
+  PH_REG.push(reg);
   cont.append(el("figure", {}, el("figcaption", {}, titre, el("span", {}, sous)), s));
 }
 
@@ -2023,6 +2079,7 @@ function seriesPhases() {
 
 function rendrePhases() {
   const c = $("#cr-phases"); c.textContent = "";
+  PH_REG.length = 0;
   const S = seriesPhases();
   phase(c, "Cycle de Goodwin", "L'emploi monte, la part des salaires suit, les profits reculent, puis l'inverse.",
     "Taux d'emploi (%)", "Part des salaires (%)", (h) => 100 * h.cr_lam, (h) => 100 * h.cr_omega, S);
@@ -2045,6 +2102,7 @@ function rendrePhases() {
   phase(c, "Dette publique", "La dette pèse sur les taux, qui alourdissent la dette.",
     "Dette publique (% du PIB)", "Taux des bons du Trésor (%)", (h) => 100 * h.debt_pub_now, (h) => 100 * h.cr_iB, S, [{ x0: 100 }]);
   if (crSc !== "perso" && crSc !== "reference") c.append(el("p", { class: "note" }, `En gris : « ${RES[crSc].lib} ».`));
+  initTemps(); majTemps();
 }
 
 function rendreMinsky() {
