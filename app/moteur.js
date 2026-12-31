@@ -209,7 +209,7 @@
       return d;
     };
     const exo_base0 = (an) => ({
-      pi_w: 0.025, g_w: 0.028, r_w: 0.040, food_prem: 0.0, gas_idx: 1.0, xprem: z(),
+      pi_w: 0.025, g_w: 0.028, r_w: 0.040, food_prem: 0.0, gas_idx: 1.0, carb_idx: 1.0, xprem: z(),
       rain: Math.pow(1 - 0.004, an - 2024), tour: 1.0, tour_prog: 0.0, reg_loc: 0.0, reg_deconc: 0.0, pereq: 0.0, fonds_reg: 0.0, pole_no_I: 0.0, pole_no_A: 0.0,
       ren_GW: 0.15, des_add: 15.0, irr_eff: 0.0, irr_inv: 0.0, irr_land: 0.0, conc: 0.0, g_adm: 0.04,
       tit_add: 0.0, credit_relax: 0.0, psi0: 0.0, kslope_mult: 1.0, kshift: 0.0, rationing_off: false, mort_boost: 0.0,
@@ -301,7 +301,7 @@
       if (an < 2027) return d;   // 2025-2026 : années observées (calage)
       d.rain = Math.pow(1 - 0.008, an - 2024);
       if (an < 2029) d.rain *= 0.80;
-      d.gas_idx = an < 2029 ? 1.7 : 1.4;
+      d.gas_idx = an < 2029 ? 1.7 : 1.4; d.carb_idx = d.gas_idx;
       if (an < 2037) d.food_prem = 0.025;
       return d;
     };
@@ -335,7 +335,7 @@
     const tdech = (d, an) => {
       d = { ...d };
       if (an >= 2027 && an < 2037) d.xprem = [0.04, 0.012, 0.0, 0.0, 0.010, 0.0, 0.012];
-      if (an >= 2027) d.gas_idx = 0.75;
+      if (an >= 2027) { d.gas_idx = 0.75; d.carb_idx = 0.75; }
       return d;
     };
     const choc_monetaire = (d, an, severe) => {
@@ -353,7 +353,7 @@
     const choc_energie = (d, an) => {
       d = { ...d }; const t = an - 2027.0;
       if (t < 0) return d;
-      d.gas_idx = t < 1.0 ? 1.7 : 1.4;
+      d.gas_idx = t < 1.0 ? 1.7 : 1.4; d.carb_idx = d.gas_idx;
       d.oil_g = t < 1.0 ? 0.50 : t < 3.0 ? -0.10 : 0.0;
       return d;
     };
@@ -595,7 +595,11 @@
       const lpw = (s.lpw || 0) + dt * Math.log1p(x.pi_w);
       s.lpw = lpw;
       const pw_gas = x.gas_idx * (1 - xget("gas_disc", 0.0)) * Math.exp(lpw);   // gas_disc : GNL à Bizerte
+      // produits raffinés ; surestaries des pétroliers quand la subvention de l'énergie dépasse son plafond (section 94)
+      const sur_E = (P.sur_E_max || 0) * Math.min(1, (lag.sub_gap || 0) / (P.sur_gap || 0.3));
+      const pw_carb = (x.carb_idx !== undefined ? x.carb_idx : x.gas_idx) * Math.exp(lpw) * (1 + sur_E);
       let s_imp = Math.min(0.95, P.s_imp0 * Math.pow(1 + P.g_sdg, t_rel));
+      const s_imp_c = s_imp;   // produits raffinés (la STIR décline aussi)
       if ((x.etap_gaz || 0) > 0) s_imp *= 1 - x.etap_gaz;   // relance de l'ETAP : plus de gaz national
 
       // 2. Productivité, salaires
@@ -689,7 +693,9 @@
       let p = [...s.p];
       const p_adm = s.p_adm * (1 + dt * (x.g_adm + P.k_tarif * (lag.sub_gap || 0)));
       let pu = [...p]; pu[E] = p_adm;
-      const gas_unit = P.g_int * lag.gas_share * s_imp * e * pw_gas * P.uE / P.uE;
+      // énergie importée par unité d'énergie : gaz (part des centrales au gaz) et produits raffinés (demande d'énergie)
+      const wc = P.w_carb || 0;
+      const gas_unit = P.g_int * e * ((1 - wc) * lag.gas_share * s_imp * pw_gas + wc * P.gas_share0 * s_imp_c * pw_carb);
       const ppf = (lag.part_par_F || 0) * prem;   // prime payée sur la part des intrants achetée au marché parallèle
       const uc = vmap((ad, mi, wj, aj) => ad + mi * e * pw_m * (1 + P.tau_m) * (1 + ppf) + (1 + tsc) * wj / aj, matTvec(Ad, pu), P.m_int, w, a);
       uc[E] += gas_unit;
@@ -701,6 +707,7 @@
       const p_par = pw.map((v) => e * v * (1 + P.tau_m));
       const p_T = p_par.map((v, j) => P.psi_ip[j] * v + (1 - P.psi_ip[j]) * p_cost[j]);
       const fe = this.filieres(x, e, prem, w);           // filières encadrées
+      const sur_A = (P.sur_A_k || 0) * Math.max(0, 1 - (fe.ic !== undefined ? fe.ic : 1));   // surestaries des céréales
       const pA_base = p_T[A];                             // prix agricole cible hors choc et hors prime de pénurie
       p_T[A] *= 1 + (x.alim_dom || 0) + fe.prime;       // chocs d'offre alimentaire
       p_T[A] = Math.min(p_T[A], P.pA_plaf * p_par[A]);  // plafond : parité d'importation × pA_plaf
@@ -939,7 +946,12 @@
       const cbE = [0, 1].map((h) => (c_f - (P.cf0 || 0)) * (P.cf_phi || 0) * spend[h][E]);
       const cbEs = cbE[0] + cbE[1];
       const cb_plan_fx = (cbs + (P.cf_kfx || 0) * cbEs * (1 + P.mg_cb)) / (e * (1 + prem) * (1 + P.mg_cb));
-      const cb_av_fx = Rem_inf + P.beta_fx2 * Math.max(s.FX2, 0);
+      // migrants subsahariens : leurs envois au pays prennent des devises du marché parallèle
+      let mig = 0;
+      (P.mig_an || []).forEach((ak, k) => { if (an >= ak - 1e-9) mig = P.mig_v[k]; });
+      mig *= (P.mig_k || 0) * xget("mig_mult", 1.0);
+      const MIG_fx = (P.mig_rem || 0) * (P.mig_wr || 0) * lag.wbar * (P.mig_emp || 0) * mig / (e * (1 + prem));
+      const cb_av_fx = Math.max(0, Rem_inf + P.beta_fx2 * Math.max(s.FX2, 0) - MIG_fx);
       const M_inf = Math.min(cb_plan_fx, cb_av_fx);
       const frac_srv = cb_plan_fx > 0 ? M_inf / cb_plan_fx : 0;
       const cb_real_spend = frac_srv * (cbs + cbEs);
@@ -1038,14 +1050,18 @@
       M_vol += dot(res, pw0);
       M_cif += M_res;
       for (let j = 0; j < NB; j++) M_vec[j] += res[j] * e * pw[j];
+      const SUR_A = sur_A * e * pw[A] * res[A];   // surestaries payées en devises sur les céréales importées
+      M_cif += SUR_A; M_vec[A] += SUR_A;
       TARIF += P.tau_m * M_res;
       const ren_gen = Math.min(Y[E], ren_TWh * P.uE);
       // nucléaire : sa production remplace celle des centrales au gaz
       const nuc_gen = Math.min(Y[E] - ren_gen, 8.76 * xget("nuc_GW", 0.0) * (P.lfn !== undefined ? P.lfn : 0.9) * P.uE);
       const gas_gen = Y[E] - ren_gen - nuc_gen;
       const gas_share = Y[E] > 0 ? gas_gen / Y[E] : 0;
-      const GAS = P.g_int * gas_gen * s_imp * e * pw_gas;
-      M_vol += P.g_int * gas_gen * s_imp * s.pw_gas0;
+      const GAS_g = (1 - wc) * P.g_int * gas_gen * s_imp * e * pw_gas;
+      const CARB = wc * P.g_int * P.gas_share0 * Y[E] * s_imp_c * e * pw_carb;
+      const GAS = GAS_g + CARB;   // facture d'énergie importée (gaz + produits raffinés)
+      M_vol += P.g_int * s.pw_gas0 * ((1 - wc) * gas_gen * s_imp + wc * P.gas_share0 * Y[E] * s_imp_c);
       M_cif += GAS; M_vec[E] += GAS;
       const mY = dot(P.m_int, Y);
       const M_int = mY * e * pw_m;
@@ -1089,6 +1105,7 @@
       const sub_gap = Math.max(0, sub_need - subsidy_du) / Math.max(p_adm * Y[E], 1e-9);
       const VAprod = Y.map((y, j) => p_rev[j] * y - IC[j] - IMint[j] - GASv[j] - PREM_Fv[j] + (px[j] - p[j]) * Xr[j]);
       const margin = res.map((r, j) => (p[j] - e * pw[j] * (1 + P.tau_m)) * r + marge_imp[j]);
+      margin[A] -= SUR_A;
       const sig = s.sig;
       const VAinf = VAprod.map((v, j) => sig[j] * v);
       const VAF = VAprod.map((v, j) => (1 - sig[j]) * v + margin[j]);
@@ -1123,11 +1140,19 @@
       // chômage frictionnel (u_min) : l'excès de demande de travail est pris sur l'emploi informel
       { const exces = Nf_tot + sum(NI) - (1 - P.u_min) * LF, ni = sum(NI);
         if (exces > 0 && ni > 0) { const f = Math.max(0, 1 - exces / ni); for (let j = 0; j < NI.length; j++) NI[j] *= f; } }
-      const N_tot = Nf_tot + sum(NI);
+      // emplois informels tenus par des migrants subsahariens à la place de Tunisiens
+      const NI_m = Math.min((P.mig_disp || 0) * (P.mig_emp || 0) * mig, sum(NI));
+      const N_tot = Nf_tot + sum(NI) - NI_m;
       const U = Math.max(LF - N_tot, 0);
       const unemp = U / LF;
       const lamF = Nf_tot / LF;
-      const lam_eff = (Nf_tot + P.psi_inf * sum(NI)) / LF;
+      // chômage au sens de l'INS : population active mesurée, sans les découragés (section 97)
+      const d0p = P.part_d0 || 0;
+      const d_p = s.part_d !== undefined ? s.part_d : d0p;
+      const LF_m = LF * (1 - d_p) / (1 - d0p);
+      const unemp_ins = Math.max(LF_m - N_tot, 0) / LF_m;
+      const LF_w = LF + (P.part_fb || 0) * (LF_m - LF);
+      const lam_eff = (Nf_tot + P.psi_inf * (sum(NI) - NI_m)) / LF_w;
       const wbar = sum(WB) / Math.max(sum(NF), 1e-9);
 
       // 11. Créances douteuses, financement des entreprises
@@ -1346,11 +1371,11 @@
 
       const NBm = Math.min(0.9, P.phi_m * (1 + x.mort_boost) * xget("ltv_mult", 1.0) * (1 + P.tit_k * xget("tit_add", 0))) * Hs[0] - P.am * s.Mort;   // crédit immobilier net
       const fl = {
-        an: an + dt, GDP, GDPr, GDIr: GDPr + gain_TdE, unemp, infl: infl_now, e, prem, cpi, i_cb, iL, risk, avail, defaut: en_defaut ? 1 : 0, def_t, def_dec: s.def_dec || 0, arrieres: susp ? 1 : 0, wbar_f: wbar,
+        an: an + dt, GDP, GDPr, GDIr: GDPr + gain_TdE, unemp, unemp_ins, part_idx: LF_m / LF, LF_m, infl: infl_now, e, prem, cpi, i_cb, iL, risk, avail, defaut: en_defaut ? 1 : 0, def_t, def_dec: s.def_dec || 0, arrieres: susp ? 1 : 0, wbar_f: wbar,
         CA, TB, DEF, REV, EXP, subsidy, sub_need, RECAP, EM, Rem: REM, Rem_inf: e * Rem_inf, s_inf,
         NI: sum(NI), NF: sum(NF) + NG, capA, sE, capE_TWh, DE_TWh: Dm[E] / P.uE, water_gap,
         X_vol, M_vol, Px, Pm, ToT, gain_TdE, X_nom, M_total, wo: WOt, INT_G,
-        BDP, SECT, PP, sum_NL, ecart_PIB: GDP_exp - GDP_inc, ecart_SI, FDI, gross_fx,
+        BDP, SECT, GAS_g, CARB, mig, NI_m, MIG_fx, sur_A, sur_E, SUR: SUR_A + CARB * sur_E / (1 + sur_E), PP, sum_NL, ecart_PIB: GDP_exp - GDP_inc, ecart_SI, FDI, gross_fx,
         DEXT: { amort_existante: AMORT_L, interets_existante: INT_L, nouveaux_emprunts: gross_fx, interets_nouvelle: INT_new, taux_nouveaux: iFXG, encours_cat: catEnc, amort_cat: catAm, interets_cat: catInt },
         INV_firmes: sum(INV), INV_priv: MARCH.reduce((a, j) => a + INVp_new[j], 0), Hs: Hs[0] + Hs[1], C: Crealized[0] + Crealized[1], INVG,
         C2: Crealized[1], i_CS, CS_pertes: wo_cs, CS_garantie: GAR, credit_F: sum(sub_F),
@@ -1462,6 +1487,10 @@
       }
       s.rerI = rer[I];
       s.LF = LF + dt * (P.g_LF * LF - emig - (x.lf_out || 0));
+      { const u_s = s.part_us !== undefined ? s.part_us : unemp;   // découragement : chômage lissé, avec retard
+        s.part_us = u_s + dt * (unemp - u_s) / (P.part_tau || 1.0);
+        const dp0 = s.part_d !== undefined ? s.part_d : (P.part_d0 || 0);
+        s.part_d = dp0 + dt * (P.part_beta || 0) * ((P.part_k || 0) * Math.max(0, u_s - (P.part_u0 !== undefined ? P.part_u0 : 0.16)) - dp0); }
       s.Pop *= 1 + dt * P.g_pop;
       s.NG = NG;
       const lamF0 = P.lamF0 !== undefined ? P.lamF0 : lamF;
@@ -1721,7 +1750,7 @@
       const k = Math.floor((an - anDebut) / 0.25 + 1e-6);
       if (an < anDebut - 1e-9 || k >= ch.length) return d;
       const q = ch[k];
-      d.rain *= q.rain; d.tour *= q.tour; d.gas_idx *= q.gas; d.oil_g = (d.oil_g || 0) + q.oil;
+      d.rain *= q.rain; d.tour *= q.tour; d.gas_idx *= q.gas; d.carb_idx = (d.carb_idx !== undefined ? d.carb_idx : 1.0) * q.gas; d.oil_g = (d.oil_g || 0) + q.oil;
       d.r_w += q.rw; d.risk_add = (d.risk_add || 0) + q.ss; d.g_w += q.gw;
       return d;
     };

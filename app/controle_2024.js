@@ -31,6 +31,13 @@ const r = {
   chomage_2026: moy(2026, (h) => h.unemp), reserves_2026: fin(2026).Res,
   observe_2026: { croissance_2026: 0.022, inflation_2026: 0.054, chomage_2026: 0.150, reserves_2026: 23.0 },
 };
+// Le chômage du modèle (population active − emplois formels et informels, population active en croissance régulière)
+// ne retire pas de la population active ceux qui cessent de chercher : il se compare au chômage de l'INS à taux
+// d'activité constant (section 93). INS : T3 2026, 4 201,3 milliers d'actifs, 3 569,4 milliers d'occupés, taux
+// d'activité 44,6 % ; T3 2025, 46,1 %. Nouvelle définition (19e CIST, bulletin INS de septembre 2025) : 17,2 %.
+{ const pop15 = 4201.3 / 0.446, actifs = 0.461 * pop15;
+  r.chomage_activite_constante_2026 = (actifs - 3569.4) / actifs; r.chomage_cist19 = 0.172; }
+r.chomage_ins_modele_2025 = moy(2025, (h) => h.unemp_ins); r.chomage_ins_modele_2026 = moy(2026, (h) => h.unemp_ins);
 if (process.argv.includes("--json")) console.log(JSON.stringify(r));
 else {
   console.log("Encours fin 2024 : simulé / observé");
@@ -43,4 +50,7 @@ else {
   const o6 = r.observe_2026;
   console.log(`2026 (partiel) : croissance ${p(r.croissance_2026)} (obs. ≈ ${p(o6.croissance_2026)}) ; inflation ${p(r.inflation_2026)} (obs. ≈ ${p(o6.inflation_2026)}) ; ` +
     `chômage ${p(r.chomage_2026)} (obs. ${p(o6.chomage_2026)}) ; réserves fin 2026 ${r.reserves_2026.toFixed(1)} Md (obs. ≈ ${o6.reserves_2026})`);
+  console.log(`Chômage, autres mesures : INS à taux d'activité constant (46,1 %) T3 2026 ${p(r.chomage_activite_constante_2026)} ; ` +
+    `INS nouvelle définition (19e CIST) ${p(r.chomage_cist19)} ; modèle 2025 ${p(r.chomage_2025)}, 2026 ${p(r.chomage_2026)} ; ` +
+    `modèle sans les découragés (section 97) 2025 ${p(r.chomage_ins_modele_2025)}, 2026 ${p(r.chomage_ins_modele_2026)}`);
 }

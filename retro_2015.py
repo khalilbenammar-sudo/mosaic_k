@@ -226,8 +226,9 @@ def exo_retro(change_impose=True, regl=None):
             xprem=np.array([0.45 * (np.log(o["olive"][y] / o["olive"][y - 1]) - o["pi_w"][y]), 0, 0, 0, 0, 0, 0]),
             # énergie importée : gaz (contrats indexés sur le pétrole avec retard : moyenne du Brent de l'année et de
             # l'année précédente) et produits raffinés (gasoil, essence : prix de l'année), part w_prod en valeur
-            gas_idx=((1 - regl.get("w_prod", W_PROD)) * 0.5 * (o["brent"][y] + o["brent"][y - 1]) / gas0
-                     + regl.get("w_prod", W_PROD) * GASOIL[y] / GASOIL[2014]) / hicp[y - 1],
+            # (section 93 : les deux prix sont désormais séparés dans le modèle, part w_carb = W_PROD)
+            gas_idx=0.5 * (o["brent"][y] + o["brent"][y - 1]) / gas0 / hicp[y - 1],
+            carb_idx=GASOIL[y] / GASOIL[2014] / hicp[y - 1],
             # récoltes : céréales et olives font environ 35 % de la production agricole
             rain=1 + regl.get("rain_el", 0.35) * (rec[y] / rec14 - 1),
             # tourisme : 45 % des exportations de services (Banque mondiale WITS 2013-2014)
@@ -324,6 +325,8 @@ def parametres_2015(regl=None):
              s_imp0=0.60 / 1.03 ** 10,
              # pénuries de produits encadrés : aucune en 2014 ; trajectoire observée (bloc distributif) ensuite
              pen_cal=0.0, rat_hist=0.0,
+             # taux d'activité : part découragée nulle au départ (taux d'activité de 2014 proche de la moyenne 2015-2019)
+             part_d0=0.0,
              # inflation des coûts en régime au départ (marge cible) : 0,03, retenue avec le PIB nominal dans la perte
              pi_lag=0.03,
              # bénéfice des banques : pas de calage des commissions sur 2014 (donnée non reprise)

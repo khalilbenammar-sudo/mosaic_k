@@ -435,6 +435,33 @@ def parametres():
         lfg=0.55, lfr=0.17, rm=0.15, beta_E=0.5,
         c_g=2.8, c_r=2.2,    # coût d'investissement, Md TND par GW (≈0,9 et 0,7 Md USD)
         dg=0.035, dr=0.04, s_imp0=0.60, g_sdg=0.03, gas_cost_share=0.65, lcE=0.20,
+        # part des produits raffinés (gasoil, essence) dans la valeur de l'énergie importée (ONEM 2024 : 3,9 Mt de
+        # produits contre 2,7 Mtep de gaz algérien) ; leur volume suit la demande d'énergie et non la production
+        # d'électricité au gaz, et leur prix suit le gasoil (carb_idx) et non le gaz (gas_idx) ; section 93
+        w_carb=0.65,
+        # surestaries (section 94) : quand l'Office des céréales ne peut payer (enveloppe des produits de base
+        # insuffisante, ic < 1), les navires attendent au large (≈ 30 000 dinars par jour et par navire en 2023) ;
+        # quand la subvention de l'énergie dépasse son plafond (impayés de la STIR, sub_gap), les pétroliers aussi
+        # valeurs mesurées : sur_A_k = 0,035, sur_E_max = 0,02 ; désactivées par défaut (0) parce qu'elles dégradent
+        # l'erreur hors échantillon 2020-2024 du rétrotest (144,4 → 145,4) ; les fixer à ces valeurs les active
+        sur_A_k=0.0, sur_E_max=0.0, sur_gap=0.30,
+        # migrants d'Afrique subsaharienne en situation irrégulière (section 95), en millions : pas de recensement ;
+        # OIM 20 000 à 25 000 (avril 2026), ONG 25 000 à 30 000 (novembre 2026), ≈ 50 000 dans la région de Sfax
+        # (début 2025) ; années antérieures à 2022 : hypothèse. La moitié travaille (agriculture, bâtiment), la moitié
+        # de ces emplois est prise sur l'emploi informel tunisien, salaire = 40 % du salaire moyen formel, 30 % des
+        # gains envoyés au pays par des devises achetées au marché parallèle
+        mig_an=[2014, 2019, 2021, 2022, 2023, 2025, 2026], mig_v=[0.010, 0.015, 0.020, 0.030, 0.050, 0.035, 0.027],
+        mig_emp=0.5, mig_disp=0.5, mig_wr=0.4, mig_rem=0.3,
+        # désactivé par défaut (mig_k = 0) : il dégrade légèrement le rétrotest (41,925 → 41,931 ; hors échantillon
+        # 144,4 → 144,5) ; mig_k = 1 l'active
+        mig_k=0.0,
+        # taux d'activité endogène (section 97) : les chômeurs découragés sortent de la population active mesurée par
+        # l'INS. Part découragée part_d (de la population active à taux d'activité constant) : elle tend vers
+        # part_k × (chômage lissé sur part_tau an − part_u0) à la vitesse part_beta par an. Calé sur le taux d'activité
+        # de l'INS 2015-2024 (rétrotest) : part_k = 1,6, part_beta = 0,25, part_u0 = 16 %. part_d0 : part de départ
+        # (2024 : 1 − 46,0 / 47,16 = 0,0246, écart au taux d'activité moyen de 2015-2019). part_fb : poids de la
+        # population active mesurée dans la pression salariale (0 = les découragés pèsent comme les chômeurs)
+        part_k=1.6, part_beta=0.25, part_u0=0.16, part_tau=1.0, part_d0=0.0246, part_fb=0.0,
         sub_E0=4.019,        # subvention STEG 2024 (Md TND), cible de calage
         theta_E=np.array([0.3, 1.0, 0.0, 0.6, 0.6, 0.3, 0.8]),   # dépendance des branches à l'électricité
         cap_sub=0.030,       # plafond budgétaire de la subvention énergétique (part du PIB)
@@ -539,7 +566,7 @@ def exo_aleatoire(base, graine, an_debut=2027.0, an_fin=2037.0):
             return d
         c = ch[k]
         d["rain"] = d["rain"] * c["rain"]; d["tour"] = d["tour"] * c["tour"]
-        d["gas_idx"] = d["gas_idx"] * c["gas"]; d["oil_g"] = d.get("oil_g", 0.0) + c["oil"]
+        d["gas_idx"] = d["gas_idx"] * c["gas"]; d["carb_idx"] = d.get("carb_idx", 1.0) * c["gas"]; d["oil_g"] = d.get("oil_g", 0.0) + c["oil"]
         d["r_w"] = d["r_w"] + c["rw"]; d["risk_add"] = d.get("risk_add", 0.0) + c["ss"]; d["g_w"] = d["g_w"] + c["gw"]
         return d
     f.trimestriel = True
@@ -595,9 +622,9 @@ def choc_scandales(d, an, cas):
 #   désendettement extérieur de l'État (dette extérieure 62,5 Md fin 2024, ≈ 57 fin 2025, ≈ 31 % de la dette publique
 #   fin 2026 ; réserves 25,2 Md début janvier 2026, ≈ 23 Md mi-décembre 2026) : emprunts extérieurs bruts réduits
 CALAGE_2526 = {
-    2025: dict(pi_w=0.021, g_w=0.0201, r_w=0.043, gas_idx=0.932, oil_g=-0.1734, food_prem=0.0207, tour=1.014,
+    2025: dict(pi_w=0.021, g_w=0.0201, r_w=0.043, gas_idx=0.9254, carb_idx=0.9355, oil_g=-0.1734, food_prem=0.0207, tour=1.014,
                rain=1.15, g_adm=0.0, e_obs=0.989, fx_mult=0.6),
-    2026: dict(pi_w=0.026, g_w=0.0157, r_w=0.043, gas_idx=1.355, oil_g=0.3043, food_prem=-0.0042, tour=1.012,
+    2026: dict(pi_w=0.026, g_w=0.0157, r_w=0.043, gas_idx=1.0026, carb_idx=1.5447, oil_g=0.3043, food_prem=-0.0042, tour=1.012,
                rain=1.18, g_adm=0.0, e_obs=0.994, fx_mult=0.45),
     2027: dict(oil_g=-0.1309),
 }
@@ -631,7 +658,7 @@ def _exo_base(an):
     d = dict(
         i_cb_add=0.0,   # écart du taux directeur aux décisions de la BCT (hypothèse de scénario)
         pi_w=0.025, g_w=0.028, r_w=0.040,
-        food_prem=0.0, gas_idx=1.0,
+        food_prem=0.0, gas_idx=1.0, carb_idx=1.0,
         xprem=np.zeros(NB),   # hausse annuelle des prix mondiaux à l'exportation au-delà de l'inflation mondiale
         rain=(1 - 0.004) ** (an - 2024),
         tour=1.0,
@@ -1095,6 +1122,7 @@ def scenario(nom):
         if 2027 <= an < 2029:
             d["rain"] *= 0.80                       # sécheresse de deux ans
         d["gas_idx"] = 1.7 if an < 2029 else 1.4    # flambée puis plateau du prix du gaz
+        d["carb_idx"] = d["gas_idx"]                # et des produits raffinés
         if an < 2037:
             d["food_prem"] = 0.025                  # inflation alimentaire mondiale supérieure
         return d
@@ -1153,6 +1181,7 @@ def scenario(nom):
             d["xprem"] = np.array([0.04, 0.012, 0.0, 0.0, 0.010, 0.0, 0.012])
         if an >= 2027:
             d["gas_idx"] = 0.75                     # gaz moins cher
+            d["carb_idx"] = 0.75                    # produits raffinés moins chers
         return d
 
     def choc_monetaire(d, an, severe=False):
@@ -1185,6 +1214,7 @@ def scenario(nom):
         if t < 0:
             return d
         d["gas_idx"] = 1.7 if t < 1.0 else 1.4
+        d["carb_idx"] = d["gas_idx"]
         d["oil_g"] = 0.50 if t < 1.0 else (-0.10 if t < 3.0 else 0.0)
         return d
 
@@ -1917,6 +1947,15 @@ class MosaicK:
         self.hist.append(fl)
         return fl
 
+    def _mig(self, an):
+        """Stock de migrants subsahariens en situation irrégulière (millions), en escalier annuel."""
+        P = self.P
+        v = 0.0
+        for a_k, v_k in zip(P.get("mig_an", []), P.get("mig_v", [])):
+            if an >= a_k - 1e-9:
+                v = v_k
+        return v
+
     def _filieres(self, x, e, prem, w, cal):
         """Filières agricoles et agroalimentaires encadrées (identique en JavaScript)."""
         P, s, lag = self.P, self.s, self.lag
@@ -2034,7 +2073,12 @@ class MosaicK:
         lpw = s.get("lpw", 0.0) + dt * float(np.log1p(x["pi_w"]))
         s["lpw"] = lpw
         pw_gas = x["gas_idx"] * (1 - x.get("gas_disc", 0.0)) * float(np.exp(lpw))   # gas_disc : GNL à Bizerte
+        pw_carb = x.get("carb_idx", x["gas_idx"]) * float(np.exp(lpw))              # produits raffinés importés
+        # surestaries des pétroliers : impayés de l'énergie au trimestre précédent
+        sur_E = (P.get("sur_E_max", 0.0) * min(1.0, lag.get("sub_gap", 0.0) / P.get("sur_gap", 0.3))) if cal else 0.0
+        pw_carb = pw_carb * (1 + sur_E)
         s_imp = min(0.95, P["s_imp0"] * (1 + P["g_sdg"]) ** t_rel)   # déclin du gaz national
+        s_imp_c = s_imp                                               # produits raffinés (la STIR décline aussi)
         if x.get("etap_gaz", 0.0) > 0:
             s_imp = s_imp * (1 - x["etap_gaz"])                        # relance de l'ETAP : plus de gaz national
 
@@ -2153,7 +2197,11 @@ class MosaicK:
         p = s["p"].copy()
         p_adm = s["p_adm"] * (1 + dt * (x["g_adm"] + P["k_tarif"] * lag.get("sub_gap", 0.0)))
         pu = p.copy(); pu[E] = p_adm                # prix payés par les utilisateurs
-        gas_unit = P["g_int"] * lag["gas_share"] * s_imp * e * pw_gas * P["uE"] / P["uE"]
+        # énergie importée par unité d'énergie produite : gaz (selon la part des centrales au gaz) et produits
+        # raffinés (selon la demande d'énergie, indépendante du parc électrique)
+        wc = P.get("w_carb", 0.0)
+        gas_unit = P["g_int"] * e * ((1 - wc) * lag["gas_share"] * s_imp * pw_gas
+                                     + wc * P["gas_share0"] * s_imp_c * pw_carb)
         # le coût des intrants importés inclut la prime payée sur la part achetée au marché parallèle
         uc = Ad.T @ pu + P["m_int"] * e * pw_m * (1 + P["tau_m"]) * (1 + lag.get("part_par_F", 0.0) * prem) \
             + (1 + tsc) * w / a
@@ -2167,6 +2215,8 @@ class MosaicK:
         p_T = P["psi_ip"] * p_par + (1 - P["psi_ip"]) * p_cost
         # filières encadrées : marge, capacité, détournement, pénurie, prime sur l'alimentation libre
         fe = self._filieres(x, e, prem, w, cal)
+        # surestaries des navires de céréales : enveloppe des produits de base insuffisante (ic < 1)
+        sur_A = P.get("sur_A_k", 0.0) * max(0.0, 1.0 - fe.get("ic", 1.0)) if cal else 0.0
         p_T[A] = p_T[A] * (1 + x.get("alim_dom", 0.0) + fe["prime"])   # chocs d'offre alimentaire
         # plafond : au-delà de pA_plaf × la parité d'importation (droits compris), les importations prennent le relais
         p_T[A] = min(p_T[A], P["pA_plaf"] * p_par[A])
@@ -2514,7 +2564,10 @@ class MosaicK:
         c_f = self._carburant(x, e, prem, cal)
         cbE = (c_f - P.get("cf0", 0.0)) * P.get("cf_phi", 0.0) * spend[:, E]
         cb_plan_fx = (cb_plan.sum() + P.get("cf_kfx", 0.0) * cbE.sum() * (1 + P["mg_cb"])) / (e * (1 + prem) * (1 + P["mg_cb"]))
-        cb_av_fx = Rem_inf + P["beta_fx2"] * max(s["FX2"], 0.0)
+        # migrants subsahariens : leurs envois au pays prennent des devises du marché parallèle
+        mig = self._mig(an) * P.get("mig_k", 0.0) * x.get("mig_mult", 1.0)
+        MIG_fx = P.get("mig_rem", 0.0) * P.get("mig_wr", 0.0) * lag["wbar"] * P.get("mig_emp", 0.0) * mig / (e * (1 + prem))
+        cb_av_fx = max(0.0, Rem_inf + P["beta_fx2"] * max(s["FX2"], 0.0) - MIG_fx)
         M_inf = min(cb_plan_fx, cb_av_fx)
         gap_inf = (cb_plan_fx - M_inf) / cb_plan_fx if cb_plan_fx > 0 else 0.0
         frac_srv = M_inf / cb_plan_fx if cb_plan_fx > 0 else 0.0
@@ -2620,6 +2673,9 @@ class MosaicK:
         M_vol += float(res @ pw0)
         M_cif += M_res
         M_vec += res * e * pw
+        SUR_A = sur_A * e * pw[A] * res[A]               # surestaries payées en devises sur les céréales importées
+        M_cif += SUR_A
+        M_vec[A] += SUR_A
         TARIF += P["tau_m"] * M_res
         # électricité
         ren_gen = min(Y[E], ren_TWh * P["uE"])
@@ -2628,8 +2684,10 @@ class MosaicK:
         nuc_gen = min(Y[E] - ren_gen, 8.76 * x.get("nuc_GW", 0.0) * P.get("lfn", 0.9) * P["uE"])
         gas_gen = Y[E] - ren_gen - nuc_gen
         gas_share = gas_gen / Y[E] if Y[E] > 0 else 0.0
-        GAS = P["g_int"] * gas_gen * s_imp * e * pw_gas
-        M_vol += P["g_int"] * gas_gen * s_imp * s["pw_gas0"]
+        GAS_g = (1 - wc) * P["g_int"] * gas_gen * s_imp * e * pw_gas
+        CARB = wc * P["g_int"] * P["gas_share0"] * Y[E] * s_imp_c * e * pw_carb
+        GAS = GAS_g + CARB                               # facture d'énergie importée (gaz + produits raffinés)
+        M_vol += P["g_int"] * s["pw_gas0"] * ((1 - wc) * gas_gen * s_imp + wc * P["gas_share0"] * Y[E] * s_imp_c)
         M_cif += GAS
         M_vec[E] += GAS
         M_int = float(P["m_int"] @ Y) * e * pw_m
@@ -2684,6 +2742,7 @@ class MosaicK:
         VAprod = p_rev * Y - IC - IMint - GASv - PREM_Fv  # VA de production (prix de base)
         VAprod = VAprod + (px - p) * Xr                 # écart entre prix d'exportation et prix domestique
         margin = (p - e * pw * (1 + P["tau_m"])) * res + marge_imp  # marges sur les importations résiduelles et de consommation
+        margin[A] -= SUR_A                               # les surestaries réduisent la marge des importateurs
         sig = s["sig"]
         VAinf = sig * VAprod                            # revenu mixte informel
         VAF = (1 - sig) * VAprod + margin               # VA formelle
@@ -2723,11 +2782,19 @@ class MosaicK:
         exces = Nf_tot + NI.sum() - (1 - P["u_min"]) * LF
         if exces > 0 and NI.sum() > 0:
             NI = NI * max(0.0, 1 - exces / NI.sum())
-        N_tot = Nf_tot + NI.sum()
+        # emplois informels tenus par des migrants subsahariens à la place de Tunisiens (non comptés dans la
+        # population active, que mesure l'enquête auprès des ménages)
+        NI_m = min(P.get("mig_disp", 0.0) * P.get("mig_emp", 0.0) * mig, NI.sum())
+        N_tot = Nf_tot + NI.sum() - NI_m
         U = max(LF - N_tot, 0.0)
         unemp = U / LF
         lamF = Nf_tot / LF
-        lam_eff = (Nf_tot + P["psi_inf"] * NI.sum()) / LF
+        # chômage au sens de l'INS : population active mesurée, sans les découragés
+        d_p = s.get("part_d", P.get("part_d0", 0.0))
+        LF_m = LF * (1 - d_p) / (1 - P.get("part_d0", 0.0))
+        unemp_ins = max(LF_m - N_tot, 0.0) / LF_m
+        LF_w = LF + P.get("part_fb", 0.0) * (LF_m - LF)
+        lam_eff = (Nf_tot + P["psi_inf"] * (NI.sum() - NI_m)) / LF_w
         wbar = float(WB.sum() / max(NF.sum(), 1e-9))
 
         # -------------------- 11. Créances douteuses, financement des entreprises
@@ -3027,7 +3094,8 @@ class MosaicK:
                       cpi_dom=cpi_dom, cpi_imp=cpi_imp, WB_F=float(WB.sum()), VAF_nom=float(VAF.sum()),
                       VAF_reel=VAF_reel, NF=float(NF.sum())),
             VAF=VAF, VAinf=VAinf, GIF=GIF, pi_s=pi_s, dsr=dsr, dsr_agg=dsr_agg, kappa=kappa,
-            INV=INV, Hs=Hs, C=Crealized, Cplan=Cplan, YD=YDv, SC=SCv.sum(), unemp=unemp, U=U,
+            INV=INV, Hs=Hs, C=Crealized, Cplan=Cplan, YD=YDv, SC=SCv.sum(), unemp=unemp, U=U, unemp_ins=unemp_ins,
+            part_idx=LF_m / LF, LF_m=LF_m,
             lamF=lamF, lam_eff=lam_eff, remit2=remit2, remit1=remit1, GDP=GDP, GDP_inc=GDP_inc,
             GDPr=GDPr, M_cif=M_cif, M_total=M_total, TB=TB, CA=CA, CAR=CARv, extd=extd,
             debt_pub=debt_pub, fsw=e * s["FSW"] / max(GDPp, 1e-9), qf=QF,
@@ -3048,7 +3116,7 @@ class MosaicK:
             sum_NL=sum_NL, PP=PP,
             CHQ=dict(besoin=besoin_cheque, cheque=s["TC_H"], formel=s["CS"], non_couvert=besoin_cheque - s["TC_H"] - s["CS"],
                      impulsion=dTC_H + dCS, i_CS=i_CS, pertes=wo_cs, garantie=GAR,
-                     credit_F=float(sub_F.sum()), perte_invest_F=float((perte_F - sub_F).sum()) if (x["reforme_cheque"] > 0 and an < 2026) else 0.0), BDP=BDP, SECT=SECT, GAS=GAS,
+                     credit_F=float(sub_F.sum()), perte_invest_F=float((perte_F - sub_F).sum()) if (x["reforme_cheque"] > 0 and an < 2026) else 0.0), BDP=BDP, SECT=SECT, GAS=GAS, GAS_g=GAS_g, CARB=CARB, mig=mig, NI_m=NI_m, MIG_fx=MIG_fx, sur_A=sur_A, sur_E=sur_E, SUR=SUR_A + CARB * sur_E / (1 + sur_E),
             DEXT=dict(amort_existante=AMORT_L, interets_existante=INT_L, nouveaux_emprunts=gross_fx,
                       interets_nouvelle=INT_FXG + P["i_conc"] * e * s["FXC"] + P["i_imf"] * e * s["FXI"],
                       encours_existante=e * float(s["FXL"].sum()),
@@ -3182,6 +3250,11 @@ class MosaicK:
         emig = (P["m_base"] + P["m_u"] * max(0.0, unemp - P["u_m"])) * LF
         s["Migr"] = s["Migr"] + dt * (emig - P["m_ret"] * s["Migr"])
         s["LF"] = LF + dt * (P["g_LF"] * LF - emig - x.get("lf_out", 0.0))
+        # découragement : la part découragée suit le chômage lissé, avec retard
+        u_s = s.get("part_us", unemp)
+        s["part_us"] = u_s + dt * (unemp - u_s) / P.get("part_tau", 1.0)
+        d_p0 = s.get("part_d", P.get("part_d0", 0.0))
+        s["part_d"] = d_p0 + dt * P.get("part_beta", 0.0) * (P.get("part_k", 0.0) * max(0.0, u_s - P.get("part_u0", 0.16)) - d_p0)
         s["Pop"] = s["Pop"] * (1 + dt * P["g_pop"])
         s["NG"] = NG
         # informalité

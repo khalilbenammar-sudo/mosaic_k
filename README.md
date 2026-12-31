@@ -2235,6 +2235,50 @@ Tests on the catastrophe scenario, with no change to the model (annual real GDP 
 
 **Reading.** The tariff increase barely matters. Financing cushions 2027 but only delays default by one quarter: the borrowed foreign currency pays for imports (+3.3% in 2027 instead of +1.4%) instead of rebuilding reserves, and default comes with a heavier debt, hence a harsher 2028 and a slower recovery; the cumulative loss over 2027-2029 is the same (≈ −11%). In the default year consumption falls by 14 to 15% (end of BCT financing, consolidation, 14% inflation), while investment and imports follow the depreciation of the dinar (−17% in 2028) and the rise in interest rates (from 7.4% to 13%). Controlling non-essential imports helps little: these imports weigh little in the foreign-currency drain, which is dominated by diaspora withdrawals, the halt of foreign investment and the energy bill. No tested response avoids default; the best combination (doubled financing and a withdrawal freeze) reduces the 2028 recession from −9.8% to −2.4% and pushes default back to 2029. These variants are not simulator scenarios.
 
+## 93. Imported energy: gas and refined products separated; unemployment compared at constant participation (31 December 2026)
+
+**Gas and diesel.** The imported energy bill was a single item, whose volume followed gas-fired power generation and whose price was a blended index (35% gas, 65% diesel, section 90). It is now split in two: gas (35% of the value in 2024), whose volume follows gas-fired plants and whose price is `gas_idx` (average Brent of the year and the previous one); refined products (`w_carb = 0.65`), whose volume follows energy demand and whose price is `carb_idx` (diesel of the year). Consequence: renewables and nuclear now only reduce the gas part, and the ETAP revival no longer reduces fuel imports. 2025-2026 calibration: gas 0.925 and 1.003, refined products 0.936 and 1.545 (same weighted average as before). Energy shocks apply to both prices.
+
+**Results.** 2015-2019 calibration loss: 41.925 (41.931 before); 2020-2024 out-of-sample error: 144.4 (144.8). Check: 2025 inflation 4.19% (4.18; observed 5.2), 2026 inflation 5.46% (5.44; ≈ 5.4), end-2026 reserves 24.56 bn (24.59; ≈ 23). Average 2027-2036 growth of the reference unchanged (0.62%).
+
+**Unemployment.** Model unemployment does not remove from the labour force those who stop looking for work or emigrate uncounted. It is therefore better compared with unemployment at constant participation than with the INS published rate: keeping the Q3 2025 participation rate (46.1%) with Q3 2026 employment (3,569.4 thousand employed), unemployment would be 17.8% instead of 15.0%. The INS also publishes 17.2% under the new international definition (19th ICLS, September 2025 bulletin). The model gives 17.0% in 2025 and 15.8% in 2026. The check (`app/controle_2024.js`) prints these measures.
+
+**Effects on scenarios (2027-2036 average growth; energy bill in % of GDP in 2036; end-2036 public debt; before → after).** The split matters mostly where the power mix changes: overall programme 4.21 → 4.17%, bill 5.2 → 7.4%, debt 74.9 → 81.5%, average current account −6.7 → −7.3%; sober growth 3.35 → 3.31%, bill 4.2 → 6.9%, debt 83.1 → 91.6%; offshore fields 0.90 → 0.75%, bill 3.9 → 6.1%, debt 94.9 → 102.9%; reference unchanged (0.62%, debt 106.0 → 106.1). Before, each gigawatt of solar or nuclear and each cubic metre of national gas also wrongly reduced fuel imports: the foreign-exchange gain of energy programmes was overstated by 2 to 2.7 points of GDP a year in 2036. The working paper results for the programme (debt 74.9%) need updating.
+
+## 94. Demurrage: measuring its effect on import prices (31 December 2026)
+
+**Mechanism.** When the Cereals Office cannot pay, ships wait offshore and the seller charges for the wait (≈ 30,000 dinars per day and per ship in August 2023, eight ships waiting; four ships blocked at Sfax at end-2021; five in May 2022). In the model, the cereal surcharge is proportional to the shortfall of the basic-products envelope (`sur_A_k × (1 − ic)`, section 88); that of refined products to the share of the energy subsidy above its ceiling (`sur_E_max × min(1, sub_gap / 0.30)`). Measured values: `sur_A_k = 0.035` (≈ 1% of the cereal bill in 2023), `sur_E_max = 0.02` (at most 2% for fuels).
+
+**Measurement (backtest, imposed exchange rate).** 2022: cereals +0.6% (30 m TND), fuels +1.0% (85 m), total 115 m (0.09% of GDP); 2023: +0.85% and +1.16%, 134 m (0.09%); 2024: +1.0% and +0.2%, 68 m. In 2027 (most likely scenario, section 96), about 100 m, almost all on fuels. The macroeconomic effect is small: 2027 growth −0.01 point, inflation +0.04 point.
+
+**Decision.** The mechanism slightly worsens the 2020-2024 out-of-sample error (144.4 → 145.4): it is therefore off by default (`sur_A_k = sur_E_max = 0`). The real cost of arrears runs less through demurrage than through suppliers' risk premiums and prepayment, which the model does not measure separately.
+
+## 95. Migrants from sub-Saharan Africa (31 December 2026)
+
+**Data.** There is no census of irregular migrants: 20,000 to 25,000 according to the IOM (April 2026), 25,000 to 30,000 according to NGOs (November 2026), about 50,000 in the Sfax region in early 2025; 10,254 repatriations from January to October 2026. Path used (millions): 0.010 until 2018 (assumption), 0.015 (2019-2020), 0.020 (2021), 0.030 (2022), 0.050 (2023-2024), 0.035 (2025), 0.027 (2026 onwards).
+
+**Mechanism.** Half of the migrants work informally (agriculture, construction); half of these jobs are taken from Tunisian informal employment; their wage is 40% of the average formal wage; they send 30% of their earnings home with foreign currency bought on the parallel market, which informal importers then lack. The labour force survey, a household survey, does not count them in the labour force.
+
+**Effects.** About 7,000 fewer Tunisian informal jobs (+0.14 to +0.15 point of unemployment in 2025-2027); remittances of 40 to 50 m TND a year; negligible effect on growth (−0.01 point in 2027). Including these migrants thus moves model unemployment further from the INS rate. The module slightly worsens the backtest (41.925 → 41.931; out of sample 144.4 → 144.5): off by default (`mig_k = 0`), switched on with `mig_k = 1`.
+
+## 96. Most likely scenario for 2027 (31 December 2026)
+
+**Assumptions.** Brent at $85 on average (EIA, December 2026), hence gas at 1.08 and refined products at 1.32 (real indices, 2024 = 1); slower external demand (1.9%); no global monetary shock; climate: the 2026-2027 season starts dry (55 mm of rain by 20 December against a 92.5 mm average; dams at 42%), the central variant takes a climate halfway between 2024 and 2025.
+
+**2027 results (growth, inflation, unemployment, current account in % of GDP, end-year reserves).** 2024 climate: −1.2%, 7.3%, 16.2%, −3.5%, 28.6 bn. Median climate: −0.35%, 7.3%, 15.9%, −3.1%, 29.0 bn. 2025 climate: +0.4%, 7.3%, 15.6%, −2.6%, 29.6 bn. No default. Outside agriculture, branches grow by about 1 to 1.3%; the fall in harvests after two good years makes the difference.
+
+## 97. Endogenous participation: discouraged unemployed (31 December 2026)
+
+**Mechanism.** The model's labour force grows at a constant participation rate; a share `part_d` leaves it, discouraged, when unemployment stays high. This share tends towards `part_k × (smoothed u − part_u0)` at speed `part_beta`, unemployment being smoothed over one year. INS-type unemployment (`unemp_ins`) is computed on the labour force so measured.
+
+**Calibration (2015-2024 backtest, INS participation rate, second-quarter surveys).** `part_k = 1.6`, `part_beta = 0.25` a year, `part_u0 = 16%`: the rule explains 81% of the deviations of participation from its 2015-2019 average (47.2%). Participation model / observed: 2021 46.8 / 47.0; 2022 46.4 / 46.0; 2023 46.3 / 46.3; 2024 46.5 / 46.0. The 2021-2022 fall is thus a discouragement effect after the 2020-2021 unemployment (18%).
+
+**What the rule does not explain.** In 2025-2026, the model predicts a slight rise in participation (46.1 then 46.2%), whereas it falls to 44.7% in Q2 2026: the model's INS-type unemployment (17.1% in 2025, 16.1% in 2026) moves slightly further from the published figures (15.3 and 14.9%) than model unemployment (17.0 and 15.8%). The 2026 drop does not come from unemployment: uncounted emigration, or the effect of the fast growth of the population aged 15 and over (+1.7% in a year) on the denominator. Over 2015-2024, the gap between the model and the INS mostly comes from employment that is too high in the 2023-2024 backtest.
+
+**What it adds.** When unemployment falls, the discouraged come back: in the overall programme, 4.0% unemployment in 2036 corresponds to 6.2% in the INS sense (participation back up to 47.1%); in 2030, 10.1% and 11.6%. In the reference, 18.2% and 18.0% in 2036.
+
+**Decision.** The rule does not change the dynamics (`part_fb = 0`): calibration loss and check unchanged. The test where the measured labour force weighs on wages (`part_fb = 1`) improves the out-of-sample error (144.4 → 144.3) but worsens the calibration loss by one thousandth (41.925 → 41.926): it is not kept.
+
 **Version 1.0.5** (26 December 2026; DOI: https://doi.org/10.5281/zenodo.25668763, GitHub tag `version1.0.5`): private credit in the Private debt tab corrected (section 82) and Saving tab (section 83). No change to the model's computations: results identical to version 1.0.4.
 
 **Version 1.0.6** (27 December 2026; DOI: https://doi.org/10.5281/zenodo.25696929, GitHub tag `version1.0.6`): Saving tab completed (section 84): formal and informal private saving, saving − investment gaps and current account in % of GDP, formal private split into wage-earner households, firms and private banks; orphan cache file removed from the repository. No change to the model's computations: results identical to version 1.0.5.
